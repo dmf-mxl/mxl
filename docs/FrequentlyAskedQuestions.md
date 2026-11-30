@@ -91,5 +91,5 @@ See https://github.com/dmf-mxl/mxl/blob/main/CONTRIBUTING.md for more detail abo
 
 ## Are there any MXL events coming soon?
 
-There will be plenty of MXL and DMF activity at IBC 2025 in Amsterdam.  See [this page](https://tech.ebu.ch/mxl) for more information.
+For current information about MXL and DMF events, see [the MXL page](https://tech.ebu.ch/mxl).
 
