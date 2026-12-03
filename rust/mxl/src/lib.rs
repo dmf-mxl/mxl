@@ -14,7 +14,10 @@ pub use api::{MxlApi, Version, get_version, is_tmp_fs, load_api};
 pub use error::{Error, Result};
 pub use flow::{reader::FlowReader, writer::FlowWriter, *};
 pub use grain::{
-    data::*, reader::GrainReader, write_access::GrainWriteAccess, writer::GrainWriter,
+    data::*,
+    reader::{GRAIN_FLAG_INVALID, GrainReader},
+    write_access::GrainWriteAccess,
+    writer::GrainWriter,
 };
 pub use instance::MxlInstance;
 pub const MXL_DATA_FORMAT_GRAIN_SIZE: usize = mxl_sys::MXL_DATA_FORMAT_GRAIN_SIZE as usize;
