@@ -27,6 +27,11 @@ namespace
     constexpr auto videoFlowFile = MXL_INFO_TEST_DATA_DIR "/v210_flow.json";
     /// Id of the flow in videoFlowFile.
     constexpr auto videoFlowId = "5fbec3b1-1b0f-417d-9059-8b94a47197ed";
+    /// Ancillary data flow at 30000/1001 from the library test data. Its grains are small, so a long history fits in
+    /// the 64 MB /dev/shm that Docker gives a container by default.
+    constexpr auto dataFlowFile = MXL_INFO_TEST_DATA_DIR "/data_flow.json";
+    /// Id of the flow in dataFlowFile.
+    constexpr auto dataFlowId = "db3bd465-2772-484f-8fac-830b0471258b";
     /// Audio flow at 48 kHz from the library test data. The default 200 ms history gives 19456 samples.
     constexpr auto audioFlowFile = MXL_INFO_TEST_DATA_DIR "/audio_flow.json";
     /// Id of the flow in audioFlowFile.
@@ -102,13 +107,29 @@ namespace
          * @brief Create the domain, the instance, the flow writer and a reader.
          * @param[in] flowFile NMOS flow definition to create the flow from.
          * @param[in] flowId Id of the flow in @p flowFile.
+         * @param[in] domainOptions Domain options JSON to write before the instance is created, or nullptr for the
+         *            library defaults.
          * @throws std::runtime_error if a step fails. The destructor releases what was created before the failure.
          */
-        FlowFixture(std::filesystem::path const& flowFile, char const* flowId)
+        FlowFixture(std::filesystem::path const& flowFile, char const* flowId, char const* domainOptions = nullptr)
             : FlowFixture{}
         {
             // The delegated constructor has finished, so the object is constructed and the destructor runs if a step
             // below throws.
+
+            // The instance reads the history duration from the domain options file when it is created, and the
+            // history duration sets the ring size of each new flow. The library names the file
+            // DOMAIN_OPTIONS_FILE_NAME in PathUtils.hpp, which this target cannot include.
+            if (domainOptions != nullptr)
+            {
+                auto options = std::ofstream{_domain.path() / "options.json"};
+                options << domainOptions;
+                options.close();
+                if (!options)
+                {
+                    throw std::runtime_error{"Cannot write the domain options."};
+                }
+            }
             _instance.reset(::mxlCreateInstance(_domain.path().c_str(), ""));
             if (!_instance)
             {
@@ -227,6 +248,12 @@ namespace
     /// Time to wait before the writer thread commits. Well below the shortest timeout used here (133 ms).
     constexpr auto commitDelay = std::chrono::milliseconds{20};
 
+    /// Domain options for a 1 s history. A flow at 30000/1001 then has 29 grains, and the wait times out after 28
+    /// grains (934 ms) instead of 4 (133 ms). A loaded macOS runner took more than 100 ms to commit and wake the
+    /// reader. On Linux the library allocates the whole ring in /dev/shm, so use it only with the data flow: 29 v210
+    /// grains need about 160 MB, and Docker gives a container, such as the dev container, 64 MB of /dev/shm by default.
+    constexpr auto longHistoryOptions = R"({"urn:x-mxl:option:history_duration/v1.0":1000000000})";
+
     /// Longest time to wait for the domain watcher to update the last read time. The watcher thread wakes on each
     /// inotify event, so the update normally arrives within a few ms.
     constexpr auto readTimeDelay = std::chrono::milliseconds{500};
@@ -253,9 +280,9 @@ namespace
     }
 }
 
-TEST_CASE("Next commit: a video commit ends the wait", "[mxl-info][next-commit]")
+TEST_CASE("Next commit: a discrete commit ends the wait", "[mxl-info][next-commit]")
 {
-    auto const flow = FlowFixture{videoFlowFile, videoFlowId};
+    auto const flow = FlowFixture{dataFlowFile, dataFlowId, longHistoryOptions};
     auto const rate = flow.info().config.common.grainRate;
     auto const head = ::mxlGetCurrentIndex(&rate);
     REQUIRE(flow.commitGrain(head) == MXL_STATUS_OK);
@@ -380,13 +407,13 @@ TEST_CASE("Next commit: no audio commit ends the wait after one history duration
 
 TEST_CASE("Next commit: a writer jump past the ring counts as a commit", "[mxl-info][next-commit]")
 {
-    auto const flow = FlowFixture{videoFlowFile, videoFlowId};
+    auto const flow = FlowFixture{dataFlowFile, dataFlowId, longHistoryOptions};
     auto const rate = flow.info().config.common.grainRate;
     auto const head = ::mxlGetCurrentIndex(&rate);
     REQUIRE(flow.commitGrain(head) == MXL_STATUS_OK);
     auto const before = flow.info();
 
-    // The writer jumps during the wait. 100 grains is more than the 5-grain ring, so head + 1 is no longer readable
+    // The writer jumps during the wait. 100 grains is more than the 29-grain ring, so head + 1 is no longer readable
     // when the wait wakes up, and the wait reports TOO_LATE. A jump before the wait does not reach TOO_LATE, because
     // the group returns at once when the head is already past head + 1.
     auto commitStatus = std::atomic<::mxlStatus>{MXL_ERR_UNKNOWN};
