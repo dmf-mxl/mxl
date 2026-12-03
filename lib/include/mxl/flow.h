@@ -194,10 +194,10 @@ extern "C"
         uint8_t reserved[215];
 
         /**
-         * @brief Zero-based queue position, assigned by the library on a successful read.
-         * Compare with mxlFlowRuntimeInfo.headIndex to measure reader lag, or with the
-         * previous received index to count skipped entries. Open initializes this to
-         * MXL_UNDEFINED_INDEX; commit ignores the supplied value.
+         * @brief Event sequence counter used to detect gaps during replication.
+         * Open initializes this to MXL_UNDEFINED_INDEX. Leave it undefined for normal writes.
+         * Commit assigns a counter from the flow's zero-based commit sequence if the field
+         * is undefined. For replication, set it to the source event's counter before committing.
          */
         uint64_t index;
     } mxlEventInfo;
@@ -227,12 +227,11 @@ extern "C"
      * Equal timestamps are allowed, including for fragments of the same event.
      * An earlier timestamp returns MXL_ERR_INVALID_ARG without publishing or advancing the queue.
      * A failed commit leaves the event open for correction or cancellation.
-     * Queue positions advance in commit order, independently of timestamps.
      * The producer must commit all fragments of one logical event consecutively,
      * ending with complete = 1 before starting any other event in this flow.
      * Interleaving is forbidden even when events have different timestamps or DITs.
      * This is a producer requirement; the API does not enforce fragment continuity
-     * or detect interleaving. Queue indices identify entries, not logical events.
+     * or detect interleaving.
      *
      * @param[in] writer Writer that owns the open event.
      * @param[in] event Metadata to publish with the staged payload; must not be NULL.
@@ -262,8 +261,7 @@ extern "C"
      * An overrun advances the cursor past lost entries; retry to resume reading.
      * Each reader handle must be accessed by a single thread at a time.
      * Payload is a private snapshot, valid until the next read attempt on this reader or reader release.
-     * Producers and independent readers cannot overwrite it. Metadata includes the queue index on success;
-     * event and payload output arguments are unchanged on failure.
+     * Producers and independent readers cannot overwrite it.
      *
      * @param[in] reader Event flow reader acquired with mxlCreateFlowReader.
      * @param[in] timeoutNs Maximum wait in nanoseconds; zero requests a nonblocking read.
