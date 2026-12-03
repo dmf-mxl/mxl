@@ -13,7 +13,7 @@ use crate::{
 };
 
 /// `MXL_GRAIN_FLAG_INVALID` (flow.h): the grain will never be complete (its writer moved past it).
-pub const GRAIN_FLAG_INVALID: u32 = 0x0000_0001;
+pub const GRAIN_FLAG_INVALID: u32 = mxl_sys::MXL_GRAIN_FLAG_INVALID;
 
 pub struct GrainReader {
     reader: Arc<FlowReaderResource>,
