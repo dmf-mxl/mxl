@@ -193,7 +193,6 @@ namespace mxl::lib
             {
                 return ReadResult::Invalid;
             }
-            info.index = index; // Queue position is library-owned, not producer metadata.
             return ReadResult::Ready;
         }
 

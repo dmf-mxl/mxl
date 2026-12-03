@@ -194,7 +194,8 @@ extern "C"
     typedef struct mxlFlowRuntimeInfo_t
     {
         /** The last committed index of the ringbuffer(s) of this flow.
-         * For event flows, MXL_UNDEFINED_INDEX until the first event is committed at index zero.
+         * For event flows, this is the local queue position, independent of mxlEventInfo.index.
+         * It is MXL_UNDEFINED_INDEX until the first event is committed at position zero.
          */
         uint64_t headIndex;
 
