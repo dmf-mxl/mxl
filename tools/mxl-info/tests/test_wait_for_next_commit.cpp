@@ -249,9 +249,11 @@ namespace
     constexpr auto commitDelay = std::chrono::milliseconds{20};
 
     /// Domain options for a 1 s history. A flow at 30000/1001 then has 29 grains, and the wait times out after 28
-    /// grains (934 ms) instead of 4 (133 ms). A loaded macOS runner took more than 100 ms to commit and wake the
-    /// reader. On Linux the library allocates the whole ring in /dev/shm, so use it only with the data flow: 29 v210
-    /// grains need about 160 MB, and Docker gives a container, such as the dev container, 64 MB of /dev/shm by default.
+    /// grains (934 ms) instead of 4 (133 ms). The audio flow waits 48128 samples (1003 ms) instead of 9728 (203 ms).
+    /// A loaded macOS runner took more than 100 ms to commit and wake the reader. On Linux the library allocates the
+    /// whole ring in /dev/shm, so use it only with the data and audio flows: 29 v210 grains need about 160 MB, and
+    /// Docker gives a container, such as the dev container, 64 MB of /dev/shm by default. The audio ring is about
+    /// 770 KB.
     constexpr auto longHistoryOptions = R"({"urn:x-mxl:option:history_duration/v1.0":1000000000})";
 
     /// Longest time to wait for the domain watcher to update the last read time. The watcher thread wakes on each
@@ -313,7 +315,7 @@ TEST_CASE("Next commit: a discrete commit ends the wait", "[mxl-info][next-commi
 
 TEST_CASE("Next commit: waiting does not change the last read time", "[mxl-info][next-commit]")
 {
-    auto const flow = FlowFixture{videoFlowFile, videoFlowId};
+    auto const flow = FlowFixture{dataFlowFile, dataFlowId, longHistoryOptions};
     auto const rate = flow.info().config.common.grainRate;
     auto const head = ::mxlGetCurrentIndex(&rate);
     REQUIRE(flow.commitGrain(head) == MXL_STATUS_OK);
@@ -343,7 +345,7 @@ TEST_CASE("Next commit: waiting does not change the last read time", "[mxl-info]
 
 TEST_CASE("Next commit: an audio commit ends the wait", "[mxl-info][next-commit]")
 {
-    auto const flow = FlowFixture{audioFlowFile, audioFlowId};
+    auto const flow = FlowFixture{audioFlowFile, audioFlowId, longHistoryOptions};
     auto const rate = flow.info().config.common.grainRate;
     auto const head = ::mxlGetCurrentIndex(&rate);
     REQUIRE(flow.commitSamples(head, audioBatch) == MXL_STATUS_OK);
@@ -437,7 +439,7 @@ TEST_CASE("Next commit: a writer jump past the ring counts as a commit", "[mxl-i
 
 TEST_CASE("Next commit: an audio writer jump past the history counts as a commit", "[mxl-info][next-commit]")
 {
-    auto const flow = FlowFixture{audioFlowFile, audioFlowId};
+    auto const flow = FlowFixture{audioFlowFile, audioFlowId, longHistoryOptions};
     auto const rate = flow.info().config.common.grainRate;
     auto const head = ::mxlGetCurrentIndex(&rate);
     REQUIRE(flow.commitSamples(head, audioBatch) == MXL_STATUS_OK);
