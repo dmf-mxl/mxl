@@ -7,6 +7,19 @@ The MXL library provides a mechanism for sharing ring buffers of Flow and Grains
 
 The MXL library provides APIs for zero-overhead grain _sharing_ using a reader/writer model in opposition to a sender/receiver model. With a reader/writer model, no packetization or even memory copy is involved, preserving memory bandwidth and CPU cycles.
 
+## Interactive architecture diagram
+
+Select a highlighted component in the diagram to inspect its flows and API calls. For a larger view, <a href="assets/mxl-architecture-demo-portable-v10.html" target="_blank" rel="noopener">open the diagram in a new tab</a>.
+
+<iframe
+  src="assets/mxl-architecture-demo-portable-v10.html"
+  title="Interactive MXL architecture diagram"
+  loading="lazy"
+  style="width: 100%; aspect-ratio: 16 / 9; border: 0;"
+>
+  <a href="../assets/mxl-architecture-demo-portable-v10.html">Open the interactive architecture diagram</a>
+</iframe>
+
 ## Shared memory model
 
 Flows and Grains are _ring buffers_ stored in memory mapped files written in a _tmpfs_ backed volume or filesystem. The base folder where flows are stored is called an _MXL domain_. Multiple MXL domains can co-exist on the same host.
