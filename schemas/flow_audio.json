@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "MXL audio flow definition",
+  "description": "Describes the flow definition of an MXL audio flow. MXL audio flows are uncompressed, so the attributes are those of the raw audio Flow of AMWA IS-04 v1.3, and channel_count.",
+  "allOf": [
+    {
+      "$ref": "flow_core.json"
+    },
+    {
+      "type": "object",
+      "required": [
+        "format",
+        "media_type",
+        "sample_rate",
+        "bit_depth"
+      ],
+      "properties": {
+        "format": {
+          "description": "Format of the flow as a URN",
+          "type": "string",
+          "enum": [
+            "urn:x-nmos:format:audio"
+          ]
+        },
+        "media_type": {
+          "description": "Subclassification of the format, as defined in the Media Types register of the NMOS Parameter Registers",
+          "type": "string",
+          "anyOf": [
+            {
+              "enum": [
+                "audio/float32"
+              ]
+            },
+            {
+              "pattern": "^audio\\/[^\\s\\/]+$"
+            }
+          ]
+        },
+        "sample_rate": {
+          "description": "Number of audio samples per second for this flow",
+          "$ref": "flow_core.json#/definitions/rate"
+        },
+        "bit_depth": {
+          "description": "Bit depth of the audio samples",
+          "type": "integer"
+        },
+        "channel_count": {
+          "description": "Number of audio channels in the flow. IS-04 does not define this attribute.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      }
+    }
+  ]
+}

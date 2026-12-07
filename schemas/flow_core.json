@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "MXL flow core attributes",
+  "description": "Describes the attributes common to every MXL flow definition. The attributes are copied from AMWA IS-04 v1.3.",
+  "type": "object",
+  "required": [
+    "id",
+    "format",
+    "label",
+    "tags"
+  ],
+  "properties": {
+    "id": {
+      "description": "Flow id. The flow is stored in the directory <id>.mxl-flow in the MXL domain.",
+      "$ref": "#/definitions/uuid"
+    },
+    "version": {
+      "description": "String formatted TAI timestamp (<seconds>:<nanoseconds>) indicating precisely when an attribute of the flow last changed. Required by IS-04 but not by MXL.",
+      "type": "string",
+      "pattern": "^[0-9]+:[0-9]+$"
+    },
+    "label": {
+      "description": "Freeform string label for the flow.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Detailed description of the flow. Required by IS-04 but not by MXL.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Key value set of freeform string tags to aid in filtering resources. Values should be represented as an array of strings. Can be empty.",
+      "type": "object",
+      "patternProperties": {
+        "": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "format": {
+      "description": "Format of the flow as a URN",
+      "type": "string"
+    },
+    "source_id": {
+      "description": "Globally unique identifier for the Source which initially created the flow. Required by IS-04 but not by MXL.",
+      "$ref": "#/definitions/uuid"
+    },
+    "device_id": {
+      "description": "Globally unique identifier for the Device which initially created the flow. Required by IS-04 but not by MXL.",
+      "$ref": "#/definitions/uuid"
+    },
+    "parents": {
+      "description": "Array of the ids of the flows which came together to generate this flow. Required by IS-04 but not by MXL.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/uuid"
+      }
+    }
+  },
+  "definitions": {
+    "uuid": {
+      "description": "Lowercase canonical textual UUID, as defined for MXL flow and domain ids by AMWA BCP-007-03. Versions 1 to 15 are allowed, which includes every version allowed by IS-04.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-9a-f][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "rate": {
+      "type": "object",
+      "required": [
+        "numerator"
+      ],
+      "properties": {
+        "numerator": {
+          "description": "Numerator",
+          "type": "integer"
+        },
+        "denominator": {
+          "description": "Denominator",
+          "type": "integer",
+          "default": 1
+        }
+      }
+    }
+  }
+}

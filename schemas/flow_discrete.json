@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "MXL discrete flow definition",
+  "description": "Describes the attributes common to every MXL flow definition of a discrete flow, which is a flow of grains. IS-04 does not require grain_rate, because a Flow without a grain_rate uses the grain_rate of its Source, but an MXL flow definition has no Source.",
+  "allOf": [
+    {
+      "$ref": "flow_core.json"
+    },
+    {
+      "type": "object",
+      "required": [
+        "grain_rate"
+      ],
+      "properties": {
+        "grain_rate": {
+          "description": "Number of grains per second for this flow. Grain rate matches the frame rate for video.",
+          "$ref": "flow_core.json#/definitions/rate"
+        }
+      }
+    }
+  ]
+}

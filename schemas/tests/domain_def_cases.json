@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "description": "Domain definition example in AMWA BCP-007-03",
+      "data": {
+        "id": "1ac254d9-a5eb-475f-a2b6-3d02a5cfbc82",
+        "label": "Red Studio",
+        "description": "MXL Red Studio MXL Domain",
+        "tags": {}
+      },
+      "valid": true
+    },
+    {
+      "description": "Domain definition without tags",
+      "data": {
+        "id": "1ac254d9-a5eb-475f-a2b6-3d02a5cfbc82",
+        "label": "Red Studio",
+        "description": "MXL Red Studio MXL Domain"
+      },
+      "valid": false
+    },
+    {
+      "description": "Domain definition without a description",
+      "data": {
+        "id": "1ac254d9-a5eb-475f-a2b6-3d02a5cfbc82",
+        "label": "Red Studio",
+        "tags": {}
+      },
+      "valid": false
+    },
+    {
+      "description": "Domain id that is not a UUID",
+      "data": {
+        "id": "red-studio",
+        "label": "Red Studio",
+        "description": "MXL Red Studio MXL Domain",
+        "tags": {}
+      },
+      "valid": false
+    },
+    {
+      "description": "Domain tag value that is not an array",
+      "data": {
+        "id": "1ac254d9-a5eb-475f-a2b6-3d02a5cfbc82",
+        "label": "Red Studio",
+        "description": "MXL Red Studio MXL Domain",
+        "tags": { "urn:x-example:tag:studio": "red" }
+      },
+      "valid": false
+    }
+  ]
+}

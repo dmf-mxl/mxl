@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "MXL flow definition",
+  "description": "Describes the flow_def.json file of an MXL flow, which is also the flow definition passed to mxlCreateFlowWriter. A flow definition is an AMWA IS-04 Flow resource. A flow definition with a known format can be validated against the schema for that format, which gives more specific errors.",
+  "anyOf": [
+    {
+      "$ref": "flow_video.json"
+    },
+    {
+      "$ref": "flow_audio.json"
+    },
+    {
+      "$ref": "flow_data.json"
+    }
+  ]
+}
