@@ -19,7 +19,7 @@ Developers of software media functions can use MXL so that their code can intero
 
 ## What is the relationship between MXL and DMF?
 
-The DMF (Dynamic Media Facility) is an initiative of the EBU (European Broadcasting Union) to promote an interoperable software-based architecture for high-performance live media operations. DMF defines a layered reference architecture for infrastructure and media functions, where MXL adresses the requirement of its media exchange layer. See https://tech.ebu.ch/groups/dmf for more information. 
+The DMF (Dynamic Media Facility) is an initiative of the EBU (European Broadcasting Union) to promote an interoperable software-based architecture for high-performance live media operations. DMF defines a layered reference architecture for infrastructure and media functions, where MXL addresses the requirement of its media exchange layer. See https://tech.ebu.ch/groups/dmf for more information.
 
 ## How does MXL work?
 
@@ -85,7 +85,7 @@ MXL provides a consistent API and data model that allows the underlying transpor
 
 We welcome contributions! Ask questions and notify us of problems via the discussions and issues pages on GitHub. 
 
-To receive information and updates on the releases, meetings, announces, etc, press the "Join our group" button on [this page](https://tech.ebu.ch/dmf/mxl).
+To receive information and updates on releases, meetings, announcements, etc., press the "Join our group" button on [this page](https://tech.ebu.ch/dmf/mxl).
 
 See https://github.com/dmf-mxl/mxl/blob/main/CONTRIBUTING.md for more detail about open source licensing, commit sign-off and workflows.
 
