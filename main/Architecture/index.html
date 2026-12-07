@@ -617,6 +617,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#interactive-architecture-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Interactive architecture diagram
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shared-memory-model" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1139,6 +1150,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#interactive-architecture-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Interactive architecture diagram
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shared-memory-model" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1431,6 +1453,17 @@
 <h1 id="architecture">Architecture</h1>
 <p>The MXL library provides a mechanism for sharing ring buffers of Flow and Grains (see NMOS IS-04 definitions) between media functions executing on the same host (bare-metal or containerized) and/or between media functions executing on hosts connected using fast fabric technologies (RDMA, EFA, etc).</p>
 <p>The MXL library provides APIs for zero-overhead grain <em>sharing</em> using a reader/writer model in opposition to a sender/receiver model. With a reader/writer model, no packetization or even memory copy is involved, preserving memory bandwidth and CPU cycles.</p>
+<h2 id="interactive-architecture-diagram">Interactive architecture diagram</h2>
+<p>Select a highlighted component in the diagram to inspect its flows and API calls. For a larger view, <a href="../assets/mxl-architecture-demo-portable-v10.html" target="_blank" rel="noopener">open the diagram in a new tab</a>.</p>
+<p><iframe
+  src="../assets/mxl-architecture-demo-portable-v10.html"
+  title="Interactive MXL architecture diagram"
+  loading="lazy"
+  style="width: 100%; aspect-ratio: 16 / 9; border: 0;"
+>
+  <a href="../assets/mxl-architecture-demo-portable-v10.html">Open the interactive architecture diagram</a>
+</iframe>
+</p>
 <h2 id="shared-memory-model">Shared memory model</h2>
 <p>Flows and Grains are <em>ring buffers</em> stored in memory mapped files written in a <em>tmpfs</em> backed volume or filesystem. The base folder where flows are stored is called an <em>MXL domain</em>. Multiple MXL domains can co-exist on the same host.</p>
 <h3 id="filesystem-layout">Filesystem layout</h3>
