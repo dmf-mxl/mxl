@@ -385,12 +385,12 @@ namespace
 
             if (auto const ret = ::mxlCreateFlowReader(_instance, flowId.c_str(), "", &_reader); ret != MXL_STATUS_OK)
             {
-                throw std::runtime_error{fmt::format("Failed to create flow reader: {}", mxl::tools::statusToString(ret))};
+                throw std::runtime_error{fmt::format("Failed to create flow reader for flow {}: {}", flowId, mxl::tools::statusToString(ret))};
             }
 
             if (auto const ret = mxlFlowReaderGetConfigInfo(_reader, &_configInfo); ret != MXL_STATUS_OK)
             {
-                throw std::runtime_error{fmt::format("Failed to get flow config info: {}", mxl::tools::statusToString(ret))};
+                throw std::runtime_error{fmt::format("Failed to get flow config info for flow {}: {}", flowId, mxl::tools::statusToString(ret))};
             }
         }
 
@@ -853,9 +853,9 @@ namespace
         }
 
         /**
-         * Log a failed attempt to reopen the flow reader. The reader retries every 500 ms until the flow can be opened, so a
-         * status that differs from the previous attempt's is logged as a warning, which says why the flow cannot be opened,
-         * and the repeats at trace level.
+         * Log a failed attempt to reopen the flow reader. The reader keeps retrying until the flow can be opened.
+         * The first failure, and any failure whose status differs from the previous one, is logged as a warning.
+         * Repeated failures with the same status are logged at trace level.
          * @param what What failed, such as "Failed to reopen video flow reader".
          * @param status The status returned by mxlCreateFlowReader.
          */
@@ -1359,10 +1359,10 @@ namespace
         auto fourKBufferSize = sizeof(fourKBuffer);
         auto requiredBufferSize = fourKBufferSize;
 
-        if (mxlGetFlowDef(instance, flowID.c_str(), fourKBuffer, &requiredBufferSize) != MXL_STATUS_OK)
+        if (auto const ret = ::mxlGetFlowDef(instance, flowID.c_str(), fourKBuffer, &requiredBufferSize); ret != MXL_STATUS_OK)
         {
             ::mxlDestroyInstance(instance);
-            throw std::runtime_error{"Failed to get flow definition for flow id " + flowID};
+            throw std::runtime_error{fmt::format("Failed to get flow definition for flow {}: {}", flowID, mxl::tools::statusToString(ret))};
         }
 
         auto const flowDescriptor = std::string{fourKBuffer, requiredBufferSize - 1};
