@@ -9,6 +9,7 @@
 #include <mutex>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <utility>
 #include <uuid.h>
@@ -21,6 +22,7 @@
 #include <gst/gstclock.h>
 #include <gst/gstpipeline.h>
 #include <gst/gstsystemclock.h>
+#include <mxl-tools/Status.hpp>
 #include <picojson/wrapper.h>
 #include <mxl/flow.h>
 #include <mxl/mxl.h>
@@ -383,12 +385,12 @@ namespace
 
             if (auto const ret = ::mxlCreateFlowReader(_instance, flowId.c_str(), "", &_reader); ret != MXL_STATUS_OK)
             {
-                throw std::runtime_error{fmt::format("Failed to create flow reader with status code {}", static_cast<int>(ret))};
+                throw std::runtime_error{fmt::format("Failed to create flow reader: {}", mxl::tools::statusToString(ret))};
             }
 
             if (auto const ret = mxlFlowReaderGetConfigInfo(_reader, &_configInfo); ret != MXL_STATUS_OK)
             {
-                throw std::runtime_error{fmt::format("Failed to get flow config info with status code {}", static_cast<int>(ret))};
+                throw std::runtime_error{fmt::format("Failed to get flow config info: {}", mxl::tools::statusToString(ret))};
             }
         }
 
@@ -423,6 +425,7 @@ namespace
             swap(_reader, other._reader);
             swap(_configInfo, other._configInfo);
             swap(_highestLatencyNs, other._highestLatencyNs);
+            swap(_lastReopenStatus, other._lastReopenStatus);
         }
 
         void close()
@@ -560,18 +563,19 @@ namespace
                         auto const flowId = uuids::to_string(_configInfo.common.id);
                         if (auto const ret = ::mxlCreateFlowReader(_instance, flowId.c_str(), "", &_reader); ret != MXL_STATUS_OK)
                         {
-                            MXL_TRACE("Failed to reopen video flow reader with status code {}.", static_cast<int>(ret));
+                            logReopenFailure("Failed to reopen video flow reader", ret);
                             // Arbitrary wait time before retrying to prevent busy looping
                             std::this_thread::sleep_for(std::chrono::milliseconds{500});
                         }
                         else
                         {
+                            _lastReopenStatus = MXL_STATUS_OK;
                             MXL_INFO("Reconnected to video flowId {}.", flowId);
                             // Get the flow config info again
                             if (auto const ret = mxlFlowReaderGetConfigInfo(_reader, &_configInfo); ret != MXL_STATUS_OK)
                             {
                                 // Something is very wrong. we cannot recover from this.
-                                MXL_ERROR("Failed to get flow config info with status code {}. Exiting.", static_cast<int>(ret));
+                                MXL_ERROR("Failed to get flow config info: {}. Exiting.", mxl::tools::statusToString(ret));
                                 return;
                             }
                         }
@@ -586,7 +590,7 @@ namespace
                     else
                     {
                         MXL_ERROR(
-                            "Unexpected error when reading the grain {} with status {}. Exiting...", cursor.requestedIndex(), static_cast<int>(ret));
+                            "Unexpected error when reading the grain {}: {}. Exiting...", cursor.requestedIndex(), mxl::tools::statusToString(ret));
                         return;
                     }
                 }
@@ -708,18 +712,19 @@ namespace
                         auto const flowId = uuids::to_string(_configInfo.common.id);
                         if (auto const ret = ::mxlCreateFlowReader(_instance, flowId.c_str(), "", &_reader); ret != MXL_STATUS_OK)
                         {
-                            MXL_TRACE("Failed to reopen sound flow reader with status code {}.", static_cast<int>(ret));
+                            logReopenFailure("Failed to reopen sound flow reader", ret);
                             // Arbitrary wait time before retrying.
                             std::this_thread::sleep_for(std::chrono::milliseconds{500});
                         }
                         else
                         {
+                            _lastReopenStatus = MXL_STATUS_OK;
                             MXL_INFO("Reconnected to sound flow: {}.", flowId);
                             // Get the flow config info again
                             if (auto const ret = ::mxlFlowReaderGetConfigInfo(_reader, &_configInfo); ret != MXL_STATUS_OK)
                             {
                                 // Something is very wrong. we cannot recover from this.
-                                MXL_ERROR("Failed to get flow config info with status code {}. Exiting.", static_cast<int>(ret));
+                                MXL_ERROR("Failed to get flow config info: {}. Exiting.", mxl::tools::statusToString(ret));
                                 return;
                             }
                         }
@@ -734,9 +739,9 @@ namespace
                     }
                     else
                     {
-                        MXL_ERROR("Unexpected error when reading the samples at index {} with status {}. Exiting...",
+                        MXL_ERROR("Unexpected error when reading the samples at index {}: {}. Exiting...",
                             cursor.requestedIndex(),
-                            static_cast<int>(ret));
+                            mxl::tools::statusToString(ret));
                         return;
                     }
                 }
@@ -761,6 +766,7 @@ namespace
             , _reader{}
             , _configInfo{}
             , _highestLatencyNs{}
+            , _lastReopenStatus{MXL_STATUS_OK}
         {}
 
         struct Cursor
@@ -847,6 +853,26 @@ namespace
         }
 
         /**
+         * Log a failed attempt to reopen the flow reader. The reader retries every 500 ms until the flow can be opened, so a
+         * status that differs from the previous attempt's is logged as a warning, which says why the flow cannot be opened,
+         * and the repeats at trace level.
+         * @param what What failed, such as "Failed to reopen video flow reader".
+         * @param status The status returned by mxlCreateFlowReader.
+         */
+        void logReopenFailure(std::string_view what, ::mxlStatus status)
+        {
+            if (status != _lastReopenStatus)
+            {
+                MXL_WARN("{}: {}. Retrying until it can be opened.", what, mxl::tools::statusToString(status));
+                _lastReopenStatus = status;
+            }
+            else
+            {
+                MXL_TRACE("{}: {}.", what, mxl::tools::statusToString(status));
+            }
+        }
+
+        /**
          * Handle flow invalidation by attempting to recreate the flow reader.
          * @param requestedIndex The index that was being requested when the flow became invalid
          * @return true if reconnected
@@ -866,18 +892,19 @@ namespace
             auto const flowId = uuids::to_string(_configInfo.common.id);
             if (auto const ret = ::mxlCreateFlowReader(_instance, flowId.c_str(), "", &_reader); ret != MXL_STATUS_OK)
             {
-                MXL_TRACE("Failed to reopen sound flow reader with status code {}.", static_cast<int>(ret));
+                logReopenFailure("Failed to reopen flow reader", ret);
                 result = false;
             }
             else
             {
-                MXL_INFO("Reconnected to sound flow: {}.", flowId);
+                _lastReopenStatus = MXL_STATUS_OK;
+                MXL_INFO("Reconnected to flow: {}.", flowId);
 
                 // Get the flow config info again
                 if (auto const ret = mxlFlowReaderGetConfigInfo(_reader, &_configInfo); ret != MXL_STATUS_OK)
                 {
                     // Inconsistant state. close the reader and try later.
-                    MXL_ERROR("Failed to get flow config info with status code {}.", static_cast<int>(ret));
+                    MXL_ERROR("Failed to get flow config info: {}.", mxl::tools::statusToString(ret));
                     ::mxlReleaseFlowReader(_instance, _reader);
                     _reader = nullptr;
                     result = false;
@@ -895,6 +922,8 @@ namespace
         mxlFlowReader _reader;
         mxlFlowConfigInfo _configInfo;
         std::uint64_t _highestLatencyNs;
+        /// The status of the last failed attempt to reopen the flow reader, MXL_STATUS_OK since the last success.
+        ::mxlStatus _lastReopenStatus;
     };
 
     [[maybe_unused]]
@@ -1286,15 +1315,16 @@ namespace
                     auto const flowId = uuids::to_string(_configInfo.common.id);
                     if (auto const ret = ::mxlCreateFlowReader(_instance, flowId.c_str(), "", &_reader); ret != MXL_STATUS_OK)
                     {
-                        MXL_TRACE("Flow {}: Failed to reopen video flow reader with status code {}.", sourceIndex, static_cast<int>(ret));
+                        logReopenFailure(fmt::format("Flow {}: Failed to reopen video flow reader", sourceIndex), ret);
                         std::this_thread::sleep_for(std::chrono::milliseconds{500});
                     }
                     else
                     {
+                        _lastReopenStatus = MXL_STATUS_OK;
                         MXL_INFO("Flow {}: Reconnected to video flowId {}.", sourceIndex, flowId);
                         if (auto const ret = mxlFlowReaderGetConfigInfo(_reader, &_configInfo); ret != MXL_STATUS_OK)
                         {
-                            MXL_ERROR("Flow {}: Failed to get flow config info with status code {}. Exiting.", sourceIndex, static_cast<int>(ret));
+                            MXL_ERROR("Flow {}: Failed to get flow config info: {}. Exiting.", sourceIndex, mxl::tools::statusToString(ret));
                             return;
                         }
                     }
@@ -1306,10 +1336,10 @@ namespace
                 }
                 else
                 {
-                    MXL_ERROR("Flow {}: Unexpected error when reading grain {} with status {}. Exiting...",
+                    MXL_ERROR("Flow {}: Unexpected error when reading grain {}: {}. Exiting...",
                         sourceIndex,
                         cursor.requestedIndex(),
-                        static_cast<int>(ret));
+                        mxl::tools::statusToString(ret));
                     return;
                 }
             }
