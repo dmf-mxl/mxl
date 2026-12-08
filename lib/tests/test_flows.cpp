@@ -1271,6 +1271,55 @@ TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "mxlCreateFlowReader 
     REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
 }
 
+// Verify that a writer gets a proper error code when its flow definition has the id of an
+// existing flow of another kind (discrete, continuous or event).
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "mxlCreateFlowWriter: existing flow of another kind", "[mxl flows]")
+{
+    struct KindCase
+    {
+        char const* existingFlowDefFile;
+        char const* flowDefFile;
+    };
+
+    auto const [existingFlowDefFile, flowDefFile] = GENERATE(KindCase{"data/v210_flow.json", "data/audio_flow.json"},
+        KindCase{"data/audio_flow.json", "data/v210_flow.json"},
+        KindCase{"data/v210_flow.json", "data/event_flow.json"},
+        KindCase{"data/event_flow.json", "data/data_flow.json"},
+        KindCase{"data/audio_flow.json", "data/event_flow.json"},
+        KindCase{"data/event_flow.json", "data/audio_flow.json"});
+    CAPTURE(existingFlowDefFile, flowDefFile);
+
+    auto const opts = "{}";
+    auto const instance = mxlCreateInstance(domain.string().c_str(), opts);
+    REQUIRE(instance != nullptr);
+    auto const otherInstance = mxlCreateInstance(domain.string().c_str(), opts);
+    REQUIRE(otherInstance != nullptr);
+
+    auto const existingFlowDef = mxl::tests::readFile(existingFlowDefFile);
+    mxlFlowWriter writer = nullptr;
+    auto configInfo = mxlFlowConfigInfo{};
+    REQUIRE(mxlCreateFlowWriter(instance, existingFlowDef.c_str(), opts, &writer, &configInfo, nullptr) == MXL_STATUS_OK);
+    auto const flowId = uuids::to_string(configInfo.common.id);
+
+    // A flow definition of another kind, with the id of the existing flow.
+    auto flowDefValue = picojson::value{};
+    REQUIRE(picojson::parse(flowDefValue, mxl::tests::readFile(flowDefFile)).empty());
+    flowDefValue.get<picojson::object>()["id"] = picojson::value{flowId};
+    auto const flowDef = flowDefValue.serialize();
+
+    mxlFlowWriter otherWriter = nullptr;
+    auto const status = mxlCreateFlowWriter(otherInstance, flowDef.c_str(), opts, &otherWriter, nullptr, nullptr);
+    if (status == MXL_STATUS_OK)
+    {
+        mxlReleaseFlowWriter(otherInstance, otherWriter);
+    }
+    REQUIRE(status == MXL_ERR_UNSUPPORTED_OPERATION);
+
+    REQUIRE(mxlReleaseFlowWriter(instance, writer) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(otherInstance) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
+}
+
 TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "mxlFlowWriterCommitSamples should notify the reader", "[mxl flows][futex]")
 {
     constexpr auto const startIndex = 1000;
