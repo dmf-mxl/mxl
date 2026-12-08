@@ -94,7 +94,7 @@ namespace mxl::lib
             // Check for the version of the grain data structure in the memory that was just mapped.
             if (grain.get()->header.info.version != GRAIN_HEADER_VERSION)
             {
-                throw std::invalid_argument{
+                throw UnsupportedFlowError{
                     fmt::format("Unsupported grain version: {}, supported version is: {}", grain.get()->header.info.version, GRAIN_HEADER_VERSION)};
             }
         }
