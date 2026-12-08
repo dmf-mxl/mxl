@@ -17,6 +17,7 @@
 #include <fmt/color.h>
 #include <fmt/format.h>
 #include <gsl/span>
+#include <mxl-tools/Status.hpp>
 #include <picojson/wrapper.h>
 #include <mxl/dataformat.h>
 #include <mxl/flow.h>
@@ -496,10 +497,11 @@ namespace
                         auto fourKBufferSize = sizeof(fourKBuffer);
                         auto requiredBufferSize = fourKBufferSize;
 
-                        if (mxlGetFlowDef(instance, idStr.c_str(), fourKBuffer, &requiredBufferSize) != MXL_STATUS_OK)
+                        if (auto const status = mxlGetFlowDef(instance, idStr.c_str(), fourKBuffer, &requiredBufferSize); status != MXL_STATUS_OK)
                         {
-                            std::cerr << "ERROR" << ": "
-                                      << "Failed to get flow definition for flow id " << idStr << std::endl;
+                            std::cerr
+                                << "ERROR" << ": "
+                                << "Failed to get flow definition for flow id " << idStr << ": " << mxl::tools::statusToString(status) << std::endl;
                             continue;
                         }
 
@@ -601,7 +603,7 @@ namespace
 
         // Create a flow reader for the given flow id.
         auto reader = ::mxlFlowReader{};
-        if (::mxlCreateFlowReader(instance, in_id.c_str(), "", &reader) == MXL_STATUS_OK)
+        if (auto const createStatus = ::mxlCreateFlowReader(instance, in_id.c_str(), "", &reader); createStatus == MXL_STATUS_OK)
         {
             // Extract the mxlFlowInfo structure.
             auto info = ::mxlFlowInfo{};
@@ -621,20 +623,20 @@ namespace
                 else
                 {
                     std::cerr << "ERROR" << ": "
-                              << "Failed to check if flow is active: " << status << std::endl;
+                              << "Failed to check if flow is active: " << mxl::tools::statusToString(status) << std::endl;
                 }
 
                 return EXIT_SUCCESS;
             }
             else
             {
-                std::cerr << "ERROR: " << "Failed to get flow info" << std::endl;
+                std::cerr << "ERROR: " << "Failed to get flow info: " << mxl::tools::statusToString(getInfoStatus) << std::endl;
             }
         }
         else
         {
             std::cerr << "ERROR" << ": "
-                      << "Failed to create flow reader." << std::endl;
+                      << "Failed to create flow reader: " << mxl::tools::statusToString(createStatus) << std::endl;
         }
 
         return EXIT_FAILURE;
@@ -653,7 +655,7 @@ namespace
         else
         {
             std::cerr << "ERROR" << ": "
-                      << "Failed to perform garbage collection" << ": " << status << std::endl;
+                      << "Failed to perform garbage collection" << ": " << mxl::tools::statusToString(status) << std::endl;
             return EXIT_FAILURE;
         }
     }
