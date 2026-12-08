@@ -165,6 +165,8 @@ namespace mxl::lib::fabrics::ofi
             {
                 auto grain = discreteFlow.grainAt(i);
 
+                // The payload follows its grain header in the grain's file, where HostPayloadStorage keeps it, so both are one
+                // region. A flow whose payload is stored elsewhere needs a region of its own for the payload.
                 auto grainInfoBaseAddr = reinterpret_cast<std::uintptr_t>(discreteFlow.grainAt(i));
                 auto grainInfoSize = sizeof(GrainHeader);
                 auto grainPayloadSize = grain->header.info.grainSize;
