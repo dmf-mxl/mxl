@@ -247,7 +247,7 @@ namespace mxl::lib
             auto existingFlowData = dynamic_pointer_cast<DiscreteFlowData>(openFlow(flowId, AccessMode::READ_WRITE));
             if (!existingFlowData)
             {
-                throw std::runtime_error("Could not open existing flow because it is of a different format");
+                throw UnsupportedFlowError{"Could not open existing flow because it is of another kind"};
             }
 
             return {false, std::move(existingFlowData)};
@@ -318,7 +318,7 @@ namespace mxl::lib
             auto existingFlowData = dynamic_pointer_cast<EventFlowData>(openFlow(flowId, AccessMode::READ_WRITE));
             if (!existingFlowData)
             {
-                throw std::runtime_error("Could not open existing flow because it is of a different format");
+                throw UnsupportedFlowError{"Could not open existing flow because it is of another kind"};
             }
 
             return {false, std::move(existingFlowData)};
@@ -385,7 +385,7 @@ namespace mxl::lib
             auto existingFlowData = dynamic_pointer_cast<ContinuousFlowData>(openFlow(flowId, AccessMode::READ_WRITE));
             if (!existingFlowData)
             {
-                throw std::runtime_error{"Could not open existing flow because it is of a different format"};
+                throw UnsupportedFlowError{"Could not open existing flow because it is of another kind"};
             }
 
             return {false, std::move(existingFlowData)};

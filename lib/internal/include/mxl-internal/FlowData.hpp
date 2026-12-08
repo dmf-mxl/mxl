@@ -13,8 +13,8 @@ namespace mxl::lib
 {
     ///
     /// Thrown when an existing flow cannot be opened by this library: its data, or the header of one of its grains, has
-    /// another version, its payload location is not 0, or its data format is unknown. The C API returns
-    /// MXL_ERR_UNSUPPORTED_OPERATION for it.
+    /// another version, its payload location is not 0, its data format is unknown, or it is of another kind (discrete,
+    /// continuous or event) than the one asked for. The C API returns MXL_ERR_UNSUPPORTED_OPERATION for it.
     ///
     class MXL_EXPORT UnsupportedFlowError : public std::runtime_error
     {
