@@ -49,6 +49,7 @@ target_link_libraries(mxl-info
             fmt::fmt
             picojson::picojson
             mxl::mxl
+            mxl-tools-common
             CLI11::CLI11
     )
 
@@ -62,3 +63,7 @@ install(TARGETS mxl-info
         COMPONENT ${PROJECT_NAME}-tools
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     )
+
+if (BUILD_TESTS)
+    add_subdirectory(tests)
+endif ()
