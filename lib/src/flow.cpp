@@ -166,6 +166,11 @@ mxlStatus mxlCreateFlowReader(mxlInstance instance, char const* flowId, char con
         }
         return MXL_ERR_UNKNOWN;
     }
+    catch (UnsupportedFlowError const& e)
+    {
+        MXL_ERROR("Failed to create flow reader: {}", e.what());
+        return MXL_ERR_UNSUPPORTED_OPERATION;
+    }
     catch (...)
     {
         return MXL_ERR_UNKNOWN;
@@ -243,6 +248,11 @@ mxlStatus mxlCreateFlowWriter(mxlInstance instance, char const* flowDef, char co
             MXL_ERROR("Filesystem error: {}", code.message());
             return MXL_ERR_UNKNOWN;
         }
+    }
+    catch (UnsupportedFlowError const& e)
+    {
+        MXL_ERROR("Failed to create flow writer: {}", e.what());
+        return MXL_ERR_UNSUPPORTED_OPERATION;
     }
     catch (std::exception const& e)
     {

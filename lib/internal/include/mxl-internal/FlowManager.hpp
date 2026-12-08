@@ -110,6 +110,8 @@ namespace mxl::lib
         ///
         /// \param[in] flowId The flow to open
         /// \param[in] mode The flow access mode
+        /// \throws UnsupportedFlowError if the flow data, or the header of one of its grains, has another version, or the flow has
+        ///     a payload location other than 0, or a data format this library does not know.
         ///
         std::unique_ptr<FlowData> openFlow(uuids::uuid const& flowId, AccessMode mode);
 

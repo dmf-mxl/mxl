@@ -408,7 +408,7 @@ namespace mxl::lib
             auto flowSegment = SharedMemoryInstance<Flow>{flowFile.string().c_str(), in_mode, 0U, LockMode::Shared};
             if (flowSegment.get()->info.version != FLOW_DATA_VERSION)
             {
-                throw std::invalid_argument{
+                throw UnsupportedFlowError{
                     fmt::format("Unsupported flow data version: {}, supported is: {}", flowSegment.get()->info.version, FLOW_DATA_VERSION)};
             }
 
@@ -416,7 +416,7 @@ namespace mxl::lib
             // somewhere this library cannot map.
             if (auto const payloadLocation = flowSegment.get()->info.config.common.payloadLocation; payloadLocation != 0U)
             {
-                throw std::invalid_argument{fmt::format("Unsupported payload location: {}, supported is: 0", payloadLocation)};
+                throw UnsupportedFlowError{fmt::format("Unsupported payload location: {}, supported is: 0", payloadLocation)};
             }
 
             if (auto const flowFormat = flowSegment.get()->info.config.common.format; mxlIsDiscreteDataFormat(flowFormat))
@@ -436,7 +436,7 @@ namespace mxl::lib
             else
             {
                 // This should never happen for a valid flow.
-                throw std::runtime_error{"Attempt to open flow with unsupported data format."};
+                throw UnsupportedFlowError{fmt::format("Unsupported flow data format: {}", static_cast<int>(flowFormat))};
             }
         }
         else
