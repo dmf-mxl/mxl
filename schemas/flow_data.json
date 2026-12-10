@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "MXL data flow definition",
+  "description": "Describes the flow definition of an MXL data flow. The attributes are those of the generic data and SDI ancillary data Flows of AMWA IS-04 v1.3.",
+  "allOf": [
+    {
+      "$ref": "flow_discrete.json"
+    },
+    {
+      "type": "object",
+      "required": [
+        "format",
+        "media_type"
+      ],
+      "properties": {
+        "format": {
+          "description": "Format of the flow as a URN",
+          "type": "string",
+          "enum": [
+            "urn:x-nmos:format:data"
+          ]
+        },
+        "media_type": {
+          "description": "Subclassification of the format, as defined in the Media Types register of the NMOS Parameter Registers",
+          "type": "string",
+          "anyOf": [
+            {
+              "enum": [
+                "video/smpte291"
+              ]
+            },
+            {
+              "pattern": "^[^\\s\\/]+\\/[^\\s\\/]+$"
+            }
+          ]
+        },
+        "DID_SDID": {
+          "description": "List of Data identification and Secondary data identification words, for SDI ancillary data flows",
+          "type": "array",
+          "items": {
+            "title": "entry",
+            "type": "object",
+            "properties": {
+              "DID": {
+                "description": "Data identification word",
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{2}$"
+              },
+              "SDID": {
+                "description": "Secondary data identification word",
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]{2}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -39,6 +39,7 @@ RUN apt clean all && apt-get update \
     flex \
     htop \
     ccache \
+    python3-jsonschema \
     rustup \
     librdmacm-dev \
     libsysprof-capture-4-dev

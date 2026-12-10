@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "description": "Options example in docs/Configuration.md",
+      "data": { "urn:x-mxl:option:history_duration/v1.0": 500000000 },
+      "valid": true
+    },
+    {
+      "description": "No options",
+      "data": {},
+      "valid": true
+    },
+    {
+      "description": "Option that MXL does not define",
+      "data": { "urn:x-example:option:other": true },
+      "valid": true
+    },
+    {
+      "description": "History duration with a fraction of a nanosecond",
+      "data": { "urn:x-mxl:option:history_duration/v1.0": 0.5 },
+      "valid": false
+    },
+    {
+      "description": "History duration as a string",
+      "data": { "urn:x-mxl:option:history_duration/v1.0": "500000000" },
+      "valid": false
+    }
+  ]
+}

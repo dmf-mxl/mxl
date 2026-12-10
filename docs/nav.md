@@ -8,6 +8,7 @@
     - [Tools](Tools.md)
     - [Addressability](Addressability.md)
     - [Configuration](Configuration.md)
+    - [JSON Schemas](Schemas.md)
 - Architecture
     - [Overview](Architecture.md)
     - [Timing Model](Timing.md)
