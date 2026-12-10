@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <atomic>
 #include <filesystem>
+#include <limits>
 #include <list>
 #include <memory>
 #include <thread>
@@ -698,4 +699,70 @@ TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "FlowManager: paralle
 
     // In each iteration all workers that did not create the flow should have opened it.
     REQUIRE(numOpened.load() == numIterations * (numWorkers - 1));
+}
+
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Flow Manager : Reject flows with a payload location", "[flow manager]")
+{
+    auto manager = std::make_shared<FlowManager>(domain);
+
+    auto const flowId = *uuids::uuid::from_string("33333333-3333-3333-3333-333333333333");
+    auto const flowDef = mxl::tests::readFile("data/v210_flow.json");
+    auto const payloadSize = 512;
+    auto const sliceSizes = std::array<std::uint32_t, MXL_MAX_PLANES_PER_GRAIN>{payloadSize, 0, 0, 0};
+
+    auto [created, flowData] = manager->createOrOpenDiscreteFlow(
+        flowId, flowDef, MXL_DATA_FORMAT_VIDEO, 3, mxlRational{60000, 1001}, payloadSize, 0, sliceSizes);
+    REQUIRE(created);
+
+    // Writers leave the deprecated fields at 0 and -1.
+    REQUIRE(flowData->flowInfo()->config.common.payloadLocation == 0U);
+    REQUIRE(flowData->flowInfo()->config.common.deviceIndex == -1);
+
+    // Other software may set it to say that the payload is elsewhere.
+    flowData->flowInfo()->config.common.payloadLocation = 1U;
+    flowData.reset();
+
+    REQUIRE_THROWS_AS(manager->openFlow(flowId, AccessMode::READ_ONLY), UnsupportedFlowError);
+    REQUIRE_THROWS_AS(manager->openFlow(flowId, AccessMode::READ_WRITE), UnsupportedFlowError);
+    REQUIRE(manager->deleteFlow(flowId));
+}
+
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Flow Manager : Reject flows that this library cannot open", "[flow manager]")
+{
+    auto manager = std::make_shared<FlowManager>(domain);
+
+    auto const flowId = *uuids::uuid::from_string("44444444-4444-4444-4444-444444444444");
+    auto const flowDef = mxl::tests::readFile("data/v210_flow.json");
+    auto const payloadSize = 512;
+    auto const sliceSizes = std::array<std::uint32_t, MXL_MAX_PLANES_PER_GRAIN>{payloadSize, 0, 0, 0};
+
+    auto [created, flowData] = manager->createOrOpenDiscreteFlow(
+        flowId, flowDef, MXL_DATA_FORMAT_VIDEO, 3, mxlRational{60000, 1001}, payloadSize, 0, sliceSizes);
+    REQUIRE(created);
+    auto& info = *flowData->flowInfo();
+    auto& grainInfo = static_cast<DiscreteFlowData&>(*flowData).grainAt(0)->header.info;
+
+    SECTION("Another flow data version")
+    {
+        // No release of this library writes this version.
+        info.version = std::numeric_limits<std::uint32_t>::max();
+    }
+    SECTION("Another grain header version")
+    {
+        grainInfo.version = std::numeric_limits<std::uint32_t>::max();
+    }
+    SECTION("An unknown data format")
+    {
+        info.config.common.format = MXL_DATA_FORMAT_UNSPECIFIED;
+    }
+
+    CHECK_THROWS_AS(manager->openFlow(flowId, AccessMode::READ_ONLY), UnsupportedFlowError);
+    CHECK_THROWS_AS(manager->openFlow(flowId, AccessMode::READ_WRITE), UnsupportedFlowError);
+
+    // Restore the flow so that it can be deleted.
+    info.version = FLOW_DATA_VERSION;
+    grainInfo.version = GRAIN_HEADER_VERSION;
+    info.config.common.format = MXL_DATA_FORMAT_VIDEO;
+    flowData.reset();
+    REQUIRE(manager->deleteFlow(flowId));
 }

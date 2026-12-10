@@ -336,6 +336,13 @@ extern "C"
      *     If not the null pointer, this structure will be updated with the flow information after the flow is created.
      * \param[out] created (optional) A pointer to a boolean.
      *     If not the null pointer, this variable will be set to true if a new flow was created, and to false if an existing flow was opened instead.
+     * \retval MXL_STATUS_OK The writer was created.
+     * \retval MXL_ERR_INVALID_ARG The instance, the flow definition or the writer pointer is null.
+     * \retval MXL_ERR_PERMISSION_DENIED The files of the flow cannot be created or accessed with the permissions of the process.
+     * \retval MXL_ERR_UNSUPPORTED_OPERATION A flow with this id exists and this library cannot open it: it is of another
+     *     kind (discrete, continuous or event) than the flow definition's, or its data or the header of one of its grains
+     *     has another version, or it has a payload location other than 0, or a data format this library does not know.
+     * \retval MXL_ERR_UNKNOWN Any other failure.
      */
     MXL_EXPORT
     mxlStatus mxlCreateFlowWriter(mxlInstance instance, char const* flowDef, char const* options, mxlFlowWriter* writer,
@@ -354,6 +361,8 @@ extern "C"
      * \retval MXL_ERR_INVALID_ARG The instance, the flow id or the reader pointer is not valid.
      * \retval MXL_ERR_FLOW_NOT_FOUND There is no flow with this id in the domain.
      * \retval MXL_ERR_PERMISSION_DENIED The files of the flow cannot be accessed with the permissions of the process.
+     * \retval MXL_ERR_UNSUPPORTED_OPERATION This library cannot open the flow: its data or the header of one of its grains
+     *     has another version, or it has a payload location other than 0, or a data format this library does not know.
      * \retval MXL_ERR_UNKNOWN Any other failure.
      */
     MXL_EXPORT

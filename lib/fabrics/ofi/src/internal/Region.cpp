@@ -156,12 +156,6 @@ namespace mxl::lib::fabrics::ofi
             "GrainHeader type size changed! The Fabrics API makes assumptions on the memory layout of a flow, please review the code below if the "
             "change is intended!");
 
-        if (flow.flowInfo()->config.common.payloadLocation != MXL_PAYLOAD_LOCATION_HOST_MEMORY)
-        {
-            throw Exception::make(MXL_ERR_UNKNOWN,
-                "GPU memory is not currently supported in the Flow API of MXL. Edit the code below when it is supported");
-        }
-
         if (mxlIsDiscreteDataFormat(static_cast<int>(flow.flowInfo()->config.common.format)))
         {
             auto const& discreteFlow = static_cast<DiscreteFlowData const&>(flow);
@@ -171,6 +165,8 @@ namespace mxl::lib::fabrics::ofi
             {
                 auto grain = discreteFlow.grainAt(i);
 
+                // The payload follows its grain header in the grain's file, where HostPayloadStorage keeps it, so both are one
+                // region. A flow whose payload is stored elsewhere needs a region of its own for the payload.
                 auto grainInfoBaseAddr = reinterpret_cast<std::uintptr_t>(discreteFlow.grainAt(i));
                 auto grainInfoSize = sizeof(GrainHeader);
                 auto grainPayloadSize = grain->header.info.grainSize;

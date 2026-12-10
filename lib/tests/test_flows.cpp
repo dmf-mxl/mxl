@@ -8,21 +8,55 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <limits>
 #include <memory>
 #include <string>
 #include <thread>
 #include <utility>
+#include <fcntl.h>
+#include <unistd.h>
 #include <uuid.h>
+#include <sys/mman.h>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <picojson/wrapper.h>
 #include <mxl/flow.h>
 #include <mxl/mxl.h>
 #include <mxl/time.h>
+#include "../internal/include/mxl-internal/Flow.hpp"
 #include "../internal/include/mxl-internal/MediaUtils.hpp"
 #include "PcapReader.hpp"
 #include "Utils.hpp"
 
 namespace fs = std::filesystem;
+
+namespace
+{
+    // Changes the flow information stored in the data file of a flow, as software other than this library could.
+    void editFlowInfo(fs::path const& dataFile, std::function<void(mxlFlowInfo&)> const& edit)
+    {
+        auto const fd = ::open(dataFile.c_str(), O_RDWR | O_CLOEXEC);
+        REQUIRE(fd >= 0);
+        auto* const mapping = ::mmap(nullptr, sizeof(mxl::lib::Flow), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+        ::close(fd);
+        REQUIRE(mapping != MAP_FAILED);
+        edit(static_cast<mxl::lib::Flow*>(mapping)->info);
+        ::munmap(mapping, sizeof(mxl::lib::Flow));
+    }
+
+    // Changes the header stored in the data file of a grain, as software other than this library could.
+    void editGrainInfo(fs::path const& grainFile, std::function<void(mxlGrainInfo&)> const& edit)
+    {
+        auto const fd = ::open(grainFile.c_str(), O_RDWR | O_CLOEXEC);
+        REQUIRE(fd >= 0);
+        auto* const mapping = ::mmap(nullptr, sizeof(mxlGrainInfo), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+        ::close(fd);
+        REQUIRE(mapping != MAP_FAILED);
+        edit(*static_cast<mxlGrainInfo*>(mapping));
+        ::munmap(mapping, sizeof(mxlGrainInfo));
+    }
+}
 
 TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Video Flow : Create/Destroy", "[mxl flows]")
 {
@@ -1134,6 +1168,155 @@ TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "mxlCreateFlowReader:
 
     REQUIRE(mxlReleaseFlowWriter(instance, writer) == MXL_STATUS_OK);
     REQUIRE(mxlDestroyInstance(readerInstance) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
+}
+
+// Verify that readers and writers get a proper error code for a flow that this library
+// cannot open. Each uses an instance of its own, as another process would.
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "mxlCreateFlowReader and mxlCreateFlowWriter: unsupported flow", "[mxl flows]")
+{
+    auto const flowDefFile = GENERATE("data/v210_flow.json", "data/audio_flow.json", "data/event_flow.json");
+    CAPTURE(flowDefFile);
+
+    auto const opts = "{}";
+    auto const instance = mxlCreateInstance(domain.string().c_str(), opts);
+    REQUIRE(instance != nullptr);
+    auto const otherInstance = mxlCreateInstance(domain.string().c_str(), opts);
+    REQUIRE(otherInstance != nullptr);
+
+    auto const flowDef = mxl::tests::readFile(flowDefFile);
+    mxlFlowWriter writer = nullptr;
+    auto configInfo = mxlFlowConfigInfo{};
+    REQUIRE(mxlCreateFlowWriter(instance, flowDef.c_str(), opts, &writer, &configInfo, nullptr) == MXL_STATUS_OK);
+    auto const flowId = uuids::to_string(configInfo.common.id);
+    auto const dataFile = mxl::lib::makeFlowDataFilePath(domain, flowId);
+
+    SECTION("Another flow data version")
+    {
+        // No release of this library writes this version.
+        editFlowInfo(dataFile, [](mxlFlowInfo& info) { info.version = std::numeric_limits<std::uint32_t>::max(); });
+    }
+    SECTION("A payload location other than 0")
+    {
+        editFlowInfo(dataFile, [](mxlFlowInfo& info) { info.config.common.payloadLocation = 1U; });
+    }
+
+    mxlFlowReader reader = nullptr;
+    auto const readerStatus = mxlCreateFlowReader(otherInstance, flowId.c_str(), "", &reader);
+    mxlFlowWriter otherWriter = nullptr;
+    auto const writerStatus = mxlCreateFlowWriter(otherInstance, flowDef.c_str(), opts, &otherWriter, nullptr, nullptr);
+
+    // Restore the flow information so that the flow can be released and deleted whatever the outcome.
+    editFlowInfo(dataFile,
+        [](mxlFlowInfo& info)
+        {
+            info.version = mxl::lib::FLOW_DATA_VERSION;
+            info.config.common.payloadLocation = 0U;
+        });
+    if (readerStatus == MXL_STATUS_OK)
+    {
+        mxlReleaseFlowReader(otherInstance, reader);
+    }
+    if (writerStatus == MXL_STATUS_OK)
+    {
+        mxlReleaseFlowWriter(otherInstance, otherWriter);
+    }
+    REQUIRE(readerStatus == MXL_ERR_UNSUPPORTED_OPERATION);
+    REQUIRE(writerStatus == MXL_ERR_UNSUPPORTED_OPERATION);
+
+    REQUIRE(mxlReleaseFlowWriter(instance, writer) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(otherInstance) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
+}
+
+// Verify that readers and writers get a proper error code for a discrete flow whose grain
+// headers have a version that this library does not know.
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "mxlCreateFlowReader and mxlCreateFlowWriter: unsupported grain version", "[mxl flows]")
+{
+    auto const opts = "{}";
+    auto const instance = mxlCreateInstance(domain.string().c_str(), opts);
+    REQUIRE(instance != nullptr);
+    auto const otherInstance = mxlCreateInstance(domain.string().c_str(), opts);
+    REQUIRE(otherInstance != nullptr);
+
+    auto const flowDef = mxl::tests::readFile("data/v210_flow.json");
+    mxlFlowWriter writer = nullptr;
+    auto configInfo = mxlFlowConfigInfo{};
+    REQUIRE(mxlCreateFlowWriter(instance, flowDef.c_str(), opts, &writer, &configInfo, nullptr) == MXL_STATUS_OK);
+    auto const flowId = uuids::to_string(configInfo.common.id);
+    auto const grainFile = mxl::lib::makeGrainDataFilePath(domain, flowId, 0U);
+
+    // No release of this library writes this version.
+    editGrainInfo(grainFile, [](mxlGrainInfo& info) { info.version = std::numeric_limits<std::uint32_t>::max(); });
+
+    mxlFlowReader reader = nullptr;
+    auto const readerStatus = mxlCreateFlowReader(otherInstance, flowId.c_str(), "", &reader);
+    mxlFlowWriter otherWriter = nullptr;
+    auto const writerStatus = mxlCreateFlowWriter(otherInstance, flowDef.c_str(), opts, &otherWriter, nullptr, nullptr);
+
+    editGrainInfo(grainFile, [](mxlGrainInfo& info) { info.version = mxl::lib::GRAIN_HEADER_VERSION; });
+    if (readerStatus == MXL_STATUS_OK)
+    {
+        mxlReleaseFlowReader(otherInstance, reader);
+    }
+    if (writerStatus == MXL_STATUS_OK)
+    {
+        mxlReleaseFlowWriter(otherInstance, otherWriter);
+    }
+    REQUIRE(readerStatus == MXL_ERR_UNSUPPORTED_OPERATION);
+    REQUIRE(writerStatus == MXL_ERR_UNSUPPORTED_OPERATION);
+
+    REQUIRE(mxlReleaseFlowWriter(instance, writer) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(otherInstance) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
+}
+
+// Verify that a writer gets a proper error code when its flow definition has the id of an
+// existing flow of another kind (discrete, continuous or event).
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "mxlCreateFlowWriter: existing flow of another kind", "[mxl flows]")
+{
+    struct KindCase
+    {
+        char const* existingFlowDefFile;
+        char const* flowDefFile;
+    };
+
+    auto const [existingFlowDefFile, flowDefFile] = GENERATE(KindCase{"data/v210_flow.json", "data/audio_flow.json"},
+        KindCase{"data/audio_flow.json", "data/v210_flow.json"},
+        KindCase{"data/v210_flow.json", "data/event_flow.json"},
+        KindCase{"data/event_flow.json", "data/data_flow.json"},
+        KindCase{"data/audio_flow.json", "data/event_flow.json"},
+        KindCase{"data/event_flow.json", "data/audio_flow.json"});
+    CAPTURE(existingFlowDefFile, flowDefFile);
+
+    auto const opts = "{}";
+    auto const instance = mxlCreateInstance(domain.string().c_str(), opts);
+    REQUIRE(instance != nullptr);
+    auto const otherInstance = mxlCreateInstance(domain.string().c_str(), opts);
+    REQUIRE(otherInstance != nullptr);
+
+    auto const existingFlowDef = mxl::tests::readFile(existingFlowDefFile);
+    mxlFlowWriter writer = nullptr;
+    auto configInfo = mxlFlowConfigInfo{};
+    REQUIRE(mxlCreateFlowWriter(instance, existingFlowDef.c_str(), opts, &writer, &configInfo, nullptr) == MXL_STATUS_OK);
+    auto const flowId = uuids::to_string(configInfo.common.id);
+
+    // A flow definition of another kind, with the id of the existing flow.
+    auto flowDefValue = picojson::value{};
+    REQUIRE(picojson::parse(flowDefValue, mxl::tests::readFile(flowDefFile)).empty());
+    flowDefValue.get<picojson::object>()["id"] = picojson::value{flowId};
+    auto const flowDef = flowDefValue.serialize();
+
+    mxlFlowWriter otherWriter = nullptr;
+    auto const status = mxlCreateFlowWriter(otherInstance, flowDef.c_str(), opts, &otherWriter, nullptr, nullptr);
+    if (status == MXL_STATUS_OK)
+    {
+        mxlReleaseFlowWriter(otherInstance, otherWriter);
+    }
+    REQUIRE(status == MXL_ERR_UNSUPPORTED_OPERATION);
+
+    REQUIRE(mxlReleaseFlowWriter(instance, writer) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(otherInstance) == MXL_STATUS_OK);
     REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
 }
 

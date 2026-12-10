@@ -65,6 +65,7 @@ namespace mxl::lib
         /// \param[in] maxCommitBatchSizeHintOpt Optional max commit batch size hint
         /// \return (created, flowData) If the flow was created, the first returnd value is true. If the flow was opened instead, false will be
         /// returned. The second returned value is the flow data of the opened or created flow.
+        /// \throws UnsupportedFlowError if a flow with this id exists and is not discrete, or openFlow() cannot open it.
         ///
         std::pair<bool, std::unique_ptr<DiscreteFlowData>> createOrOpenDiscreteFlow(uuids::uuid const& flowId, std::string const& flowDef,
             mxlDataFormat flowFormat, std::size_t grainCount, mxlRational const& grainRate, std::size_t grainPayloadSize,
@@ -85,6 +86,7 @@ namespace mxl::lib
         /// \param[in] maxCommitBatchSizeHintOpt Optional max commit batch size hint
         /// \return (created, flowData) If the flow was created, the first returnd value is true. If the flow was opened instead, false will be
         /// returned. The second returned value is the flow data of the opened or created flow.
+        /// \throws UnsupportedFlowError if a flow with this id exists and is not continuous, or openFlow() cannot open it.
         ///
         std::pair<bool, std::unique_ptr<ContinuousFlowData>> createOrOpenContinuousFlow(uuids::uuid const& flowId, std::string const& flowDef,
             mxlDataFormat flowFormat, mxlRational const& sampleRate, std::size_t channelCount, std::size_t sampleWordSize, std::size_t bufferLength,
@@ -100,7 +102,8 @@ namespace mxl::lib
          * @return Creation flag and owned read/write mappings. Existing flows retain their geometry.
          * @throws std::invalid_argument The requested geometry is invalid.
          * @throws std::filesystem::filesystem_error Flow files cannot be created or opened.
-         * @throws std::runtime_error Existing flow type or stored headers are incompatible.
+         * @throws UnsupportedFlowError A flow with this ID exists and is not an event flow, or openFlow() cannot open it.
+         * @throws std::runtime_error The stored headers of the existing flow are incompatible.
          * @note This creates mappings; the caller must guarantee one event writer per flow.
          */
         std::pair<bool, std::unique_ptr<EventFlowData>> createOrOpenEventFlow(uuids::uuid const& flowId, std::string const& flowDef,
@@ -110,6 +113,8 @@ namespace mxl::lib
         ///
         /// \param[in] flowId The flow to open
         /// \param[in] mode The flow access mode
+        /// \throws UnsupportedFlowError if the flow data, or the header of one of its grains, has another version, or the flow has
+        ///     a payload location other than 0, or a data format this library does not know.
         ///
         std::unique_ptr<FlowData> openFlow(uuids::uuid const& flowId, AccessMode mode);
 

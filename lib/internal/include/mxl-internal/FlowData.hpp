@@ -4,12 +4,24 @@
 #pragma once
 
 #include <cstddef>
+#include <stdexcept>
 #include <mxl/platform.h>
 #include "Flow.hpp"
 #include "SharedMemory.hpp"
 
 namespace mxl::lib
 {
+    ///
+    /// Thrown when an existing flow cannot be opened by this library: its data, or the header of one of its grains, has
+    /// another version, its payload location is not 0, its data format is unknown, or it is of another kind (discrete,
+    /// continuous or event) than the one asked for. The C API returns MXL_ERR_UNSUPPORTED_OPERATION for it.
+    ///
+    class MXL_EXPORT UnsupportedFlowError : public std::runtime_error
+    {
+    public:
+        using std::runtime_error::runtime_error;
+    };
+
     ///
     /// Simple structure holding the shared memory resources common to all types
     /// of flows.

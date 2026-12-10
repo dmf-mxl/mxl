@@ -16,6 +16,7 @@
 #include <mxl/mxl.h>
 #include "mxl-internal/Logging.hpp"
 #include "mxl-internal/PathUtils.hpp"
+#include "mxl-internal/PayloadStorage.hpp"
 #include "mxl-internal/SharedMemory.hpp"
 #include "mxl-internal/Timing.hpp"
 #include "Deferred.hpp"
@@ -113,8 +114,6 @@ namespace mxl::lib
             result.maxCommitBatchSizeHint = maxCommitBatchSizeHintOpt;
             result.maxSyncBatchSizeHint = maxSyncBatchSizeHintOpt;
 
-            // FIXME: This should come from the configuration when device memory is supported
-            result.payloadLocation = MXL_PAYLOAD_LOCATION_HOST_MEMORY;
             result.deviceIndex = -1;
 
             return result;
@@ -236,6 +235,8 @@ namespace mxl::lib
             gInfo.size = sizeof gInfo;
         }
 
+        flowData->setPayloadStorage(std::make_unique<HostPayloadStorage>(*flowData));
+
         auto const finalDir = makeFlowDirectoryName(_mxlDomain, uuidString);
         if (publishFlowDirectory(tempDirectory, finalDir))
         {
@@ -246,7 +247,7 @@ namespace mxl::lib
             auto existingFlowData = dynamic_pointer_cast<DiscreteFlowData>(openFlow(flowId, AccessMode::READ_WRITE));
             if (!existingFlowData)
             {
-                throw std::runtime_error("Could not open existing flow because it is of a different format");
+                throw UnsupportedFlowError{"Could not open existing flow because it is of another kind"};
             }
 
             return {false, std::move(existingFlowData)};
@@ -317,7 +318,7 @@ namespace mxl::lib
             auto existingFlowData = dynamic_pointer_cast<EventFlowData>(openFlow(flowId, AccessMode::READ_WRITE));
             if (!existingFlowData)
             {
-                throw std::runtime_error("Could not open existing flow because it is of a different format");
+                throw UnsupportedFlowError{"Could not open existing flow because it is of another kind"};
             }
 
             return {false, std::move(existingFlowData)};
@@ -384,7 +385,7 @@ namespace mxl::lib
             auto existingFlowData = dynamic_pointer_cast<ContinuousFlowData>(openFlow(flowId, AccessMode::READ_WRITE));
             if (!existingFlowData)
             {
-                throw std::runtime_error{"Could not open existing flow because it is of a different format"};
+                throw UnsupportedFlowError{"Could not open existing flow because it is of another kind"};
             }
 
             return {false, std::move(existingFlowData)};
@@ -407,8 +408,15 @@ namespace mxl::lib
             auto flowSegment = SharedMemoryInstance<Flow>{flowFile.string().c_str(), in_mode, 0U, LockMode::Shared};
             if (flowSegment.get()->info.version != FLOW_DATA_VERSION)
             {
-                throw std::invalid_argument{
+                throw UnsupportedFlowError{
                     fmt::format("Unsupported flow data version: {}, supported is: {}", flowSegment.get()->info.version, FLOW_DATA_VERSION)};
+            }
+
+            // MXL writers leave the deprecated payload location at 0. Another value comes from software that keeps the payload
+            // somewhere this library cannot map.
+            if (auto const payloadLocation = flowSegment.get()->info.config.common.payloadLocation; payloadLocation != 0U)
+            {
+                throw UnsupportedFlowError{fmt::format("Unsupported payload location: {}, supported is: 0", payloadLocation)};
             }
 
             if (auto const flowFormat = flowSegment.get()->info.config.common.format; mxlIsDiscreteDataFormat(flowFormat))
@@ -428,7 +436,7 @@ namespace mxl::lib
             else
             {
                 // This should never happen for a valid flow.
-                throw std::runtime_error{"Attempt to open flow with unsupported data format."};
+                throw UnsupportedFlowError{fmt::format("Unsupported flow data format: {}", static_cast<int>(flowFormat))};
             }
         }
         else
@@ -463,6 +471,8 @@ namespace mxl::lib
                     "Grain directory not found.", grainDir, std::make_error_code(std::errc::no_such_file_or_directory)};
             }
         }
+
+        flowData->setPayloadStorage(std::make_unique<HostPayloadStorage>(*flowData));
 
         return flowData;
     }

@@ -123,10 +123,12 @@ impl CommonFlowConfigInfo<'_> {
         self.0.maxSyncBatchSizeHint
     }
 
+    #[deprecated(note = "The payload location must always be zero.")]
     pub fn payload_location(&self) -> u32 {
         self.0.payloadLocation
     }
 
+    #[deprecated(note = "The device index must always be -1.")]
     pub fn device_index(&self) -> i32 {
         self.0.deviceIndex
     }
