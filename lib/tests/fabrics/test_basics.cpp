@@ -574,6 +574,7 @@ TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics connectionle
     waitForTransferStart([&]() { mxlFabricsTargetReadGrainNonBlocking(target, &dummyIndex); },
         [&]() { requireProgressStatus([&]() { return mxlFabricsInitiatorMakeProgressNonBlocking(initiator); }, "initiator"); },
         [&]() { return mxlFabricsInitiatorTransferGrain(initiator, 0, 0, 1); });
+    auto const removeStart = std::chrono::steady_clock::now();
     REQUIRE(mxlFabricsInitiatorRemoveTarget(initiator, targetInfo) == MXL_STATUS_OK);
 
     // The removal is complete once the initiator no longer reports pending work.
@@ -585,6 +586,9 @@ TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics connectionle
         },
         POLL_TIMEOUT,
         "Initiator did not finish removing the target in 5 seconds");
+
+    // The write completes right away on shm, so the removal must not wait for the 2 second removal timeout.
+    REQUIRE((std::chrono::steady_clock::now() - removeStart) < std::chrono::seconds(1));
 
     // The same target can be added again and receives data.
     REQUIRE(mxlFabricsInitiatorAddTarget(initiator, targetInfo) == MXL_STATUS_OK);
