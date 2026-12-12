@@ -960,7 +960,7 @@ grouphint tag: "Audio Receiver A:Audio #2" </li>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Read the next event using this reader's queue cursor, starting with the oldest retained event. An overrun advances the cursor past lost entries; retry to resume reading. Each reader handle must be accessed by a single thread at a time. Payload is a private snapshot, valid until the next read attempt on this reader or reader release. Producers and independent readers cannot overwrite it. Metadata includes the queue index on success; event and payload output arguments are unchanged on failure.</p>
+<p>Read the next event using this reader's queue cursor, starting with the oldest retained event. An overrun advances the cursor past lost entries; retry to resume reading. Each reader handle must be accessed by a single thread at a time. Payload is a private snapshot, valid until the next read attempt on this reader or reader release. Producers and independent readers cannot overwrite it.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">reader</td><td>Event flow reader acquired with mxlCreateFlowReader. </td></tr>
@@ -1995,7 +1995,7 @@ grouphint tag: "Audio Receiver A:Audio #2" </li>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Publish one event entry (a complete event or one fragment) and wake waiting readers. Timestamps must be nondecreasing relative to the last committed event in this flow. Equal timestamps are allowed, including for fragments of the same event. An earlier timestamp returns MXL_ERR_INVALID_ARG without publishing or advancing the queue. A failed commit leaves the event open for correction or cancellation. Queue positions advance in commit order, independently of timestamps. The producer must commit all fragments of one logical event consecutively, ending with complete = 1 before starting any other event in this flow. Interleaving is forbidden even when events have different timestamps or DITs. This is a producer requirement; the API does not enforce fragment continuity or detect interleaving. Queue indices identify entries, not logical events.</p>
+<p>Publish one event entry (a complete event or one fragment) and wake waiting readers. Timestamps must be nondecreasing relative to the last committed event in this flow. Equal timestamps are allowed, including for fragments of the same event. An earlier timestamp returns MXL_ERR_INVALID_ARG without publishing or advancing the queue. A failed commit leaves the event open for correction or cancellation. The producer must commit all fragments of one logical event consecutively, ending with complete = 1 before starting any other event in this flow. Interleaving is forbidden even when events have different timestamps or DITs. This is a producer requirement; the API does not enforce fragment continuity or detect interleaving.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">writer</td><td>Writer that owns the open event. </td></tr>

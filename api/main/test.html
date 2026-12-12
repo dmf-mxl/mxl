@@ -126,7 +126,7 @@ $(function(){initNavTree('test.html','',''); });
 <dt>Member <a class="el" href="test__events_8cpp.html#a1426eea24e4222d72553fd55e8464ad8">TEST_CASE</a>  ("Event publication retries only unpublished sequence tags", "[events][recovery]")</dt>
 <dd><a class="anchor" id="_test000030"></a>Interrupted copies may be retried, but completed sequence tags must never be reused.  </dd>
 <dt>Member <a class="el" href="test__events_8cpp.html#a3187fded972a3c2b73d1f879c1155956">TEST_CASE</a>  ("Event writer recovery preserves publication and timestamp order", "[events][recovery]")</dt>
-<dd><a class="anchor" id="_test000032"></a>Recover each writer-crash stage both before the first entry and after wraparound.  </dd>
+<dd><a class="anchor" id="_test000033"></a>Recover each writer-crash stage both before the first entry and after wraparound.  </dd>
 <dt>Member <a class="el" href="test__events_8cpp.html#ace996fd3e256a834ef1498959d0c32b0">TEST_CASE_METHOD</a>  (EventFixture, "Event flow queue preserves timestamps and complete payloads", "[events]")</dt>
 <dd><a class="anchor" id="_test000001"></a>Event flow queue preserves timestamps and complete payloads.  </dd>
 <dt>Member <a class="el" href="test__events_8cpp.html#acb14e632e905d78c36e63cb8454768ea">TEST_CASE_METHOD</a>  (EventFixture, "Opening an event initializes every metadata field", "[events]")</dt>
@@ -163,8 +163,10 @@ $(function(){initNavTree('test.html','',''); });
 <dd><a class="anchor" id="_test000024"></a>Event snapshots survive overwrite and reads from independent readers.  </dd>
 <dt>Member <a class="el" href="test__events_8cpp.html#aecc7c58983bbdd00072cfddaf5c11500">TEST_CASE_METHOD</a>  (EventFixture, "Event readers never expose torn payloads during concurrent wraparound", "[events][concurrency]")</dt>
 <dd><a class="anchor" id="_test000025"></a>Event readers never expose torn payloads during concurrent wraparound.  </dd>
-<dt>Member <a class="el" href="test__events_8cpp.html#ad998398da3459178626a88e33c3bbf5d">TEST_CASE_METHOD</a>  (EventFixture, "Event indices identify queue position and skipped entries", "[events]")</dt>
-<dd><a class="anchor" id="_test000031"></a>Queue indices reveal lag and losses independently of timestamps. </dd>
+<dt>Member <a class="el" href="test__events_8cpp.html#a47f289b2b994f96a57398cd1f95b5396">TEST_CASE_METHOD</a>  (EventFixture, "Event writes assign default counters and preserve supplied counters", "[events]")</dt>
+<dd><a class="anchor" id="_test000031"></a>The writer assigns default counters and preserves supplied counters without changing queue order.  </dd>
+<dt>Member <a class="el" href="test__events_8cpp.html#a373988215c7027ac9c8a9505b7052227">TEST_CASE_METHOD</a>  (EventFixture, "Event reader can detect a gap in supplied counters", "[events]")</dt>
+<dd><a class="anchor" id="_test000032"></a>Consecutive reads expose a gap in the supplied event counters. </dd>
 </dl>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

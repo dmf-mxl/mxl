@@ -126,9 +126,9 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The last committed index of the ringbuffer(s) of this flow. For event flows, MXL_UNDEFINED_INDEX until the first event is committed at index zero. </p>
+<p>The last committed index of the ringbuffer(s) of this flow. For event flows, this is the local queue position, independent of <a class="el" href="structmxlEventInfo__t.html#a6af25722a7ed37eed9119cfad2a173a4" title="Event sequence counter used to detect gaps during replication. Open initializes this to MXL_UNDEFINED...">mxlEventInfo.index</a>. It is MXL_UNDEFINED_INDEX until the first event is committed at position zero. </p>
 
-<p class="definition">Definition at line <a class="el" href="flowinfo_8h_source.html#l00199">199</a> of file <a class="el" href="flowinfo_8h_source.html">flowinfo.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flowinfo_8h_source.html#l00200">200</a> of file <a class="el" href="flowinfo_8h_source.html">flowinfo.h</a>.</p>
 
 </div>
 </div>
@@ -145,7 +145,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>The last time a consumer read from the flow in nanoseconds since the epoch. </p>
 
-<p class="definition">Definition at line <a class="el" href="flowinfo_8h_source.html#l00205">205</a> of file <a class="el" href="flowinfo_8h_source.html">flowinfo.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flowinfo_8h_source.html#l00206">206</a> of file <a class="el" href="flowinfo_8h_source.html">flowinfo.h</a>.</p>
 
 </div>
 </div>
@@ -162,7 +162,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>The last time a producer wrote to the flow in nanoseconds since the epoch. </p>
 
-<p class="definition">Definition at line <a class="el" href="flowinfo_8h_source.html#l00202">202</a> of file <a class="el" href="flowinfo_8h_source.html">flowinfo.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flowinfo_8h_source.html#l00203">203</a> of file <a class="el" href="flowinfo_8h_source.html">flowinfo.h</a>.</p>
 
 </div>
 </div>
@@ -179,7 +179,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Reserved space for future extensions, padding the total size of this structure to 64 bytes. </p>
 
-<p class="definition">Definition at line <a class="el" href="flowinfo_8h_source.html#l00211">211</a> of file <a class="el" href="flowinfo_8h_source.html">flowinfo.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="flowinfo_8h_source.html#l00212">212</a> of file <a class="el" href="flowinfo_8h_source.html">flowinfo.h</a>.</p>
 
 </div>
 </div>
