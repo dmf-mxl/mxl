@@ -11,6 +11,7 @@
 // The initiator writes the payload and the grain info directly into the local ring buffer. The target only has to
 // open and commit each grain (or range of samples) to make it visible to local readers.
 
+#include <chrono>
 #include <cstdlib>
 #include <string>
 #include <fmt/format.h>
@@ -25,18 +26,21 @@ using namespace mxl::fabrics::demo;
 namespace
 {
     /// Timeout of the blocking read calls. Short enough to react to Ctrl-C.
-    constexpr auto readTimeoutMs = uint16_t{200};
+    constexpr auto readTimeout = std::chrono::milliseconds{200};
+
+    /// @c readTimeout in milliseconds, as taken by the fabrics read calls.
+    constexpr auto readTimeoutMs = static_cast<uint16_t>(readTimeout.count());
 
     /// Handles owned by the target. Each one is NULL until it has been created.
     struct Target
     {
-        mxlInstance instance;            ///< The MXL instance for the domain.
-        mxlFabricsInstance fabrics;      ///< The fabrics instance created from @c instance.
-        mxlFlowWriter writer;            ///< Writer of the local flow that receives the data.
-        mxlFlowConfigInfo flowConfig;    ///< Configuration of the local flow.
-        mxlFabricsTarget target;         ///< The fabrics target.
-        mxlFabricsTargetInfo targetInfo; ///< Address and memory keys of @c target, shared with the initiator.
-        bool blocking;                   ///< The selected interface supports blocking reads.
+        mxlInstance instance = nullptr;            ///< The MXL instance for the domain.
+        mxlFabricsInstance fabrics = nullptr;      ///< The fabrics instance created from @c instance.
+        mxlFlowWriter writer = nullptr;            ///< Writer of the local flow that receives the data.
+        mxlFlowConfigInfo flowConfig = {};         ///< Configuration of the local flow.
+        mxlFabricsTarget target = nullptr;         ///< The fabrics target.
+        mxlFabricsTargetInfo targetInfo = nullptr; ///< Address and memory keys of @c target, shared with the initiator.
+        bool blocking = false;                     ///< The selected interface supports blocking reads.
     };
 
     /**

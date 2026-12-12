@@ -31,7 +31,7 @@ namespace mxl::fabrics::demo
          * @param[in] provider The provider to rank.
          * @return The rank, 0 for unknown providers.
          */
-        int providerPriority(mxlFabricsProvider provider)
+        int getProviderPriority(mxlFabricsProvider provider)
         {
             switch (provider)
             {
@@ -157,7 +157,7 @@ namespace mxl::fabrics::demo
         mxlFabricsInterfaceConfig const* best = nullptr;
         for (auto const* entry = *out_list; entry != nullptr; entry = entry->next)
         {
-            if ((best == nullptr) || (providerPriority(entry->interface.provider) > providerPriority(best->provider)))
+            if ((best == nullptr) || (getProviderPriority(entry->interface.provider) > getProviderPriority(best->provider)))
             {
                 best = &entry->interface;
             }

@@ -15,6 +15,7 @@
 // All fabrics operations are asynchronous. Transfers, connection setup and disconnection only complete during calls to
 // mxlFabricsInitiatorMakeProgress*(), so the initiator calls it after each transfer until it returns MXL_STATUS_OK.
 
+#include <chrono>
 #include <cstdlib>
 #include <algorithm>
 #include <string>
@@ -31,7 +32,10 @@ using namespace mxl::fabrics::demo;
 namespace
 {
     /// How long to wait for new data in the local flow. Short enough to react to Ctrl-C.
-    constexpr auto readTimeoutNs = uint64_t{200'000'000};
+    constexpr auto readTimeout = std::chrono::milliseconds{200};
+
+    /// @c readTimeout in nanoseconds, as taken by the flow reader calls.
+    constexpr auto readTimeoutNs = static_cast<uint64_t>(std::chrono::nanoseconds{readTimeout}.count());
 
     /// How often to check whether the writer has committed the first data to the local flow.
     constexpr auto headPollIntervalNs = uint64_t{10'000'000};
@@ -39,14 +43,14 @@ namespace
     /// Handles owned by the initiator. Each one is NULL until it has been created.
     struct Initiator
     {
-        mxlInstance instance;            ///< The MXL instance for the domain.
-        mxlFabricsInstance fabrics;      ///< The fabrics instance created from @c instance.
-        mxlFlowReader reader;            ///< Reader of the local flow that is sent.
-        mxlFlowConfigInfo flowConfig;    ///< Configuration of the local flow.
-        mxlFabricsInitiator initiator;   ///< The fabrics initiator.
-        mxlFabricsTargetInfo targetInfo; ///< The remote target, parsed from the target info file.
-        bool targetAdded;                ///< The target was added and must be removed on teardown.
-        bool blocking;                   ///< The selected interface supports blocking progress calls.
+        mxlInstance instance = nullptr;            ///< The MXL instance for the domain.
+        mxlFabricsInstance fabrics = nullptr;      ///< The fabrics instance created from @c instance.
+        mxlFlowReader reader = nullptr;            ///< Reader of the local flow that is sent.
+        mxlFlowConfigInfo flowConfig = {};         ///< Configuration of the local flow.
+        mxlFabricsInitiator initiator = nullptr;   ///< The fabrics initiator.
+        mxlFabricsTargetInfo targetInfo = nullptr; ///< The remote target, parsed from the target info file.
+        bool targetAdded = false;                  ///< The target was added and must be removed on teardown.
+        bool blocking = false;                     ///< The selected interface supports blocking progress calls.
     };
 
     /**
