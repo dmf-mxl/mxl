@@ -203,9 +203,9 @@ GStreamer generates each blink frame; static patterns such as white reuse a cach
 
 A tool that opens an MXL ancillary Data flow (`media_type: video/smpte291`) or an Event flow (`urn:x-nmos:format:event`).
 For Data flows, it reads grains starting at the current head index and prints their RFC-8331 ANC elements.
-For Event flows, it reads in queue order starting at the oldest retained event and prints the timestamp, flags, registry, data item type, payload size, fragment offset, completion flag, and payload bytes in hexadecimal. Events do not require a `media_type`.
+For Event flows, it reads in queue order starting at the oldest retained event and prints the event index, timestamp, flags, registry, data item type, payload size, fragment offset, completion flag, and payload bytes in hexadecimal. Events do not require a `media_type`.
 
-`--count` counts individual stored entries, including fragments. Fragments are displayed separately without reassembly or continuity validation. The printed event number is a local read counter starting at zero. A read error (including a timeout or ring overrun) stops the probe with a nonzero exit status.
+`--count` counts individual stored entries, including fragments. Fragments are displayed separately without reassembly or offset validation. The printed event number is a local read counter starting at zero. For Event flows, the probe warns on standard error when consecutive event indices jump forward by more than one. A read error (including a timeout or ring overrun) stops the probe with a nonzero exit status.
 
 ```bash
 ./mxl-data-probe [OPTIONS] [ADDRESS...]
@@ -307,6 +307,7 @@ Here's an example of such file.
 Below is an example of an **augmented NMOS Flow JSON** for audio.  
 
 > [!NOTE]
+>
 > 1. The `channel_count` property is a mandatory MXL requirement (not found in the NMOS audio Flow schema).
 >    To adjust the number of audio channels, simply update the `channel_count` value.
 > 2. Don't forget to provide valid description, label and group-hint tag.
