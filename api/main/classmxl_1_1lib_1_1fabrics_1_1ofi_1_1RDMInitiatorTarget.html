@@ -308,10 +308,10 @@ Private Attributes</h2></td></tr>
 
 <p>Returns true if the target was shut down and can be evicted from the initiator. </p>
 
-<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00110">110</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  111</span>    {</div>
-<div class="line"><span class="lineno">  112</span>        <span class="keywordflow">return</span> std::holds_alternative&lt;Done&gt;(<a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>);</div>
-<div class="line"><span class="lineno">  113</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00112">112</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  113</span>    {</div>
+<div class="line"><span class="lineno">  114</span>        <span class="keywordflow">return</span> std::holds_alternative&lt;Done&gt;(<a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>);</div>
+<div class="line"><span class="lineno">  115</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -341,19 +341,21 @@ Private Attributes</h2></td></tr>
 <div class="line"><span class="lineno">   93</span>            <span class="keywordflow">return</span>;</div>
 <div class="line"><span class="lineno">   94</span>        }</div>
 <div class="line"><span class="lineno">   95</span> </div>
-<div class="line"><span class="lineno">   96</span>        <span class="keywordflow">if</span> (std::chrono::steady_clock::now() &gt;= state-&gt;deadline)</div>
-<div class="line"><span class="lineno">   97</span>        {</div>
-<div class="line"><span class="lineno">   98</span>            <a class="code hl_define" href="Logging_8hpp.html#ac5601472e8ef54d952b767d574a32427">MXL_WARN</a>(<span class="stringliteral">&quot;Writes to the removed target did not complete within {} ms, removing it anyway.&quot;</span>,</div>
-<div class="line"><span class="lineno">   99</span>                std::chrono::duration_cast&lt;std::chrono::milliseconds&gt;(<a class="code hl_variable" href="#aee698915a5dc45bc2f33ce7b19ac6968">RemoveTimeout</a>).<a class="code hl_function" href="namespacemxl_1_1lib.html#aa42bed8868185bee11bb32f99396c3f7">count</a>());</div>
-<div class="line"><span class="lineno">  100</span>        }</div>
-<div class="line"><span class="lineno">  101</span>        <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno">  102</span>        {</div>
-<div class="line"><span class="lineno">  103</span>            <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  104</span>        }</div>
-<div class="line"><span class="lineno">  105</span> </div>
-<div class="line"><span class="lineno">  106</span>        ep.addressVector()-&gt;remove(state-&gt;fiAddr);</div>
-<div class="line"><span class="lineno">  107</span>        <a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a> = <a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Done.html">Done</a>{};</div>
-<div class="line"><span class="lineno">  108</span>    }</div>
+<div class="line"><span class="lineno">   96</span>        <span class="comment">// Remove the target as soon as its writes have completed, or when the deadline passes.</span></div>
+<div class="line"><span class="lineno">   97</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;hasPendingWork())</div>
+<div class="line"><span class="lineno">   98</span>        {</div>
+<div class="line"><span class="lineno">   99</span>            <span class="keywordflow">if</span> (std::chrono::steady_clock::now() &lt; state-&gt;deadline)</div>
+<div class="line"><span class="lineno">  100</span>            {</div>
+<div class="line"><span class="lineno">  101</span>                <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  102</span>            }</div>
+<div class="line"><span class="lineno">  103</span> </div>
+<div class="line"><span class="lineno">  104</span>            <a class="code hl_define" href="Logging_8hpp.html#ac5601472e8ef54d952b767d574a32427">MXL_WARN</a>(<span class="stringliteral">&quot;Writes to the removed target did not complete within {} ms, removing it anyway.&quot;</span>,</div>
+<div class="line"><span class="lineno">  105</span>                std::chrono::duration_cast&lt;std::chrono::milliseconds&gt;(<a class="code hl_variable" href="#aee698915a5dc45bc2f33ce7b19ac6968">RemoveTimeout</a>).<a class="code hl_function" href="namespacemxl_1_1lib.html#aa42bed8868185bee11bb32f99396c3f7">count</a>());</div>
+<div class="line"><span class="lineno">  106</span>        }</div>
+<div class="line"><span class="lineno">  107</span> </div>
+<div class="line"><span class="lineno">  108</span>        ep.addressVector()-&gt;remove(state-&gt;fiAddr);</div>
+<div class="line"><span class="lineno">  109</span>        <a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a> = <a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Done.html">Done</a>{};</div>
+<div class="line"><span class="lineno">  110</span>    }</div>
 <div class="ttc" id="aLogging_8hpp_html_ac5601472e8ef54d952b767d574a32427"><div class="ttname"><a href="Logging_8hpp.html#ac5601472e8ef54d952b767d574a32427">MXL_WARN</a></div><div class="ttdeci">#define MXL_WARN(...)</div><div class="ttdef"><b>Definition</b> <a href="Logging_8hpp_source.html#l00056">Logging.hpp:56</a></div></div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_html_aee698915a5dc45bc2f33ce7b19ac6968"><div class="ttname"><a href="#aee698915a5dc45bc2f33ce7b19ac6968">mxl::lib::fabrics::ofi::RDMInitiatorTarget::RemoveTimeout</a></div><div class="ttdeci">static constexpr auto RemoveTimeout</div><div class="ttdoc">Upper bound for the removing state. A target that disappears may never complete the outstanding write...</div><div class="ttdef"><b>Definition</b> <a href="RDMInitiator_8hpp_source.html#l00067">RDMInitiator.hpp:67</a></div></div>
 <div class="ttc" id="anamespacemxl_1_1lib_html_aa42bed8868185bee11bb32f99396c3f7"><div class="ttname"><a href="namespacemxl_1_1lib.html#aa42bed8868185bee11bb32f99396c3f7">mxl::lib::count</a></div><div class="ttdeci">std::size_t count(uuids::uuid id) const noexcept</div><div class="ttdoc">Returns the number of writers registered for flow id &#39;id&#39;.</div></div>
@@ -381,22 +383,22 @@ Private Attributes</h2></td></tr>
 
 <p>Handle a completion event for this endpoint. </p>
 
-<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00144">144</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  145</span>    {</div>
-<div class="line"><span class="lineno">  146</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> error = completion.tryErr(); error)</div>
-<div class="line"><span class="lineno">  147</span>        {</div>
-<div class="line"><span class="lineno">  148</span>            <a class="code hl_define" href="Logging_8hpp.html#ac235c0b6be0299ec9671f7bd4551b0ad">MXL_ERROR</a>(<span class="stringliteral">&quot;Received a completion error: {}&quot;</span>, error-&gt;toString());</div>
-<div class="line"><span class="lineno">  149</span>        }</div>
-<div class="line"><span class="lineno">  150</span> </div>
-<div class="line"><span class="lineno">  151</span>        std::visit(</div>
-<div class="line"><span class="lineno">  152</span>            overloaded{</div>
-<div class="line"><span class="lineno">  153</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Idle.html">Idle</a> <span class="keyword">const</span>&amp;) {},</div>
-<div class="line"><span class="lineno">  154</span>                [&amp;](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Activated.html">Activated</a> <span class="keyword">const</span>&amp;) { <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;processCompletion(completion); },</div>
-<div class="line"><span class="lineno">  155</span>                [&amp;](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Removing.html">Removing</a> <span class="keyword">const</span>&amp;) { <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;processCompletion(completion); },</div>
-<div class="line"><span class="lineno">  156</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Done.html">Done</a> <span class="keyword">const</span>&amp;) {},</div>
-<div class="line"><span class="lineno">  157</span>            },</div>
-<div class="line"><span class="lineno">  158</span>            <a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>);</div>
-<div class="line"><span class="lineno">  159</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00146">146</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  147</span>    {</div>
+<div class="line"><span class="lineno">  148</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> error = completion.tryErr(); error)</div>
+<div class="line"><span class="lineno">  149</span>        {</div>
+<div class="line"><span class="lineno">  150</span>            <a class="code hl_define" href="Logging_8hpp.html#ac235c0b6be0299ec9671f7bd4551b0ad">MXL_ERROR</a>(<span class="stringliteral">&quot;Received a completion error: {}&quot;</span>, error-&gt;toString());</div>
+<div class="line"><span class="lineno">  151</span>        }</div>
+<div class="line"><span class="lineno">  152</span> </div>
+<div class="line"><span class="lineno">  153</span>        std::visit(</div>
+<div class="line"><span class="lineno">  154</span>            overloaded{</div>
+<div class="line"><span class="lineno">  155</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Idle.html">Idle</a> <span class="keyword">const</span>&amp;) {},</div>
+<div class="line"><span class="lineno">  156</span>                [&amp;](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Activated.html">Activated</a> <span class="keyword">const</span>&amp;) { <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;processCompletion(completion); },</div>
+<div class="line"><span class="lineno">  157</span>                [&amp;](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Removing.html">Removing</a> <span class="keyword">const</span>&amp;) { <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;processCompletion(completion); },</div>
+<div class="line"><span class="lineno">  158</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Done.html">Done</a> <span class="keyword">const</span>&amp;) {},</div>
+<div class="line"><span class="lineno">  159</span>            },</div>
+<div class="line"><span class="lineno">  160</span>            <a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>);</div>
+<div class="line"><span class="lineno">  161</span>    }</div>
 <div class="ttc" id="aLogging_8hpp_html_ac235c0b6be0299ec9671f7bd4551b0ad"><div class="ttname"><a href="Logging_8hpp.html#ac235c0b6be0299ec9671f7bd4551b0ad">MXL_ERROR</a></div><div class="ttdeci">#define MXL_ERROR(...)</div><div class="ttdef"><b>Definition</b> <a href="Logging_8hpp_source.html#l00067">Logging.hpp:67</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -426,17 +428,17 @@ Private Attributes</h2></td></tr>
 
 <p>Returns true if there's pending work for this target. </p>
 
-<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00132">132</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  133</span>    {</div>
-<div class="line"><span class="lineno">  134</span>        <span class="keywordflow">return</span> std::visit(</div>
-<div class="line"><span class="lineno">  135</span>            overloaded{</div>
-<div class="line"><span class="lineno">  136</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Idle.html">Idle</a> <span class="keyword">const</span>&amp;) { <span class="keywordflow">return</span> <span class="keyword">true</span>; },</div>
-<div class="line"><span class="lineno">  137</span>                [&amp;](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Activated.html">Activated</a> <span class="keyword">const</span>&amp;) { <span class="keywordflow">return</span> <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;hasPendingWork(); },</div>
-<div class="line"><span class="lineno">  138</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Removing.html">Removing</a> <span class="keyword">const</span>&amp;) { <span class="keywordflow">return</span> <span class="keyword">true</span>; },</div>
-<div class="line"><span class="lineno">  139</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Done.html">Done</a> <span class="keyword">const</span>&amp;) { <span class="keywordflow">return</span> <span class="keyword">false</span>; },</div>
-<div class="line"><span class="lineno">  140</span>            },</div>
-<div class="line"><span class="lineno">  141</span>            <a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>);</div>
-<div class="line"><span class="lineno">  142</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00134">134</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  135</span>    {</div>
+<div class="line"><span class="lineno">  136</span>        <span class="keywordflow">return</span> std::visit(</div>
+<div class="line"><span class="lineno">  137</span>            overloaded{</div>
+<div class="line"><span class="lineno">  138</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Idle.html">Idle</a> <span class="keyword">const</span>&amp;) { <span class="keywordflow">return</span> <span class="keyword">true</span>; },</div>
+<div class="line"><span class="lineno">  139</span>                [&amp;](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Activated.html">Activated</a> <span class="keyword">const</span>&amp;) { <span class="keywordflow">return</span> <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;hasPendingWork(); },</div>
+<div class="line"><span class="lineno">  140</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Removing.html">Removing</a> <span class="keyword">const</span>&amp;) { <span class="keywordflow">return</span> <span class="keyword">true</span>; },</div>
+<div class="line"><span class="lineno">  141</span>                [](<a class="code hl_struct" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiatorTarget_1_1Done.html">Done</a> <span class="keyword">const</span>&amp;) { <span class="keywordflow">return</span> <span class="keyword">false</span>; },</div>
+<div class="line"><span class="lineno">  142</span>            },</div>
+<div class="line"><span class="lineno">  143</span>            <a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>);</div>
+<div class="line"><span class="lineno">  144</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -555,13 +557,13 @@ Private Attributes</h2></td></tr>
 
 <p>Post a grain data transfer request to this endpoint. </p>
 
-<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00115">115</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  117</span>    {</div>
-<div class="line"><span class="lineno">  118</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> <span class="keyword">const</span> state = std::get_if&lt;Activated&gt;(&amp;<a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>); state != <span class="keyword">nullptr</span>)</div>
-<div class="line"><span class="lineno">  119</span>        {</div>
-<div class="line"><span class="lineno">  120</span>            <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;transferGrain(ep, localIndex, remoteIndex, remotePayloadOffset, sliceRange, state-&gt;fiAddr);</div>
-<div class="line"><span class="lineno">  121</span>        }</div>
-<div class="line"><span class="lineno">  122</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00117">117</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  119</span>    {</div>
+<div class="line"><span class="lineno">  120</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> <span class="keyword">const</span> state = std::get_if&lt;Activated&gt;(&amp;<a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>); state != <span class="keyword">nullptr</span>)</div>
+<div class="line"><span class="lineno">  121</span>        {</div>
+<div class="line"><span class="lineno">  122</span>            <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;transferGrain(ep, localIndex, remoteIndex, remotePayloadOffset, sliceRange, state-&gt;fiAddr);</div>
+<div class="line"><span class="lineno">  123</span>        }</div>
+<div class="line"><span class="lineno">  124</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -591,13 +593,13 @@ Private Attributes</h2></td></tr>
 
 <p>Post a sample data transfer request to this endpoint. </p>
 
-<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00124">124</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  125</span>    {</div>
-<div class="line"><span class="lineno">  126</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> <span class="keyword">const</span> state = std::get_if&lt;Activated&gt;(&amp;<a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>); state != <span class="keyword">nullptr</span>)</div>
-<div class="line"><span class="lineno">  127</span>        {</div>
-<div class="line"><span class="lineno">  128</span>            <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;transferSamples(ep, headIndex, <a class="code hl_function" href="namespacemxl_1_1lib.html#aa42bed8868185bee11bb32f99396c3f7">count</a>, state-&gt;fiAddr);</div>
-<div class="line"><span class="lineno">  129</span>        }</div>
-<div class="line"><span class="lineno">  130</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="RDMInitiator_8cpp_source.html#l00126">126</a> of file <a class="el" href="RDMInitiator_8cpp_source.html">RDMInitiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  127</span>    {</div>
+<div class="line"><span class="lineno">  128</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> <span class="keyword">const</span> state = std::get_if&lt;Activated&gt;(&amp;<a class="code hl_variable" href="#acd4269479327ecf33105d86b187f5c2e">_state</a>); state != <span class="keyword">nullptr</span>)</div>
+<div class="line"><span class="lineno">  129</span>        {</div>
+<div class="line"><span class="lineno">  130</span>            <a class="code hl_variable" href="#aec27b97866e4a90ba7d909c2bf7b87f1">_proto</a>-&gt;transferSamples(ep, headIndex, <a class="code hl_function" href="namespacemxl_1_1lib.html#aa42bed8868185bee11bb32f99396c3f7">count</a>, state-&gt;fiAddr);</div>
+<div class="line"><span class="lineno">  131</span>        }</div>
+<div class="line"><span class="lineno">  132</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
