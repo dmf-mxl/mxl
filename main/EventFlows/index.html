@@ -725,17 +725,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#inspecting-events" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Inspecting events
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1213,17 +1202,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#inspecting-events" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Inspecting events
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1394,7 +1372,7 @@ does not schedule writes or turn timestamps into queue indices.</p>
 <tr>
 <td><code>index</code></td>
 <td><code>MXL_UNDEFINED_INDEX</code></td>
-<td>Library-assigned queue position on a successful read; ignored on commit.</td>
+<td>Leave undefined for normal writes. Set only when replicating an event.</td>
 </tr>
 </tbody>
 </table>
@@ -1405,9 +1383,11 @@ A zero size publishes an empty event. Payload capacity comes from
 store the DIT string without an <code>0x</code> prefix. For the DMF MXL registry use URN formatted strings such as <code>x-example:message</code>. The field has a capacity of 256 bytes; readers must bound string access to that array because a producer
 can fill it without a terminating NUL.</p>
 <h2 id="writing-and-timestamp-ordering">Writing and timestamp ordering</h2>
-<p>Only one event may be open at a time by a writer. Opening returns a private staging
-buffer; committing publishes one entry and wakes waiting readers. Cancelling
-discards the open write. Opening or cancelling does not advance the queue.</p>
+<p>Only one event may be open at a time by a writer. Opening returns a private staging buffer; committing publishes one entry and wakes waiting readers. Cancelling discards the open write. Opening or cancelling does not advance the queue.</p>
+<p>Leave <code>event.index</code> at its default for normal writes. On commit, the library sets
+the counter from the flow's zero-based commit sequence. When mxl-fabrics replicates
+an event, it copies the source counter into the destination event before committing
+it.</p>
 <p>Timestamps must be <strong>nondecreasing</strong> across successful commits in a flow.
 Equal timestamps are allowed, including for fragments of the same event. An
 earlier timestamp returns <code>MXL_ERR_INVALID_ARG</code> without publishing, changing the
@@ -1497,13 +1477,9 @@ starting another event, including an unfragmented event.</p>
 <p>Create a reader with <code>mxlCreateFlowReader</code>, then call
 <code>mxlFlowReaderGetEvent(reader, timeoutNs, &amp;event, &amp;payload)</code> or
 <code>mxlFlowReaderGetEventNonBlocking(reader, &amp;event, &amp;payload)</code>. Readers start at the
-oldest retained entry and consume entries in queue order. On success, <code>event.index</code>
-is the zero-based queue position, independent of the timestamp. For consecutive
-successful reads, <code>current.index - previous.index - 1</code> counts skipped entries.
-Compare with <code>runtime.headIndex</code> to estimate lag. If the head is
-<code>MXL_UNDEFINED_INDEX</code> or less than the received index, sample it again: a reader
-can observe a published slot before the writer advances the head. Output
-arguments remain unchanged on an error.</p>
+oldest retained entry and consume entries in queue order. A successful read returns
+the stored metadata and a payload snapshot. Output arguments remain unchanged on
+an error.</p>
 <p>The payload snapshot remains valid until the next read attempt on that handle or
 reader release. Copy any bytes needed beyond that point.</p>
 <p><strong>Each <code>mxlFlowReader</code> handle must be accessed by a single thread at a time.</strong> Concurrent
@@ -1562,21 +1538,6 @@ head, reopening adopts that publication, restores its timestamp ordering, and
 notifies readers. The next commit uses the following index; an already-published
 sequence tag is never reused. This requires the previous writer to have stopped
 and the replacement to have sole producer ownership.</p>
-<h2 id="inspecting-events">Inspecting events</h2>
-<p>With the producer running, use <code>mxl-data-probe</code>:</p>
-<div class="highlight"><pre><span></span><code>mxl-data-probe<span class="w"> </span>--domain<span class="w"> </span>/dev/shm/mxl<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--flow<span class="w"> </span>cabbc00d-3860-4438-bc48-8ebdfe67305e<span class="w"> </span>--count<span class="w"> </span><span class="m">3</span><span class="w"> </span>--timeout-ms<span class="w"> </span><span class="m">1000</span>
-</code></pre></div>
-<p>The probe prints queue indices, timestamps, flags, registry/DIT, payload size, fragment offset,
-completion state and payload bytes in hexadecimal. <code>--count</code> counts entries,
-including individual fragments, starting with the oldest retained entry. The
-printed event number is a local read counter starting at zero; the separate
-queue index is the position shared with <code>headIndex</code>. The probe displays
-fragments separately and does not validate continuity or reassemble them. A
-read error, including timeout or overrun, stops it with a nonzero exit status.
-<code>--timeout-ms</code> applies separately to each read; <code>--count</code> defaults to 1 and
-<code>--timeout-ms</code> defaults to 1000. See <a href="../Tools/#mxl-data-probe">Tools</a>
-for URI usage.</p>
 
 
 
