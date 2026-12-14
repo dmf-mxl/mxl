@@ -9,5 +9,7 @@ var test__Address_8cpp =
     [ "TEST_CASE", "test__Address_8cpp.html#a119a7569a5cd3d46a675fb768267d8a1", null ],
     [ "TEST_CASE", "test__Address_8cpp.html#aff7145c6c0acbf8d8dfb00b6931db77b", null ],
     [ "TEST_CASE", "test__Address_8cpp.html#a3c33fadc94c63f8751a9cf263fe65553", null ],
-    [ "TEST_CASE", "test__Address_8cpp.html#a63cecb0b01bec244b967d6ed15e6b286", null ]
+    [ "TEST_CASE", "test__Address_8cpp.html#a63cecb0b01bec244b967d6ed15e6b286", null ],
+    [ "TEST_CASE", "test__Address_8cpp.html#a439e838a847e1dfd7767357ce7161f3a", null ],
+    [ "TEST_CASE", "test__Address_8cpp.html#a9af4bf30c701510c8897fe4e38b8bbe7", null ]
 ];
