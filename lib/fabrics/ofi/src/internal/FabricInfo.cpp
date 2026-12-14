@@ -165,6 +165,11 @@ namespace mxl::lib::fabrics::ofi
         return _raw->tx_attr->size;
     }
 
+    std::size_t FabricInfoView::rxSize() const noexcept
+    {
+        return _raw->rx_attr->size;
+    }
+
     ::fi_ep_type FabricInfoView::endpointType() const noexcept
     {
         return _raw->ep_attr->type;

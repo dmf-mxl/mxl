@@ -4,6 +4,7 @@
 
 #include "RDMTarget.hpp"
 #include <cstdint>
+#include <algorithm>
 #include <memory>
 #include <mxl-internal/Logging.hpp>
 #include <rdma/fabric.h>
@@ -69,7 +70,8 @@ namespace mxl::lib::fabrics::ofi
         endpoint.enable();
 
         auto mxlRegions = MxlRegions::forWriter(config.writer);
-        auto protocol = selectIngressProtocol(mxlRegions.dataLayout(), mxlRegions.regions(), mxlRegions.maxSyncBatchSize());
+        auto const recvCount = std::min(cqAttr.size, info.rxSize());
+        auto protocol = selectIngressProtocol(mxlRegions.dataLayout(), mxlRegions.regions(), mxlRegions.maxSyncBatchSize(), recvCount);
         auto targetInfo = std::make_unique<TargetInfo>(
             endpoint.id(), endpoint.localAddress(), *provider, protocol->registerMemory(domain), protocol->bounceBufferInfo());
 

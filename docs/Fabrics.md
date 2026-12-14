@@ -379,11 +379,11 @@ while (running) {
 }
 ```
 
-When the CQ overflows, the underlying provider reports an error completion. On
-connection-oriented providers (e.g. `verbs`) this surfaces as a fatal error on
-the queue pair, which tears the connection down — the transfer stops and the
-target must be re-established. On other providers the exact symptom differs, but
-in all cases completions are lost.
+On providers other than connected `verbs`, the CQ can overflow. The provider
+then reports an error completion and completions are lost.
+
+Connected `verbs` endpoints need a posted receive to receive a write with
+immediate data. The target keeps as many receives posted as the CQ is deep. When the application is `cqDepth` transfers behind, the target has no receive posted. The NIC rejects further writes (RNR NAK), and the initiator's NIC sends them again after at least 0.64 ms.
 
 ### 11.2 The pattern: two-phase drain
 

@@ -12,10 +12,31 @@
 
 namespace mxl::lib::fabrics::ofi
 {
+    namespace
+    {
+        std::size_t checkRecvCount(std::size_t recvCount)
+        {
+            if (recvCount == 0)
+            {
+                throw Exception::invalidArgument("At least one receive must be posted.");
+            }
+            return recvCount;
+        }
+
+        void postImmDataReceives(Endpoint const& endpoint, LocalRegion const& region, std::size_t recvCount)
+        {
+            for (auto i = std::size_t{0}; i < recvCount; ++i)
+            {
+                endpoint.recv(region);
+            }
+        }
+    }
+
     //
     // RMAGrainIngressProtocol implementations below
-    RMAGrainIngressProtocol::RMAGrainIngressProtocol(std::vector<Region> regions)
+    RMAGrainIngressProtocol::RMAGrainIngressProtocol(std::vector<Region> regions, std::size_t recvCount)
         : _regions{std::move(regions)}
+        , _recvCount{checkRecvCount(recvCount)}
     {}
 
     std::vector<RemoteRegion> RMAGrainIngressProtocol::registerMemory(std::shared_ptr<Domain> domain)
@@ -40,7 +61,7 @@ namespace mxl::lib::fabrics::ofi
     {
         if (endpoint.domain()->usingRecvBufForCqData())
         {
-            endpoint.recv(immDataRegion());
+            postImmDataReceives(endpoint, immDataRegion(), _recvCount);
         }
     }
 
@@ -100,9 +121,11 @@ namespace mxl::lib::fabrics::ofi
 
     //
     // RMASampleIngressProtocol implementations below
-    RMASampleIngressProtocol::RMASampleIngressProtocol(Region region, DataLayout::Continuous const& layout, std::uint32_t maxSyncBatchSize)
+    RMASampleIngressProtocol::RMASampleIngressProtocol(Region region, DataLayout::Continuous const& layout, std::uint32_t maxSyncBatchSize,
+        std::size_t recvCount)
         : _bounceBuffer{makeAudioBounceBuffer(layout, maxSyncBatchSize)}
         , _region{region}
+        , _recvCount{checkRecvCount(recvCount)}
     {}
 
     std::vector<RemoteRegion> RMASampleIngressProtocol::registerMemory(std::shared_ptr<Domain> domain)
@@ -130,7 +153,7 @@ namespace mxl::lib::fabrics::ofi
     {
         if (endpoint.domain()->usingRecvBufForCqData())
         {
-            endpoint.recv(immDataRegion());
+            postImmDataReceives(endpoint, immDataRegion(), _recvCount);
         }
     }
 

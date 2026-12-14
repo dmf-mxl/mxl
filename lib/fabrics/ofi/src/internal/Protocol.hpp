@@ -134,10 +134,13 @@ namespace mxl::lib::fabrics::ofi
      * \param layout The data layout.
      * \param regions The regions involved.
      * \param maxSyncBatchSize The maximum batch size for transfers.
+     * \param recvCount The number of receives that IngressProtocol::start() keeps posted when the provider needs a posted receive for
+     * each write with immediate data (FI_RX_CQ_DATA).
      * \return A unique pointer to the selected ingress protocol.
      */
     [[nodiscard]]
-    std::unique_ptr<IngressProtocol> selectIngressProtocol(DataLayout const& layout, std::vector<Region> regions, std::uint32_t maxSyncBatchSize);
+    std::unique_ptr<IngressProtocol> selectIngressProtocol(DataLayout const& layout, std::vector<Region> regions, std::uint32_t maxSyncBatchSize,
+        std::size_t recvCount);
 
     /** \brief Select an appropriate egress protocol based on the data layout
      * \param layout The data layout.

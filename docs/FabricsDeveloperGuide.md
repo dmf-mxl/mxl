@@ -135,7 +135,7 @@ The `in_options` parameter accepts a JSON string. Currently the following option
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `cqDepth` | number >= 1 | Depth of the target's completion queue. Increase this for high-frame-rate or many-stream receivers. See [Fabrics - Receiving grains](./Fabrics.md) for sizing guidance. |
+| `cqDepth` | number >= 1 | Depth of the target's completion queue. On connected `verbs` endpoints, also the number of transfers that can arrive before the application reads them. Increase this for high-frame-rate or many-stream receivers. See [Fabrics - Receiving grains](./Fabrics.md) for sizing guidance. |
 
 ### Serializing the TargetInfo
 
