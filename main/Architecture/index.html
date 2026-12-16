@@ -1766,7 +1766,7 @@ config union is:</p>
 <li><code>grainRate</code> carries the sample rate (numerator/denominator rational).</li>
 <li><code>format</code> encodes the payload format (<code>audio/float32</code>) so you know the sample word size.</li>
 <li><code>maxCommitBatchSizeHint</code> / <code>maxSyncBatchSizeHint</code> advertise how many samples are written in one go. Staying within those hints keeps the reader from spinning on the futex that controls <code>flow-&gt;state.syncCounter</code>.</li>
-<li><code>payloadLocation</code> and <code>deviceIndex</code> tell you if the samples sit in host RAM or device memory.</li>
+<li><code>payloadLocation</code> and <code>deviceIndex</code> are deprecated. They must always be 0 and -1. Writers set <code>payloadLocation</code> to 0 and <code>deviceIndex</code> to -1, and readers and writers refuse to open flows whose <code>payloadLocation</code> has any other value, with <code>MXL_ERR_UNSUPPORTED_OPERATION</code>.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="n">mxlFlowInfo</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{};</span>
 <span class="n">MXL_THROW_IF_FAILED</span><span class="p">(</span><span class="n">mxlFlowReaderGetInfo</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">info</span><span class="p">));</span>
