@@ -7,6 +7,19 @@ find_package(PkgConfig REQUIRED)
 
 pkg_check_modules(libfabric REQUIRED IMPORTED_TARGET libfabric)
 
+if (MXL_ENABLE_FABRICS_IBVERBS_QUERY)
+    message("-- Building fabrics library with extended libibverbs device query features")
+    pkg_check_modules(libibverbs REQUIRED IMPORTED_TARGET libibverbs)
+    set(MXL_FABRICS_IBVERBS_QUERY_SOURCE src/internal/VerbsDevice.cpp)
+    set(MXL_FABRICS_IBVERBS_QUERY_LIBRARY PkgConfig::libibverbs)
+    set(MXL_FABRICS_PKGCONFIG_REQUIRES_PRIVATE "libibverbs")
+else()
+    message("-- Building fabrics library without the libibverbs device query")
+    set(MXL_FABRICS_IBVERBS_QUERY_SOURCE src/internal/VerbsDeviceStub.cpp)
+    set(MXL_FABRICS_IBVERBS_QUERY_LIBRARY "")
+    set(MXL_FABRICS_PKGCONFIG_REQUIRES_PRIVATE "")
+endif()
+
 if (NOT TARGET spdlog::spdlog)
     find_package(spdlog CONFIG REQUIRED)
 endif()
@@ -61,6 +74,7 @@ target_sources(mxl-fabrics-objects
             src/internal/SliceRange.cpp
             src/internal/Target.cpp
             src/internal/TargetInfo.cpp
+            ${MXL_FABRICS_IBVERBS_QUERY_SOURCE}
     )
 target_link_libraries(mxl-fabrics-objects
         PRIVATE
@@ -68,6 +82,7 @@ target_link_libraries(mxl-fabrics-objects
             $<BUILD_INTERFACE:mxl-restrict-picojson-parse>
             mxl-fabrics-headers
             PkgConfig::libfabric
+            ${MXL_FABRICS_IBVERBS_QUERY_LIBRARY}
 )
 set_target_properties(mxl-fabrics-objects
         PROPERTIES
@@ -114,6 +129,7 @@ target_link_libraries(mxl-fabrics
         PRIVATE
             spdlog::spdlog
             fmt::fmt
+            ${MXL_FABRICS_IBVERBS_QUERY_LIBRARY}
       )
 
 # Add common linker options

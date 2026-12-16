@@ -1,5 +1,4 @@
 // SPDX-FileCopyrightText: 2026 Contributors to the Media eXchange Layer project.
-//
 // SPDX-License-Identifier: Apache-2.0
 
 #pragma once
@@ -73,6 +72,10 @@ namespace mxl::lib::fabrics::ofi
         std::vector<Region> _regions;
         std::optional<std::vector<LocalRegion>> _localRegions{};
     };
+
+    /** \brief Return the largest scatter-gather list that RMASampleEgressProtocol::transferSamples() builds for a layout. */
+    [[nodiscard]]
+    std::size_t maxSampleTransferIovCount(DataLayout::Continuous const& layout) noexcept;
 
     //
     // RMASampleEgressProtocol below
