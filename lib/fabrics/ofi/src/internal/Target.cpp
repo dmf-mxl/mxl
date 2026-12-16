@@ -12,10 +12,12 @@
 #include <rdma/fi_errno.h>
 #include "mxl/fabrics.h"
 #include "Exception.hpp"
+#include "FabricInfoHelpers.hpp"
 #include "FabricInterfaceProbe.hpp"
 #include "LocalRegion.hpp"
 #include "RCTarget.hpp"
 #include "RDMTarget.hpp"
+#include "Region.hpp"
 
 namespace mxl::lib::fabrics::ofi
 {
@@ -94,7 +96,17 @@ namespace mxl::lib::fabrics::ofi
     {
         destroyInner();
 
-        auto [info, providerConfig] = selectSourceInterface(config.interface, /* target */ true);
+        // Regions in device memory need an interface that can register them (FI_HMEM). The regions come from the flow the target writes.
+        auto const needsHmem = regionsNeedHmem(MxlRegions::forWriter(config.writer).regions());
+        auto const interfaceConfig = interfaceConfigWithHmemIfNeeded(config.interface, needsHmem);
+        auto [info, providerConfig] = selectSourceInterface(interfaceConfig, /* target */ true);
+        (void)providerConfig;
+
+        if (needsHmem)
+        {
+            requireCapability(info.view(), FI_HMEM, "Selected fabric interface does not support FI_HMEM required by device grain payloads");
+        }
+
         switch (info->ep_attr->type)
         {
             case FI_EP_MSG: return setup<RCTarget>(config, info.view(), options);

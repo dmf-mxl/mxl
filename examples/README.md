@@ -161,3 +161,27 @@ To check if the audio flow writer is producing samples:
 kubectl logs -f mxl-audio-flow-info-(...)
 ```
 
+# CUDA fabrics between two nodes
+
+Writer and reader on different nodes use separate domains. The writer's domain holds a CUDA payload on the writer's GPU. The target's domain holds a CUDA payload on the target's GPU. The fabrics initiator copies grains from the first domain into the second with RDMA. The domains do not share memory, so CUDA IPC is not used.
+
+```bash
+SRC_GPU=0 DST_GPU=0 ./examples/scripts/fabrics-cuda-two-domain.sh
+```
+
+The script builds on `mxl-gst-cuda-testsrc`, which needs the `MXL_ENABLE_CUDA_PAYLOAD` build, and `mxl-fabrics-demo`, which needs `MXL_ENABLE_FABRICS_OFI`. `SRC_GPU` and `DST_GPU` are GPU indexes. The script reads their UUIDs with `nvidia-smi`. Run it on the target node for a same-host check, or split the parts across two nodes.
+
+The target needs `nvidia_peermem` loaded. Without it, the verbs memory registration of the device payload fails. The initiator copies each device payload into a staging buffer before the RDMA write.
+
+Kubernetes skeleton: `kube-fabrics-cuda-two-domain.yaml`. It has one pod for the writer and initiator and one for the target, each with one GPU and separate `emptyDir` memory domains. Render it with the hostnames and the GPU UUIDs from `nvidia-smi -L`:
+
+```bash
+examples/scripts/render-kube-fabrics-template.sh src-node dst-node GPU-<src> GPU-<dst> > /tmp/mxl-fabrics-cuda.yml
+kubectl apply -f /tmp/mxl-fabrics-cuda.yml
+# After the target prints "Target info: <base64>":
+kubectl create configmap mxl-fabrics-target-info \
+  --from-literal=target-info.b64='<paste-base64>' \
+  -o yaml --dry-run=client | kubectl apply -f -
+```
+
+The skeleton needs an image built with CUDA and `MXL_ENABLE_FABRICS_OFI`. The stock `examples/Dockerfile` does not build either. The pods also need the NVIDIA device plugin, `/dev/infiniband`, and an RDMA fabric. It does not run on a stock k3s node without these.

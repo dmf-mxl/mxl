@@ -170,7 +170,7 @@ Where writer and reader can run:
 | Same pod, same GPU | POSIX file descriptor | One MXL domain. |
 | Same pod, different GPUs | POSIX file descriptor and peer access | One MXL domain. The reader sees both GPUs, and they support peer access (NVLink or a PCIe path that allows it). |
 | Different pods, same node | POSIX file descriptor, with peer access for different GPUs | A shared MXL domain (a tmpfs both pods mount). No shared IPC or PID namespace. The reader sees the writer's GPU. |
-| Different nodes | Fabrics | One MXL domain per node. RDMA from device memory is later work. |
+| Different nodes | Fabrics | One MXL domain per node. The provider must support `FI_HMEM` for CUDA. The sender always copies a device payload into a staging buffer before the RDMA write, because CUDA IPC imports cannot be registered with the NIC. |
 
 `lib/payload-backends/cuda-linear/tests` tests the backend through the public API: sharing in one process and between processes, memory staying valid after the writer is released, and option errors. The tests are skipped when no CUDA device is visible. The peer-GPU test runs when two visible devices can access each other.
 
@@ -590,7 +590,7 @@ The examples also reveal gaps, to close when these backends are implemented:
 
 ## Later pull requests
 
-- RDMA from device memory in fabrics: CUDA memory registered with `FI_HMEM_CUDA`, and dma-buf registered with `FI_MR_DMABUF`, using the storage type and device reported by `PayloadStorage`. Fabrics rejects device memory until then.
+- RDMA from dma-buf memory in fabrics: registered with `FI_MR_DMABUF`, using the storage type and device reported by `PayloadStorage`. CUDA device memory already uses `FI_HMEM_CUDA`.
 - The dma-buf backend and then the image backend, as worked out above, on top of the descriptor channel.
 - Buffers supplied by the application: dma-bufs allocated by a device, or CUDA memory from an application's memory pool. The backend would still own export and import, and would check the memory before using it.
 

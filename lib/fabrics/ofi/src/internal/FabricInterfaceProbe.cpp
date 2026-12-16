@@ -161,6 +161,16 @@ namespace mxl::lib::fabrics::ofi
         return list;
     }
 
+    ::mxlFabricsInterfaceConfig interfaceConfigWithHmemIfNeeded(::mxlFabricsInterfaceConfig interfaceConfig, bool needsHmem)
+    {
+        if (needsHmem)
+        {
+            interfaceConfig.caps.flags |= MXL_FABRICS_IFACE_CAP_HMEM;
+            MXL_INFO("Device grain payloads detected; requiring FI_HMEM-capable fabric interface");
+        }
+        return interfaceConfig;
+    }
+
     std::pair<FabricInfo, ProviderConfig> selectSourceInterface(::mxlFabricsInterfaceConfig const& interfaceConfig, bool isTarget)
     {
         auto provider = providerFromAPI(interfaceConfig.provider);

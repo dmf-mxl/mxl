@@ -28,4 +28,10 @@ namespace mxl::lib::fabrics::ofi
      */
     [[nodiscard]]
     std::pair<FabricInfo, ProviderConfig> selectSourceInterface(::mxlFabricsInterfaceConfig const& interfaceConfig, bool isTarget);
+
+    /** Return the interface configuration with the FI_HMEM requirement added when the flow has payloads in device memory.
+     * \param interfaceConfig The requested interface configuration.
+     * \param needsHmem True when a region of the flow is not in host memory.
+     */
+    ::mxlFabricsInterfaceConfig interfaceConfigWithHmemIfNeeded(::mxlFabricsInterfaceConfig interfaceConfig, bool needsHmem);
 }

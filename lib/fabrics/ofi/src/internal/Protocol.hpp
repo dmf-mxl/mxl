@@ -137,7 +137,8 @@ namespace mxl::lib::fabrics::ofi
      * \return A unique pointer to the selected ingress protocol.
      */
     [[nodiscard]]
-    std::unique_ptr<IngressProtocol> selectIngressProtocol(DataLayout const& layout, std::vector<Region> regions, std::uint32_t maxSyncBatchSize);
+    std::unique_ptr<IngressProtocol> selectIngressProtocol(DataLayout const& layout, std::vector<Region> regions, std::uint32_t maxSyncBatchSize,
+        std::size_t regionsPerGrain = 1);
 
     /** \brief Select an appropriate egress protocol based on the data layout
      * \param layout The data layout.
@@ -145,5 +146,6 @@ namespace mxl::lib::fabrics::ofi
      * \return A unique pointer to the selected egress protocol.
      */
     [[nodiscard]]
-    std::unique_ptr<EgressProtocolTemplate> selectEgressProtocol(DataLayout const& layout, std::vector<Region> regions);
+    std::unique_ptr<EgressProtocolTemplate> selectEgressProtocol(DataLayout const& layout, std::vector<Region> regions,
+        std::size_t regionsPerGrain = 1);
 }

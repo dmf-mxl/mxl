@@ -6,10 +6,12 @@
 #include <csignal>
 #include <cstdint>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <optional>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <uuid.h>
 #include <sys/types.h>
 #include <CLI/CLI.hpp>
@@ -32,6 +34,9 @@
 
     The best available interface is selected automatically (EFA > VERBS > TCP > SHM).
     Use --node to bind to a specific address.
+
+    Flows whose payload is in CUDA device memory (the cuda-linear payload backend) need an interface with FI_HMEM. The demo
+    prefers such an interface for those flows. Use -p verbs on hosts where that interface is available.
 */
 
 std::sig_atomic_t volatile g_exit_requested = 0;
@@ -114,6 +119,10 @@ std::string capabilitiesString(std::uint64_t caps)
     {
         resultLength += capStrings.emplace_back("SEND_RECEIVE").size();
     }
+    if ((caps & MXL_FABRICS_IFACE_CAP_HMEM) != 0)
+    {
+        resultLength += capStrings.emplace_back("HMEM").size();
+    }
     if (capStrings.empty())
     {
         resultLength += capStrings.emplace_back("<none>").size();
@@ -157,8 +166,20 @@ int providerPriority(mxlFabricsProvider provider)
     }
 }
 
+/** True when the flow options ask for payloads in CUDA device memory. */
+bool flowOptionsRequestDevicePayload(std::string const& flowOptions)
+{
+    return flowOptions.find("\"cuda-linear\"") != std::string::npos;
+}
+
+/** True when a published flow keeps its payload in CUDA device memory. The cuda-linear backend writes payload.cuda.json in the flow directory. */
+bool publishedFlowHasDevicePayload(std::string const& domain, std::string const& flowId)
+{
+    return std::filesystem::exists(std::filesystem::path{domain} / fmt::format("{}.mxl-flow", flowId) / "payload.cuda.json");
+}
+
 InterfaceSelection selectInterface(mxlFabricsInstance instance, std::optional<std::string> const& node, std::optional<std::string> const& service,
-    std::optional<mxlFabricsProvider> provider = std::nullopt)
+    std::optional<mxlFabricsProvider> provider = std::nullopt, bool preferHmem = false)
 {
     auto list = std::add_pointer_t<mxlFabricsInterfaceList>{nullptr};
     auto query = mxlFabricsInterfaceConfig{};
@@ -180,10 +201,17 @@ InterfaceSelection selectInterface(mxlFabricsInstance instance, std::optional<st
         std::exit(status);
     }
 
+    // An interface with FI_HMEM ranks above the provider order when the flow needs it.
+    auto rank = [preferHmem](mxlFabricsInterfaceConfig const& iface)
+    {
+        auto const hmem = preferHmem && ((iface.caps.flags & MXL_FABRICS_IFACE_CAP_HMEM) != 0);
+        return std::pair{hmem, providerPriority(iface.provider)};
+    };
+
     auto best = std::add_pointer_t<mxlFabricsInterfaceConfig const>{nullptr};
     for (auto* entry = list; entry != nullptr; entry = entry->next)
     {
-        if (!best || (providerPriority(entry->interface.provider) > providerPriority(best->provider)))
+        if (!best || (rank(entry->interface) > rank(*best)))
         {
             best = &entry->interface;
         }
@@ -406,7 +434,8 @@ public:
         MXL_INFO("Using batch size of {} slices", slicesPerBatch);
 
         mxlGrainInfo grainInfo;
-        std::uint8_t* payload;
+        // The slot call works for host-pointer and cuda-linear storage. The transfer uses the grain index.
+        auto slot = std::uint32_t{0};
         std::uint16_t startSlice = 0;
         std::uint16_t endSlice = slicesPerBatch;
         auto stats = TransferStats{};
@@ -415,7 +444,7 @@ public:
 
         while (!g_exit_requested)
         {
-            auto status = mxlFlowReaderGetGrainSlice(_reader, grainIndex, endSlice, 200000000, &grainInfo, &payload);
+            auto status = mxlFlowReaderGetGrainSlot(_reader, grainIndex, endSlice, 200000000, &grainInfo, &slot);
             if (status == MXL_ERR_OUT_OF_RANGE_TOO_LATE)
             {
                 // We are too late.. time travel!
@@ -477,7 +506,7 @@ public:
                 }
             }
             while (status == MXL_ERR_NOT_READY && deadline > std::chrono::steady_clock::now());
-            MXL_DEBUG("Transferred grain index={} slices {}-{}", grainIndex, startSlice, grainInfo.validSlices);
+            MXL_DEBUG("Transferred grain index={} slot={} slices {}-{}", grainIndex, slot, startSlice, grainInfo.validSlices);
             stats.record(grainInfo.validSlices - startSlice);
             stats.maybeLog("grains", "slices");
 
@@ -789,7 +818,8 @@ public:
     {
         mxlGrainInfo grainInfo;
         std::uint64_t grainIndex = 0;
-        std::uint8_t* dummyPayload;
+        // The slot call works for host-pointer and cuda-linear storage. The commit uses the grain info.
+        auto slot = std::uint32_t{0};
         mxlStatus status;
         auto stats = TransferStats{};
 
@@ -820,8 +850,8 @@ public:
                 return status;
             }
 
-            // Here we open so that we can commit, we are not going to modify the grain as it was already modified by the initiator.
-            status = mxlFlowWriterOpenGrain(_writer, grainIndex, &grainInfo, &dummyPayload);
+            // Open the grain so it can be committed. The initiator already wrote the grain info and the payload.
+            status = mxlFlowWriterOpenGrainSlot(_writer, grainIndex, &grainInfo, &slot);
             if (status != MXL_STATUS_OK)
             {
                 MXL_ERROR("Failed to open grain with status '{}'", static_cast<int>(status));
@@ -836,8 +866,9 @@ public:
                 return status;
             }
 
-            MXL_DEBUG("Committed grain with index={} current index={} validSlices={} flags={}",
+            MXL_DEBUG("Committed grain with index={} slot={} current index={} validSlices={} flags={}",
                 grainIndex,
+                slot,
                 mxlGetCurrentIndex(&_configInfo.common.grainRate),
                 grainInfo.validSlices,
                 grainInfo.flags);
@@ -1001,7 +1032,23 @@ int main(int argc, char** argv)
         return s;
     }
 
-    auto selectedInterface = selectInterface(fabricsInstance, optNode, optService, optProvider);
+    // Read the flow options before the interface is chosen, because they decide whether the flow needs FI_HMEM.
+    auto flowOptions = std::string{};
+    if (!runAsInitiator && !flowOptionsFile.empty())
+    {
+        std::ifstream optionFile(flowOptionsFile, std::ios::in | std::ios::binary);
+        if (!optionFile)
+        {
+            MXL_ERROR("Failed to open file: '{}'", flowOptionsFile);
+            mxlFabricsDestroyInstance(fabricsInstance);
+            mxlDestroyInstance(instance);
+            return EXIT_FAILURE;
+        }
+        flowOptions = {std::istreambuf_iterator<char>(optionFile), std::istreambuf_iterator<char>()};
+    }
+    auto const preferHmem = runAsInitiator ? publishedFlowHasDevicePayload(domain, flowConf) : flowOptionsRequestDevicePayload(flowOptions);
+
+    auto selectedInterface = selectInterface(fabricsInstance, optNode, optService, optProvider, preferHmem);
     mxlFabricsDestroyInstance(fabricsInstance);
     mxlDestroyInstance(instance);
 
@@ -1078,18 +1125,6 @@ int main(int argc, char** argv)
         mxl::lib::FlowParser descriptorParser{flowDescriptor};
 
         auto flowId = uuids::to_string(descriptorParser.getId());
-
-        std::string flowOptions;
-        if (!flowOptionsFile.empty())
-        {
-            std::ifstream optionFile(flowOptionsFile, std::ios::in | std::ios::binary);
-            if (!optionFile)
-            {
-                MXL_ERROR("Failed to open file: '{}'", flowOptionsFile);
-                return EXIT_FAILURE;
-            }
-            flowOptions = {std::istreambuf_iterator<char>(optionFile), std::istreambuf_iterator<char>()};
-        }
 
         auto app = AppTarget{
             Config{
