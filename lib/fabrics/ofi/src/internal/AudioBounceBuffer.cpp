@@ -6,29 +6,25 @@
 #include <cstdint>
 #include <cstring>
 #include <bit>
+#include "AudioSampleRange.hpp"
 #include "Exception.hpp"
 
 namespace mxl::lib::fabrics::ofi
 {
 
-    // TODO: could be shared with PosixContinuousFlowReader
-    void AudioBounceBuffer::getMutableMultiBufferSlices(std::uint64_t index, std::size_t count, std::size_t bufferLength, std::size_t sampleWordSize,
-        std::size_t channelCount, std::uint8_t* baseBufferPtr, mxlMutableWrappedMultiBufferSlice& slice) noexcept
+    std::size_t audioEntrySize(DataLayout::Continuous const& layout, std::size_t count) noexcept
     {
-        auto const startOffset = (index + bufferLength - count) % bufferLength;
-        auto const endOffset = (index % bufferLength);
+        return sizeof(AudioEntryHeader) + sampleBytes(layout, count);
+    }
 
-        auto const firstLength = (startOffset < endOffset) ? count : bufferLength - startOffset;
-        auto const secondLength = count - firstLength;
-
-        slice.base.fragments[0].pointer = baseBufferPtr + (sampleWordSize * startOffset);
-        slice.base.fragments[0].size = sampleWordSize * firstLength;
-
-        slice.base.fragments[1].pointer = baseBufferPtr;
-        slice.base.fragments[1].size = sampleWordSize * secondLength;
-
-        slice.stride = sampleWordSize * bufferLength;
-        slice.count = channelCount;
+    std::size_t maxCountPerEntry(DataLayout::Continuous const& layout, std::size_t entrySize) noexcept
+    {
+        auto const oneSampleSize = sampleBytes(layout, 1);
+        if ((entrySize <= sizeof(AudioEntryHeader)) || (oneSampleSize == 0))
+        {
+            return 0;
+        }
+        return (entrySize - sizeof(AudioEntryHeader)) / oneSampleSize;
     }
 
     AudioBounceBufferEntry::AudioBounceBufferEntry(std::uint32_t size)
@@ -87,8 +83,6 @@ namespace mxl::lib::fabrics::ofi
         auto const& entry = _entries.at(entryIndex);
         auto const* header = entry.header();
 
-        auto const maxCountPerEntry = (entrySize() - sizeof(AudioEntryHeader)) / (_layout.channelCount * _layout.sampleSize);
-
         if (header->count == 0)
         {
             // The header has not arrived yet.
@@ -101,38 +95,20 @@ namespace mxl::lib::fabrics::ofi
                 "Invalid 'count' {} received in the header. More samples per channel than the ring holds ({}).", header->count, _layout.bufferLength);
         }
 
-        if (header->count > maxCountPerEntry)
+        if (header->count > maxCountPerEntry(_layout, entrySize()))
         {
             throw Exception::invalidArgument(
                 "Invalid 'count' {} received in the header. That number of samples per channel would bust the bounce buffer entry.", header->count);
         }
 
-        // Using the given audio data layout, head index and number of samples recover the slices
-        mxlMutableWrappedMultiBufferSlice slices;
-        getMutableMultiBufferSlices(header->headIndex,
-            header->count,
-            _layout.bufferLength,
-            _layout.sampleSize,
-            _layout.channelCount,
-            reinterpret_cast<std::uint8_t*>(outRegion.base), // NOLINT
-            slices);
-
-        auto srcAddr = entry.samples();
-        // The egress side writes the payload in channel-major order: all fragments for one channel are contiguous before the next channel.
-        // Consume fragments in that same order so wrapped slices do not interleave channel data.
-        for (auto chan = std::size_t{0}; chan < slices.count; chan++)
-        {
-            for (auto const& fragment : slices.base.fragments)
+        auto* outBase = reinterpret_cast<std::uint8_t*>(outRegion.base); // NOLINT(performance-no-int-to-ptr): base is the ring buffer address
+        auto const* src = entry.samples();
+        AudioSampleRange{_layout, header->headIndex, header->count}.forEachFragment(
+            [&](std::size_t offset, std::size_t size)
             {
-                // check if the fragment present
-                if (fragment.size > 0)
-                {
-                    auto const dstAddr = reinterpret_cast<std::uint8_t*>(fragment.pointer) + (slices.stride * chan);
-                    std::memcpy(dstAddr, srcAddr, fragment.size);
-                    srcAddr += fragment.size;
-                }
-            }
-        }
+                std::memcpy(outBase + offset, src, size);
+                src += size;
+            });
 
         return *header;
     }

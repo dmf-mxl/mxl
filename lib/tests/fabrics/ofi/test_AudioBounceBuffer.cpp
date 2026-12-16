@@ -44,13 +44,6 @@ namespace
 TEST_CASE("ofi: audio bounce buffer unpacks channel-major payload across ring wrap", "[ofi][AudioBounceBuffer]")
 {
     auto target = std::vector<Sample>(ChannelCount * TargetBufferLength, UntouchedSample);
-    auto targetSlice = mxlMutableWrappedMultiBufferSlice{};
-    AudioBounceBuffer::getMutableMultiBufferSlices(
-        HeadIndex, SampleCount, TargetBufferLength, sizeof(Sample), ChannelCount, reinterpret_cast<std::uint8_t*>(target.data()), targetSlice);
-
-    REQUIRE((targetSlice.base.fragments[0].size / sizeof(Sample)) == 3U);
-    REQUIRE((targetSlice.base.fragments[1].size / sizeof(Sample)) == 2U);
-
     // channel 0 payload: 103, 104, 105, 106, 107
     // channel 1 payload: 203, 204, 205, 206, 207
     auto const payloadSamples = std::vector<Sample>{103U, 104U, 105U, 106U, 107U, 203U, 204U, 205U, 206U, 207U};

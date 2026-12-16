@@ -5,7 +5,8 @@
 #include "Protocol.hpp"
 #include <cassert>
 #include "Exception.hpp"
-#include "ProtocolEgressRMA.hpp"
+#include "ProtocolEgressRMAGrain.hpp"
+#include "ProtocolEgressRMASample.hpp"
 #include "ProtocolIngressRMA.hpp"
 
 namespace mxl::lib::fabrics::ofi
