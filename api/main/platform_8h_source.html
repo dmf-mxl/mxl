@@ -111,14 +111,21 @@ $(function(){initNavTree('platform_8h_source.html','',''); });
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno"><a class="line" href="platform_8h.html#ad90e68ab074186a989ed4fc5f0532a4b">    9</a></span><span class="preprocessor">#   define MXL_EXPORT</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">// TODO: Tailor these more to specific language statdard levels</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#ifdef __cplusplus</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#   define MXL_NODISCARD [[nodiscard]]</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#   define MXL_CONSTEXPR constexpr</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="platform_8h.html#a98de2515ac052d5b77978f4e35c7c49f">   17</a></span><span class="preprocessor">#   define MXL_NODISCARD</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="platform_8h.html#a4ed62916ff14354f54b0a967246391b7">   18</a></span><span class="preprocessor">#   define MXL_CONSTEXPR inline</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">// Marks a declaration as deprecated. Compilers warn when code uses it.</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#if defined(__GNUC__) || defined(__clang__)</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#   define MXL_DEPRECATED(message) __attribute__((deprecated(message)))</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="platform_8h.html#a1b4ef209119a89f056b7744650d7c9ba">   16</a></span><span class="preprocessor">#   define MXL_DEPRECATED(message)</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">// TODO: Tailor these more to specific language statdard levels</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#ifdef __cplusplus</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#   define MXL_NODISCARD [[nodiscard]]</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#   define MXL_CONSTEXPR constexpr</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="platform_8h.html#a98de2515ac052d5b77978f4e35c7c49f">   24</a></span><span class="preprocessor">#   define MXL_NODISCARD</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="platform_8h.html#a4ed62916ff14354f54b0a967246391b7">   25</a></span><span class="preprocessor">#   define MXL_CONSTEXPR inline</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#endif</span></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

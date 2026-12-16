@@ -28,12 +28,13 @@ var searchData=
   ['_7emockwriter_25',['~MockWriter',['../structMockWriter.html#a27db449cc98d11f5d5435bb21b6d8d48',1,'MockWriter']]],
   ['_7emxldomainfixture_26',['~mxlDomainFixture',['../classmxl_1_1tests_1_1mxlDomainFixture.html#aec0f72c5ee9f074bce1197728f865e5b',1,'mxl::tests::mxlDomainFixture']]],
   ['_7epassiveendpoint_27',['~PassiveEndpoint',['../classmxl_1_1lib_1_1fabrics_1_1ofi_1_1PassiveEndpoint.html#a074f89d0ec9baf7968aaf472f29c8abe',1,'mxl::lib::fabrics::ofi::PassiveEndpoint']]],
-  ['_7eposixdiscreteflowreader_28',['~PosixDiscreteFlowReader',['../classmxl_1_1lib_1_1PosixDiscreteFlowReader.html#a6b15a9eb80fde431869f7422b7869678',1,'mxl::lib::PosixDiscreteFlowReader']]],
-  ['_7eposixdiscreteflowwriter_29',['~PosixDiscreteFlowWriter',['../classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#aa9637e3e43821849425814e3b8a84473',1,'mxl::lib::PosixDiscreteFlowWriter']]],
-  ['_7eposixeventflowreader_30',['~PosixEventFlowReader',['../classmxl_1_1lib_1_1PosixEventFlowReader.html#a43656cc7b4475aaa0ecda7d23395003a',1,'mxl::lib::PosixEventFlowReader']]],
-  ['_7eposixeventflowwriter_31',['~PosixEventFlowWriter',['../classmxl_1_1lib_1_1PosixEventFlowWriter.html#a2807a66edabe52139c09d195707f7fad',1,'mxl::lib::PosixEventFlowWriter']]],
-  ['_7eposixflowiofactory_32',['~PosixFlowIoFactory',['../structmxl_1_1lib_1_1PosixFlowIoFactory.html#a27a911959991b89472426017c45c4720',1,'mxl::lib::PosixFlowIoFactory']]],
-  ['_7esharedmemorybase_33',['~SharedMemoryBase',['../classmxl_1_1lib_1_1SharedMemoryBase.html#aae9ae53956456e5edb3df80f13e64f8b',1,'mxl::lib::SharedMemoryBase']]],
-  ['_7etarget_34',['~Target',['../classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Target.html#a8a00c993055e826b0dd24d1892f3e094',1,'mxl::lib::fabrics::ofi::Target']]],
-  ['_7etargetwrapper_35',['~TargetWrapper',['../classmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetWrapper.html#a21d3faf10b4e110b4a78d0c574a685df',1,'mxl::lib::fabrics::ofi::TargetWrapper']]]
+  ['_7epayloadstorage_28',['~PayloadStorage',['../classmxl_1_1lib_1_1PayloadStorage.html#a13a514ac6157702437df5be037431a8b',1,'mxl::lib::PayloadStorage']]],
+  ['_7eposixdiscreteflowreader_29',['~PosixDiscreteFlowReader',['../classmxl_1_1lib_1_1PosixDiscreteFlowReader.html#a6b15a9eb80fde431869f7422b7869678',1,'mxl::lib::PosixDiscreteFlowReader']]],
+  ['_7eposixdiscreteflowwriter_30',['~PosixDiscreteFlowWriter',['../classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#aa9637e3e43821849425814e3b8a84473',1,'mxl::lib::PosixDiscreteFlowWriter']]],
+  ['_7eposixeventflowreader_31',['~PosixEventFlowReader',['../classmxl_1_1lib_1_1PosixEventFlowReader.html#a43656cc7b4475aaa0ecda7d23395003a',1,'mxl::lib::PosixEventFlowReader']]],
+  ['_7eposixeventflowwriter_32',['~PosixEventFlowWriter',['../classmxl_1_1lib_1_1PosixEventFlowWriter.html#a2807a66edabe52139c09d195707f7fad',1,'mxl::lib::PosixEventFlowWriter']]],
+  ['_7eposixflowiofactory_33',['~PosixFlowIoFactory',['../structmxl_1_1lib_1_1PosixFlowIoFactory.html#a27a911959991b89472426017c45c4720',1,'mxl::lib::PosixFlowIoFactory']]],
+  ['_7esharedmemorybase_34',['~SharedMemoryBase',['../classmxl_1_1lib_1_1SharedMemoryBase.html#aae9ae53956456e5edb3df80f13e64f8b',1,'mxl::lib::SharedMemoryBase']]],
+  ['_7etarget_35',['~Target',['../classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Target.html#a8a00c993055e826b0dd24d1892f3e094',1,'mxl::lib::fabrics::ofi::Target']]],
+  ['_7etargetwrapper_36',['~TargetWrapper',['../classmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetWrapper.html#a21d3faf10b4e110b4a78d0c574a685df',1,'mxl::lib::fabrics::ofi::TargetWrapper']]]
 ];

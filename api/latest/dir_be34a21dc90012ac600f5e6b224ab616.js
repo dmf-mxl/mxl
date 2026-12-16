@@ -31,6 +31,7 @@ var dir_be34a21dc90012ac600f5e6b224ab616 =
     [ "Logging.hpp", "Logging_8hpp.html", "Logging_8hpp" ],
     [ "MediaUtils.hpp", "MediaUtils_8hpp.html", "MediaUtils_8hpp" ],
     [ "PathUtils.hpp", "PathUtils_8hpp.html", "PathUtils_8hpp" ],
+    [ "PayloadStorage.hpp", "PayloadStorage_8hpp.html", "PayloadStorage_8hpp" ],
     [ "PosixFlowIoFactory.hpp", "PosixFlowIoFactory_8hpp.html", "PosixFlowIoFactory_8hpp" ],
     [ "Rational.hpp", "Rational_8hpp.html", "Rational_8hpp" ],
     [ "SharedMemory.hpp", "SharedMemory_8hpp.html", "SharedMemory_8hpp" ],

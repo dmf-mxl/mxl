@@ -146,6 +146,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a5b00ee97371db7fd85d95c3033fac0ef inherit pub_methods_classmxl_1_1lib_1_1FlowWriter" id="r_a5b00ee97371db7fd85d95c3033fac0ef"><td class="memItemLeft" align="right" valign="top">uuids::uuid const &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmxl_1_1lib_1_1FlowWriter.html#a5b00ee97371db7fd85d95c3033fac0ef">getId</a> () const</td></tr>
 <tr class="memitem:a01567828139f5ffe3ee4f7be9a8b2d1e inherit pub_methods_classmxl_1_1lib_1_1FlowWriter" id="r_a01567828139f5ffe3ee4f7be9a8b2d1e"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmxl_1_1lib_1_1FlowWriter.html#a01567828139f5ffe3ee4f7be9a8b2d1e">~FlowWriter</a> ()</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
+Private Member Functions</h2></td></tr>
+<tr class="memitem:a122246fcb159c9f0ac4327b476d7d924" id="r_a122246fcb159c9f0ac4327b476d7d924"><td class="memItemLeft" align="right" valign="top"><a class="el" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344f">mxlStatus</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a122246fcb159c9f0ac4327b476d7d924">openGrainImpl</a> (std::uint64_t in_index, <a class="el" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a> *out_grainInfo, std::size_t *out_slot)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:ab641fa25cabf4a5e80acd9128c237150" id="r_ab641fa25cabf4a5e80acd9128c237150"><td class="memItemLeft" align="right" valign="top">std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a></td></tr>
@@ -213,12 +217,12 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">   28</span>    {</div>
 <div class="line"><span class="lineno">   29</span>        <a class="code hl_variable" href="#a8b949deef80f7611d03e2124f6235797">_watcher</a>-&gt;addFlow(<span class="keyword">this</span>, <a class="code hl_variable" href="test__flows_8cpp.html#a8120482e2d040fcf08a3008238ee95e8">flowId</a>);</div>
 <div class="line"><span class="lineno">   30</span>    }</div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_a1a35bb17d4a79583ce5ee8f1b5c38a4a"><div class="ttname"><a href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">mxl::lib::PosixDiscreteFlowWriter::_lastCommittedIndex</a></div><div class="ttdeci">std::uint64_t _lastCommittedIndex</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8hpp_source.html#l00081">PosixDiscreteFlowWriter.hpp:81</a></div></div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_a2bbdf95167de78174ef17126e3f87301"><div class="ttname"><a href="#a2bbdf95167de78174ef17126e3f87301">mxl::lib::PosixDiscreteFlowWriter::_flowData</a></div><div class="ttdeci">std::unique_ptr&lt; DiscreteFlowData &gt; _flowData</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8hpp_source.html#l00077">PosixDiscreteFlowWriter.hpp:77</a></div></div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_a8b949deef80f7611d03e2124f6235797"><div class="ttname"><a href="#a8b949deef80f7611d03e2124f6235797">mxl::lib::PosixDiscreteFlowWriter::_watcher</a></div><div class="ttdeci">DomainWatcher::ptr _watcher</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8hpp_source.html#l00086">PosixDiscreteFlowWriter.hpp:86</a></div></div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_ab641fa25cabf4a5e80acd9128c237150"><div class="ttname"><a href="#ab641fa25cabf4a5e80acd9128c237150">mxl::lib::PosixDiscreteFlowWriter::_currentIndex</a></div><div class="ttdeci">std::uint64_t _currentIndex</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8hpp_source.html#l00079">PosixDiscreteFlowWriter.hpp:79</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_a1a35bb17d4a79583ce5ee8f1b5c38a4a"><div class="ttname"><a href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">mxl::lib::PosixDiscreteFlowWriter::_lastCommittedIndex</a></div><div class="ttdeci">std::uint64_t _lastCommittedIndex</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8hpp_source.html#l00093">PosixDiscreteFlowWriter.hpp:93</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_a2bbdf95167de78174ef17126e3f87301"><div class="ttname"><a href="#a2bbdf95167de78174ef17126e3f87301">mxl::lib::PosixDiscreteFlowWriter::_flowData</a></div><div class="ttdeci">std::unique_ptr&lt; DiscreteFlowData &gt; _flowData</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8hpp_source.html#l00089">PosixDiscreteFlowWriter.hpp:89</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_a8b949deef80f7611d03e2124f6235797"><div class="ttname"><a href="#a8b949deef80f7611d03e2124f6235797">mxl::lib::PosixDiscreteFlowWriter::_watcher</a></div><div class="ttdeci">DomainWatcher::ptr _watcher</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8hpp_source.html#l00098">PosixDiscreteFlowWriter.hpp:98</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_ab641fa25cabf4a5e80acd9128c237150"><div class="ttname"><a href="#ab641fa25cabf4a5e80acd9128c237150">mxl::lib::PosixDiscreteFlowWriter::_currentIndex</a></div><div class="ttdeci">std::uint64_t _currentIndex</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8hpp_source.html#l00091">PosixDiscreteFlowWriter.hpp:91</a></div></div>
 <div class="ttc" id="arational_8h_html_a0d53b40f480a895e089040442b6efb14"><div class="ttname"><a href="rational_8h.html#a0d53b40f480a895e089040442b6efb14">MXL_UNDEFINED_INDEX</a></div><div class="ttdeci">#define MXL_UNDEFINED_INDEX</div><div class="ttdef"><b>Definition</b> <a href="rational_8h_source.html#l00017">rational.h:17</a></div></div>
-<div class="ttc" id="atest__flows_8cpp_html_a8120482e2d040fcf08a3008238ee95e8"><div class="ttname"><a href="test__flows_8cpp.html#a8120482e2d040fcf08a3008238ee95e8">flowId</a></div><div class="ttdeci">auto const flowId</div><div class="ttdef"><b>Definition</b> <a href="test__flows_8cpp_source.html#l00139">test_flows.cpp:139</a></div></div>
+<div class="ttc" id="atest__flows_8cpp_html_a8120482e2d040fcf08a3008238ee95e8"><div class="ttname"><a href="test__flows_8cpp.html#a8120482e2d040fcf08a3008238ee95e8">flowId</a></div><div class="ttdeci">auto const flowId</div><div class="ttdef"><b>Definition</b> <a href="test__flows_8cpp_source.html#l00173">test_flows.cpp:173</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -287,11 +291,11 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classmxl_1_1lib_1_1DiscreteFlowWriter.html#ac49926ea180cb4e8eee518285a71c854">mxl::lib::DiscreteFlowWriter</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html#l00135">135</a> of file <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html">PosixDiscreteFlowWriter.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  136</span>    {</div>
-<div class="line"><span class="lineno">  137</span>        <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a> = <a class="code hl_define" href="rational_8h.html#a0d53b40f480a895e089040442b6efb14">MXL_UNDEFINED_INDEX</a>;</div>
-<div class="line"><span class="lineno">  138</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fabc93182223dcf7ccb25d1eabb0aab9e9">MXL_STATUS_OK</a>;</div>
-<div class="line"><span class="lineno">  139</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html#l00146">146</a> of file <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html">PosixDiscreteFlowWriter.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  147</span>    {</div>
+<div class="line"><span class="lineno">  148</span>        <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a> = <a class="code hl_define" href="rational_8h.html#a0d53b40f480a895e089040442b6efb14">MXL_UNDEFINED_INDEX</a>;</div>
+<div class="line"><span class="lineno">  149</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fabc93182223dcf7ccb25d1eabb0aab9e9">MXL_STATUS_OK</a>;</div>
+<div class="line"><span class="lineno">  150</span>    }</div>
 <div class="ttc" id="amxl_8h_html_a3bfda83f31da49dfefeb4c869492344fabc93182223dcf7ccb25d1eabb0aab9e9"><div class="ttname"><a href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fabc93182223dcf7ccb25d1eabb0aab9e9">MXL_STATUS_OK</a></div><div class="ttdeci">@ MXL_STATUS_OK</div><div class="ttdef"><b>Definition</b> <a href="mxl_8h_source.html#l00023">mxl.h:23</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -322,43 +326,43 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classmxl_1_1lib_1_1DiscreteFlowWriter.html#a1de693716289a081fa73f8d42ac8ca33">mxl::lib::DiscreteFlowWriter</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html#l00161">161</a> of file <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html">PosixDiscreteFlowWriter.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  162</span>    {</div>
-<div class="line"><span class="lineno">  163</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>)</div>
-<div class="line"><span class="lineno">  164</span>        {</div>
-<div class="line"><span class="lineno">  165</span>            <span class="keywordflow">if</span> (<a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#a12d63ea78790283255e22d56e27f21cd">index</a> != <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a>)</div>
-<div class="line"><span class="lineno">  166</span>            {</div>
-<div class="line"><span class="lineno">  167</span>                <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa7110c797397ad126214b4a756082aa48">MXL_ERR_INVALID_ARG</a>;</div>
-<div class="line"><span class="lineno">  168</span>            }</div>
-<div class="line"><span class="lineno">  169</span> </div>
-<div class="line"><span class="lineno">  170</span>            <span class="keyword">auto</span> <span class="keyword">const</span> flow = <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;flow();</div>
-<div class="line"><span class="lineno">  171</span>            <span class="keyword">auto</span> <span class="keyword">const</span> offset = <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a> % flow-&gt;info.config.discrete.grainCount;</div>
-<div class="line"><span class="lineno">  172</span> </div>
-<div class="line"><span class="lineno">  173</span>            <span class="comment">// Readers reject a header with these values, so refuse to publish one.</span></div>
-<div class="line"><span class="lineno">  174</span>            <span class="keywordflow">if</span> ((<a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#a7ff6a446d219f78bf9cfa3580d0c6444">grainSize</a> &gt; <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;grainPayloadCapacityAt(offset)) || (<a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#ac633b740e5f6bfa5e8af0d3ab5991e1e">validSlices</a> &gt; <a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#aa016833ae56b59fa5b5b309089b4796a">totalSlices</a>))</div>
-<div class="line"><span class="lineno">  175</span>            {</div>
-<div class="line"><span class="lineno">  176</span>                <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa7110c797397ad126214b4a756082aa48">MXL_ERR_INVALID_ARG</a>;</div>
-<div class="line"><span class="lineno">  177</span>            }</div>
-<div class="line"><span class="lineno">  178</span> </div>
-<div class="line"><span class="lineno">  179</span>            flow-&gt;info.runtime.headIndex = <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a>;</div>
-<div class="line"><span class="lineno">  180</span>            *<a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;grainInfoAt(offset) = <a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>;</div>
-<div class="line"><span class="lineno">  181</span>            flow-&gt;info.runtime.lastWriteTime = <a class="code hl_variable" href="test__time_8cpp.html#ac12ed1af18970aa7567ed85ff5c1855e">currentTime</a>(<a class="code hl_enumvalue" href="namespacemxl_1_1lib.html#ae3b94a1771eb36ab4684f932741551f3ac636defd7b140ed4c9aefef600460d49">mxl::lib::Clock::TAI</a>).value;</div>
-<div class="line"><span class="lineno">  182</span> </div>
-<div class="line"><span class="lineno">  183</span>            <span class="comment">// If the grain is complete, reset the current index of the flow writer.</span></div>
-<div class="line"><span class="lineno">  184</span>            <span class="keywordflow">if</span> (<a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#ac633b740e5f6bfa5e8af0d3ab5991e1e">validSlices</a> == <a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#aa016833ae56b59fa5b5b309089b4796a">totalSlices</a>)</div>
-<div class="line"><span class="lineno">  185</span>            {</div>
-<div class="line"><span class="lineno">  186</span>                <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a> = <a class="code hl_define" href="rational_8h.html#a0d53b40f480a895e089040442b6efb14">MXL_UNDEFINED_INDEX</a>;</div>
-<div class="line"><span class="lineno">  187</span>                <a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> = <a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#a12d63ea78790283255e22d56e27f21cd">index</a>;</div>
+<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html#l00172">172</a> of file <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html">PosixDiscreteFlowWriter.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  173</span>    {</div>
+<div class="line"><span class="lineno">  174</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>)</div>
+<div class="line"><span class="lineno">  175</span>        {</div>
+<div class="line"><span class="lineno">  176</span>            <span class="keywordflow">if</span> (<a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#a12d63ea78790283255e22d56e27f21cd">index</a> != <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a>)</div>
+<div class="line"><span class="lineno">  177</span>            {</div>
+<div class="line"><span class="lineno">  178</span>                <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa7110c797397ad126214b4a756082aa48">MXL_ERR_INVALID_ARG</a>;</div>
+<div class="line"><span class="lineno">  179</span>            }</div>
+<div class="line"><span class="lineno">  180</span> </div>
+<div class="line"><span class="lineno">  181</span>            <span class="keyword">auto</span> <span class="keyword">const</span> flow = <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;flow();</div>
+<div class="line"><span class="lineno">  182</span>            <span class="keyword">auto</span> <span class="keyword">const</span> offset = <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a> % flow-&gt;info.config.discrete.grainCount;</div>
+<div class="line"><span class="lineno">  183</span> </div>
+<div class="line"><span class="lineno">  184</span>            <span class="comment">// Readers reject a header with these values, so refuse to publish one.</span></div>
+<div class="line"><span class="lineno">  185</span>            <span class="keywordflow">if</span> ((<a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#a7ff6a446d219f78bf9cfa3580d0c6444">grainSize</a> &gt; <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;grainPayloadCapacityAt(offset)) || (<a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#ac633b740e5f6bfa5e8af0d3ab5991e1e">validSlices</a> &gt; <a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#aa016833ae56b59fa5b5b309089b4796a">totalSlices</a>))</div>
+<div class="line"><span class="lineno">  186</span>            {</div>
+<div class="line"><span class="lineno">  187</span>                <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa7110c797397ad126214b4a756082aa48">MXL_ERR_INVALID_ARG</a>;</div>
 <div class="line"><span class="lineno">  188</span>            }</div>
 <div class="line"><span class="lineno">  189</span> </div>
-<div class="line"><span class="lineno">  190</span>            <span class="comment">// Let readers know that the head has moved or that new data is available in a partial grain</span></div>
-<div class="line"><span class="lineno">  191</span>            flow-&gt;state.syncCounter++;</div>
-<div class="line"><span class="lineno">  192</span>            <a class="code hl_function" href="namespacemxl_1_1lib.html#a0b817bd8803aaede61c67167b163a772">wakeAll</a>(&amp;flow-&gt;state.syncCounter);</div>
+<div class="line"><span class="lineno">  190</span>            flow-&gt;info.runtime.headIndex = <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a>;</div>
+<div class="line"><span class="lineno">  191</span>            *<a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;grainInfoAt(offset) = <a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>;</div>
+<div class="line"><span class="lineno">  192</span>            flow-&gt;info.runtime.lastWriteTime = <a class="code hl_variable" href="test__time_8cpp.html#ac12ed1af18970aa7567ed85ff5c1855e">currentTime</a>(<a class="code hl_enumvalue" href="namespacemxl_1_1lib.html#ae3b94a1771eb36ab4684f932741551f3ac636defd7b140ed4c9aefef600460d49">mxl::lib::Clock::TAI</a>).value;</div>
 <div class="line"><span class="lineno">  193</span> </div>
-<div class="line"><span class="lineno">  194</span>            <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fabc93182223dcf7ccb25d1eabb0aab9e9">MXL_STATUS_OK</a>;</div>
-<div class="line"><span class="lineno">  195</span>        }</div>
-<div class="line"><span class="lineno">  196</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa233b875e32b69b2ded4697e14efbf440">MXL_ERR_UNKNOWN</a>;</div>
-<div class="line"><span class="lineno">  197</span>    }</div>
+<div class="line"><span class="lineno">  194</span>            <span class="comment">// If the grain is complete, reset the current index of the flow writer.</span></div>
+<div class="line"><span class="lineno">  195</span>            <span class="keywordflow">if</span> (<a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#ac633b740e5f6bfa5e8af0d3ab5991e1e">validSlices</a> == <a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#aa016833ae56b59fa5b5b309089b4796a">totalSlices</a>)</div>
+<div class="line"><span class="lineno">  196</span>            {</div>
+<div class="line"><span class="lineno">  197</span>                <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a> = <a class="code hl_define" href="rational_8h.html#a0d53b40f480a895e089040442b6efb14">MXL_UNDEFINED_INDEX</a>;</div>
+<div class="line"><span class="lineno">  198</span>                <a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> = <a class="code hl_typedef" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a>.<a class="code hl_variable" href="structmxlGrainInfo__t.html#a12d63ea78790283255e22d56e27f21cd">index</a>;</div>
+<div class="line"><span class="lineno">  199</span>            }</div>
+<div class="line"><span class="lineno">  200</span> </div>
+<div class="line"><span class="lineno">  201</span>            <span class="comment">// Let readers know that the head has moved or that new data is available in a partial grain</span></div>
+<div class="line"><span class="lineno">  202</span>            flow-&gt;state.syncCounter++;</div>
+<div class="line"><span class="lineno">  203</span>            <a class="code hl_function" href="namespacemxl_1_1lib.html#a0b817bd8803aaede61c67167b163a772">wakeAll</a>(&amp;flow-&gt;state.syncCounter);</div>
+<div class="line"><span class="lineno">  204</span> </div>
+<div class="line"><span class="lineno">  205</span>            <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fabc93182223dcf7ccb25d1eabb0aab9e9">MXL_STATUS_OK</a>;</div>
+<div class="line"><span class="lineno">  206</span>        }</div>
+<div class="line"><span class="lineno">  207</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa233b875e32b69b2ded4697e14efbf440">MXL_ERR_UNKNOWN</a>;</div>
+<div class="line"><span class="lineno">  208</span>    }</div>
 <div class="ttc" id="aflow_8h_html_a33342a4bf46bd9c15c58779146960b67"><div class="ttname"><a href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a></div><div class="ttdeci">struct mxlGrainInfo_t mxlGrainInfo</div></div>
 <div class="ttc" id="amxl_8h_html_a3bfda83f31da49dfefeb4c869492344fa233b875e32b69b2ded4697e14efbf440"><div class="ttname"><a href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa233b875e32b69b2ded4697e14efbf440">MXL_ERR_UNKNOWN</a></div><div class="ttdeci">@ MXL_ERR_UNKNOWN</div><div class="ttdef"><b>Definition</b> <a href="mxl_8h_source.html#l00027">mxl.h:27</a></div></div>
 <div class="ttc" id="amxl_8h_html_a3bfda83f31da49dfefeb4c869492344fa7110c797397ad126214b4a756082aa48"><div class="ttname"><a href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa7110c797397ad126214b4a756082aa48">MXL_ERR_INVALID_ARG</a></div><div class="ttdeci">@ MXL_ERR_INVALID_ARG</div><div class="ttdef"><b>Definition</b> <a href="mxl_8h_source.html#l00035">mxl.h:35</a></div></div>
@@ -402,9 +406,9 @@ Additional Inherited Members</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">   68</span>    {</div>
 <div class="line"><span class="lineno">   69</span>        <span class="keywordflow">return</span> <a class="code hl_function" href="#aecd0a3254c260d668aae3fdb1006be70">getFlowData</a>().<a class="code hl_function" href="classmxl_1_1lib_1_1FlowData.html#a789a71b8f1538ba04f195bb4d2f27913">flowInfo</a>()-&gt;<a class="code hl_variable" href="structmxlFlowInfo__t.html#a7b1b68b9c2c6e7a1d7a8ba5f2fb3a83f">config</a>;</div>
 <div class="line"><span class="lineno">   70</span>    }</div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1FlowData_html_a789a71b8f1538ba04f195bb4d2f27913"><div class="ttname"><a href="classmxl_1_1lib_1_1FlowData.html#a789a71b8f1538ba04f195bb4d2f27913">mxl::lib::FlowData::flowInfo</a></div><div class="ttdeci">constexpr mxlFlowInfo * flowInfo() noexcept</div><div class="ttdef"><b>Definition</b> <a href="FlowData_8hpp_source.html#l00092">FlowData.hpp:92</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1FlowData_html_a789a71b8f1538ba04f195bb4d2f27913"><div class="ttname"><a href="classmxl_1_1lib_1_1FlowData.html#a789a71b8f1538ba04f195bb4d2f27913">mxl::lib::FlowData::flowInfo</a></div><div class="ttdeci">constexpr mxlFlowInfo * flowInfo() noexcept</div><div class="ttdef"><b>Definition</b> <a href="FlowData_8hpp_source.html#l00104">FlowData.hpp:104</a></div></div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_aecd0a3254c260d668aae3fdb1006be70"><div class="ttname"><a href="#aecd0a3254c260d668aae3fdb1006be70">mxl::lib::PosixDiscreteFlowWriter::getFlowData</a></div><div class="ttdeci">virtual FlowData &amp; getFlowData() override</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8cpp_source.html#l00044">PosixDiscreteFlowWriter.cpp:44</a></div></div>
-<div class="ttc" id="astructmxlFlowInfo__t_html_a7b1b68b9c2c6e7a1d7a8ba5f2fb3a83f"><div class="ttname"><a href="structmxlFlowInfo__t.html#a7b1b68b9c2c6e7a1d7a8ba5f2fb3a83f">mxlFlowInfo_t::config</a></div><div class="ttdeci">mxlFlowConfigInfo config</div><div class="ttdef"><b>Definition</b> <a href="flowinfo_8h_source.html#l00228">flowinfo.h:228</a></div></div>
+<div class="ttc" id="astructmxlFlowInfo__t_html_a7b1b68b9c2c6e7a1d7a8ba5f2fb3a83f"><div class="ttname"><a href="structmxlFlowInfo__t.html#a7b1b68b9c2c6e7a1d7a8ba5f2fb3a83f">mxlFlowInfo_t::config</a></div><div class="ttdeci">mxlFlowConfigInfo config</div><div class="ttdef"><b>Definition</b> <a href="flowinfo_8h_source.html#l00233">flowinfo.h:233</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -545,7 +549,7 @@ Additional Inherited Members</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">   73</span>    {</div>
 <div class="line"><span class="lineno">   74</span>        <span class="keywordflow">return</span> <a class="code hl_function" href="#aecd0a3254c260d668aae3fdb1006be70">getFlowData</a>().<a class="code hl_function" href="classmxl_1_1lib_1_1FlowData.html#a789a71b8f1538ba04f195bb4d2f27913">flowInfo</a>()-&gt;<a class="code hl_variable" href="structmxlFlowInfo__t.html#a1adeafe3d8c0fc08ad90ed343504bae5">runtime</a>;</div>
 <div class="line"><span class="lineno">   75</span>    }</div>
-<div class="ttc" id="astructmxlFlowInfo__t_html_a1adeafe3d8c0fc08ad90ed343504bae5"><div class="ttname"><a href="structmxlFlowInfo__t.html#a1adeafe3d8c0fc08ad90ed343504bae5">mxlFlowInfo_t::runtime</a></div><div class="ttdeci">mxlFlowRuntimeInfo runtime</div><div class="ttdef"><b>Definition</b> <a href="flowinfo_8h_source.html#l00230">flowinfo.h:230</a></div></div>
+<div class="ttc" id="astructmxlFlowInfo__t_html_a1adeafe3d8c0fc08ad90ed343504bae5"><div class="ttname"><a href="structmxlFlowInfo__t.html#a1adeafe3d8c0fc08ad90ed343504bae5">mxlFlowInfo_t::runtime</a></div><div class="ttdeci">mxlFlowRuntimeInfo runtime</div><div class="ttdef"><b>Definition</b> <a href="flowinfo_8h_source.html#l00235">flowinfo.h:235</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -610,15 +614,15 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classmxl_1_1lib_1_1FlowWriter.html#ae81638409e16ea858ae5ccdc644c39a8">mxl::lib::FlowWriter</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html#l00141">141</a> of file <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html">PosixDiscreteFlowWriter.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  142</span>    {</div>
-<div class="line"><span class="lineno">  143</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>)</div>
-<div class="line"><span class="lineno">  144</span>        {</div>
-<div class="line"><span class="lineno">  145</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  146</span>        }</div>
-<div class="line"><span class="lineno">  147</span> </div>
-<div class="line"><span class="lineno">  148</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;isExclusive();</div>
-<div class="line"><span class="lineno">  149</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html#l00152">152</a> of file <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html">PosixDiscreteFlowWriter.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  153</span>    {</div>
+<div class="line"><span class="lineno">  154</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>)</div>
+<div class="line"><span class="lineno">  155</span>        {</div>
+<div class="line"><span class="lineno">  156</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  157</span>        }</div>
+<div class="line"><span class="lineno">  158</span> </div>
+<div class="line"><span class="lineno">  159</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;isExclusive();</div>
+<div class="line"><span class="lineno">  160</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -648,15 +652,15 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classmxl_1_1lib_1_1FlowWriter.html#ab4a60907bc71d906ebccbfaffd3061fd">mxl::lib::FlowWriter</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html#l00151">151</a> of file <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html">PosixDiscreteFlowWriter.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  152</span>    {</div>
-<div class="line"><span class="lineno">  153</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>)</div>
-<div class="line"><span class="lineno">  154</span>        {</div>
-<div class="line"><span class="lineno">  155</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  156</span>        }</div>
-<div class="line"><span class="lineno">  157</span> </div>
-<div class="line"><span class="lineno">  158</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;makeExclusive();</div>
-<div class="line"><span class="lineno">  159</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html#l00162">162</a> of file <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html">PosixDiscreteFlowWriter.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  163</span>    {</div>
+<div class="line"><span class="lineno">  164</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>)</div>
+<div class="line"><span class="lineno">  165</span>        {</div>
+<div class="line"><span class="lineno">  166</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  167</span>        }</div>
+<div class="line"><span class="lineno">  168</span> </div>
+<div class="line"><span class="lineno">  169</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;makeExclusive();</div>
+<div class="line"><span class="lineno">  170</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -702,49 +706,105 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">   88</span>            <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa233b875e32b69b2ded4697e14efbf440">MXL_ERR_UNKNOWN</a>;</div>
 <div class="line"><span class="lineno">   89</span>        }</div>
 <div class="line"><span class="lineno">   90</span> </div>
-<div class="line"><span class="lineno">   91</span>        <span class="keywordflow">if</span> ((<a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> != <a class="code hl_define" href="rational_8h.html#a0d53b40f480a895e089040442b6efb14">MXL_UNDEFINED_INDEX</a>) &amp;&amp; (in_index &lt;= <a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a>))</div>
-<div class="line"><span class="lineno">   92</span>        {</div>
-<div class="line"><span class="lineno">   93</span>            <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa7110c797397ad126214b4a756082aa48">MXL_ERR_INVALID_ARG</a>;</div>
-<div class="line"><span class="lineno">   94</span>        }</div>
-<div class="line"><span class="lineno">   95</span> </div>
-<div class="line"><span class="lineno">   96</span>        <span class="keywordflow">if</span> ((<a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> != <a class="code hl_define" href="rational_8h.html#a0d53b40f480a895e089040442b6efb14">MXL_UNDEFINED_INDEX</a>) &amp;&amp; (in_index &gt; (<a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> + 1U)))</div>
-<div class="line"><span class="lineno">   97</span>        {</div>
-<div class="line"><span class="lineno">   98</span>            <span class="comment">// We have to invalidate any grain that would&#39;ve been written to if the write was continuous. This is to ensure that the reader doesn&#39;t</span></div>
-<div class="line"><span class="lineno">   99</span>            <span class="comment">// read stale data from a previous write. At most grainCount - 1 grains are invalidated, because grain in_index - grainCount shares its</span></div>
-<div class="line"><span class="lineno">  100</span>            <span class="comment">// ring buffer entry with in_index. That entry can already hold the grain being opened: a fabrics initiator wrote it into a target</span></div>
-<div class="line"><span class="lineno">  101</span>            <span class="comment">// flow, or an earlier commit of this incomplete grain did.</span></div>
-<div class="line"><span class="lineno">  102</span>            <span class="keyword">auto</span> <span class="keyword">const</span> grainCount = <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;flowInfo()-&gt;config.discrete.grainCount;</div>
-<div class="line"><span class="lineno">  103</span>            <span class="keyword">auto</span> <span class="keyword">const</span> skippedCount = in_index - <a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> - 1U;</div>
-<div class="line"><span class="lineno">  104</span>            <span class="keyword">auto</span> <span class="keyword">const</span> invalidatedCount = std::min&lt;std::uint64_t&gt;(skippedCount, grainCount - 1U);</div>
-<div class="line"><span class="lineno">  105</span>            <span class="keyword">auto</span> <span class="keyword">const</span> firstInvalidatedIndex = in_index - invalidatedCount;</div>
+<div class="line"><span class="lineno">   91</span>        <span class="keyword">auto</span> slot = std::size_t{0};</div>
+<div class="line"><span class="lineno">   92</span>        <span class="keyword">auto</span> <span class="keyword">const</span> result = <a class="code hl_function" href="#a122246fcb159c9f0ac4327b476d7d924">openGrainImpl</a>(in_index, out_grainInfo, &amp;slot);</div>
+<div class="line"><span class="lineno">   93</span>        <span class="keywordflow">if</span> (result == <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fabc93182223dcf7ccb25d1eabb0aab9e9">MXL_STATUS_OK</a>)</div>
+<div class="line"><span class="lineno">   94</span>        {</div>
+<div class="line"><span class="lineno">   95</span>            *out_payload = <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;payloadStorage().hostPayload(slot);</div>
+<div class="line"><span class="lineno">   96</span>        }</div>
+<div class="line"><span class="lineno">   97</span>        <span class="keywordflow">return</span> result;</div>
+<div class="line"><span class="lineno">   98</span>    }</div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1PosixDiscreteFlowWriter_html_a122246fcb159c9f0ac4327b476d7d924"><div class="ttname"><a href="#a122246fcb159c9f0ac4327b476d7d924">mxl::lib::PosixDiscreteFlowWriter::openGrainImpl</a></div><div class="ttdeci">mxlStatus openGrainImpl(std::uint64_t in_index, mxlGrainInfo *out_grainInfo, std::size_t *out_slot)</div><div class="ttdef"><b>Definition</b> <a href="PosixDiscreteFlowWriter_8cpp_source.html#l00100">PosixDiscreteFlowWriter.cpp:100</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a122246fcb159c9f0ac4327b476d7d924" name="a122246fcb159c9f0ac4327b476d7d924"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a122246fcb159c9f0ac4327b476d7d924">&#9670;&#160;</a></span>openGrainImpl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344f">mxlStatus</a> mxl::lib::PosixDiscreteFlowWriter::openGrainImpl </td>
+          <td>(</td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>in_index</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="flow_8h.html#a33342a4bf46bd9c15c58779146960b67">mxlGrainInfo</a> *</td>          <td class="paramname"><span class="paramname"><em>out_grainInfo</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t *</td>          <td class="paramname"><span class="paramname"><em>out_slot</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Implementation of <a class="el" href="#a2e982b82654d300ae76b5c34a9b9d79a">openGrain()</a>. The caller must have checked that _flowData is a valid pointer.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">in_index</td><td>The grain index. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">out_grainInfo</td><td>A valid pointer that receives a copy of the grain info. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">out_slot</td><td>Receives the slot that holds the grain. Written only on success. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A status code describing the outcome of the call. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html#l00100">100</a> of file <a class="el" href="PosixDiscreteFlowWriter_8cpp_source.html">PosixDiscreteFlowWriter.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  101</span>    {</div>
+<div class="line"><span class="lineno">  102</span>        <span class="keywordflow">if</span> ((<a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> != <a class="code hl_define" href="rational_8h.html#a0d53b40f480a895e089040442b6efb14">MXL_UNDEFINED_INDEX</a>) &amp;&amp; (in_index &lt;= <a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a>))</div>
+<div class="line"><span class="lineno">  103</span>        {</div>
+<div class="line"><span class="lineno">  104</span>            <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fa7110c797397ad126214b4a756082aa48">MXL_ERR_INVALID_ARG</a>;</div>
+<div class="line"><span class="lineno">  105</span>        }</div>
 <div class="line"><span class="lineno">  106</span> </div>
-<div class="line"><span class="lineno">  107</span>            <span class="keywordflow">for</span> (<span class="keyword">auto</span> missingIndex = firstInvalidatedIndex; missingIndex &lt; in_index; ++missingIndex)</div>
-<div class="line"><span class="lineno">  108</span>            {</div>
-<div class="line"><span class="lineno">  109</span>                <span class="keyword">auto</span> <span class="keyword">const</span> missingOffset = missingIndex % grainCount;</div>
-<div class="line"><span class="lineno">  110</span>                <span class="keyword">auto</span> <span class="keyword">const</span> missingGrain = <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;grainAt(missingOffset);</div>
-<div class="line"><span class="lineno">  111</span>                missingGrain-&gt;header.info.index = missingIndex;</div>
-<div class="line"><span class="lineno">  112</span>                missingGrain-&gt;header.info.validSlices = 0;</div>
-<div class="line"><span class="lineno">  113</span>                missingGrain-&gt;header.info.flags |= <a class="code hl_define" href="flow_8h.html#a9266a2a1e1247d4d0aa028eacfd939a5">MXL_GRAIN_FLAG_INVALID</a>;</div>
-<div class="line"><span class="lineno">  114</span>            }</div>
-<div class="line"><span class="lineno">  115</span>        }</div>
-<div class="line"><span class="lineno">  116</span> </div>
-<div class="line"><span class="lineno">  117</span>        <span class="keyword">auto</span> offset = in_index % <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;flowInfo()-&gt;config.discrete.grainCount;</div>
-<div class="line"><span class="lineno">  118</span>        <span class="keyword">auto</span> <span class="keyword">const</span> grain = <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;grainAt(offset);</div>
-<div class="line"><span class="lineno">  119</span> </div>
-<div class="line"><span class="lineno">  120</span>        <span class="comment">// If the ring buffer entry already holds this grain index, keep its header. This is the case when an incomplete grain is reopened,</span></div>
-<div class="line"><span class="lineno">  121</span>        <span class="comment">// and on a fabrics target, where the remote initiator writes the grain header and the target library sets validSlices before the</span></div>
-<div class="line"><span class="lineno">  122</span>        <span class="comment">// application opens the grain to commit it. Otherwise the entry still holds an older grain and its state is reset.</span></div>
-<div class="line"><span class="lineno">  123</span>        <span class="keywordflow">if</span> (grain-&gt;header.info.index != in_index)</div>
-<div class="line"><span class="lineno">  124</span>        {</div>
-<div class="line"><span class="lineno">  125</span>            grain-&gt;header.info.index = in_index;</div>
-<div class="line"><span class="lineno">  126</span>            grain-&gt;header.info.flags &amp;= ~MXL_GRAIN_FLAG_INVALID;</div>
-<div class="line"><span class="lineno">  127</span>            grain-&gt;header.info.validSlices = 0;</div>
-<div class="line"><span class="lineno">  128</span>        }</div>
-<div class="line"><span class="lineno">  129</span>        *out_grainInfo = grain-&gt;header.info;</div>
-<div class="line"><span class="lineno">  130</span>        *out_payload = <span class="keyword">reinterpret_cast&lt;</span>std::uint8_t*<span class="keyword">&gt;</span>(&amp;grain-&gt;header + 1);</div>
-<div class="line"><span class="lineno">  131</span>        <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a> = in_index;</div>
-<div class="line"><span class="lineno">  132</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fabc93182223dcf7ccb25d1eabb0aab9e9">MXL_STATUS_OK</a>;</div>
-<div class="line"><span class="lineno">  133</span>    }</div>
+<div class="line"><span class="lineno">  107</span>        <span class="keywordflow">if</span> ((<a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> != <a class="code hl_define" href="rational_8h.html#a0d53b40f480a895e089040442b6efb14">MXL_UNDEFINED_INDEX</a>) &amp;&amp; (in_index &gt; (<a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> + 1U)))</div>
+<div class="line"><span class="lineno">  108</span>        {</div>
+<div class="line"><span class="lineno">  109</span>            <span class="comment">// We have to invalidate any grain that would&#39;ve been written to if the write was continuous. This is to ensure that the reader doesn&#39;t</span></div>
+<div class="line"><span class="lineno">  110</span>            <span class="comment">// read stale data from a previous write. At most grainCount - 1 grains are invalidated, because grain in_index - grainCount shares its</span></div>
+<div class="line"><span class="lineno">  111</span>            <span class="comment">// ring buffer entry with in_index. That entry can already hold the grain being opened: a fabrics initiator wrote it into a target</span></div>
+<div class="line"><span class="lineno">  112</span>            <span class="comment">// flow, or an earlier commit of this incomplete grain did.</span></div>
+<div class="line"><span class="lineno">  113</span>            <span class="keyword">auto</span> <span class="keyword">const</span> grainCount = <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;flowInfo()-&gt;config.discrete.grainCount;</div>
+<div class="line"><span class="lineno">  114</span>            <span class="keyword">auto</span> <span class="keyword">const</span> skippedCount = in_index - <a class="code hl_variable" href="#a1a35bb17d4a79583ce5ee8f1b5c38a4a">_lastCommittedIndex</a> - 1U;</div>
+<div class="line"><span class="lineno">  115</span>            <span class="keyword">auto</span> <span class="keyword">const</span> invalidatedCount = std::min&lt;std::uint64_t&gt;(skippedCount, grainCount - 1U);</div>
+<div class="line"><span class="lineno">  116</span>            <span class="keyword">auto</span> <span class="keyword">const</span> firstInvalidatedIndex = in_index - invalidatedCount;</div>
+<div class="line"><span class="lineno">  117</span> </div>
+<div class="line"><span class="lineno">  118</span>            <span class="keywordflow">for</span> (<span class="keyword">auto</span> missingIndex = firstInvalidatedIndex; missingIndex &lt; in_index; ++missingIndex)</div>
+<div class="line"><span class="lineno">  119</span>            {</div>
+<div class="line"><span class="lineno">  120</span>                <span class="keyword">auto</span> <span class="keyword">const</span> missingOffset = missingIndex % grainCount;</div>
+<div class="line"><span class="lineno">  121</span>                <span class="keyword">auto</span> <span class="keyword">const</span> missingGrain = <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;grainAt(missingOffset);</div>
+<div class="line"><span class="lineno">  122</span>                missingGrain-&gt;header.info.index = missingIndex;</div>
+<div class="line"><span class="lineno">  123</span>                missingGrain-&gt;header.info.validSlices = 0;</div>
+<div class="line"><span class="lineno">  124</span>                missingGrain-&gt;header.info.flags |= <a class="code hl_define" href="flow_8h.html#a9266a2a1e1247d4d0aa028eacfd939a5">MXL_GRAIN_FLAG_INVALID</a>;</div>
+<div class="line"><span class="lineno">  125</span>            }</div>
+<div class="line"><span class="lineno">  126</span>        }</div>
+<div class="line"><span class="lineno">  127</span> </div>
+<div class="line"><span class="lineno">  128</span>        <span class="keyword">auto</span> offset = in_index % <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;flowInfo()-&gt;config.discrete.grainCount;</div>
+<div class="line"><span class="lineno">  129</span>        <span class="keyword">auto</span> <span class="keyword">const</span> grain = <a class="code hl_variable" href="#a2bbdf95167de78174ef17126e3f87301">_flowData</a>-&gt;grainAt(offset);</div>
+<div class="line"><span class="lineno">  130</span> </div>
+<div class="line"><span class="lineno">  131</span>        <span class="comment">// If the ring buffer entry already holds this grain index, keep its header. This is the case when an incomplete grain is reopened,</span></div>
+<div class="line"><span class="lineno">  132</span>        <span class="comment">// and on a fabrics target, where the remote initiator writes the grain header and the target library sets validSlices before the</span></div>
+<div class="line"><span class="lineno">  133</span>        <span class="comment">// application opens the grain to commit it. Otherwise the entry still holds an older grain and its state is reset.</span></div>
+<div class="line"><span class="lineno">  134</span>        <span class="keywordflow">if</span> (grain-&gt;header.info.index != in_index)</div>
+<div class="line"><span class="lineno">  135</span>        {</div>
+<div class="line"><span class="lineno">  136</span>            grain-&gt;header.info.index = in_index;</div>
+<div class="line"><span class="lineno">  137</span>            grain-&gt;header.info.flags &amp;= ~MXL_GRAIN_FLAG_INVALID;</div>
+<div class="line"><span class="lineno">  138</span>            grain-&gt;header.info.validSlices = 0;</div>
+<div class="line"><span class="lineno">  139</span>        }</div>
+<div class="line"><span class="lineno">  140</span>        *out_grainInfo = grain-&gt;header.info;</div>
+<div class="line"><span class="lineno">  141</span>        *out_slot = offset;</div>
+<div class="line"><span class="lineno">  142</span>        <a class="code hl_variable" href="#ab641fa25cabf4a5e80acd9128c237150">_currentIndex</a> = in_index;</div>
+<div class="line"><span class="lineno">  143</span>        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="mxl_8h.html#a3bfda83f31da49dfefeb4c869492344fabc93182223dcf7ccb25d1eabb0aab9e9">MXL_STATUS_OK</a>;</div>
+<div class="line"><span class="lineno">  144</span>    }</div>
 <div class="ttc" id="aflow_8h_html_a9266a2a1e1247d4d0aa028eacfd939a5"><div class="ttname"><a href="flow_8h.html#a9266a2a1e1247d4d0aa028eacfd939a5">MXL_GRAIN_FLAG_INVALID</a></div><div class="ttdeci">#define MXL_GRAIN_FLAG_INVALID</div><div class="ttdef"><b>Definition</b> <a href="flow_8h_source.html#l00033">flow.h:33</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -771,7 +831,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>The currently opened grain index. MXL_UNDEFINED_INDEX if no grain is currently opened. </p>
 
-<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html#l00079">79</a> of file <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html">PosixDiscreteFlowWriter.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html#l00091">91</a> of file <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html">PosixDiscreteFlowWriter.hpp</a>.</p>
 
 </div>
 </div>
@@ -796,7 +856,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>The <a class="el" href="classmxl_1_1lib_1_1FlowData.html">FlowData</a> for the currently opened flow. null if no flow is opened. </p>
 
-<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html#l00077">77</a> of file <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html">PosixDiscreteFlowWriter.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html#l00089">89</a> of file <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html">PosixDiscreteFlowWriter.hpp</a>.</p>
 
 </div>
 </div>
@@ -821,7 +881,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>The last committed grain index. MXL_UNDEFINED_INDEX if no grain has been committed yet. </p>
 
-<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html#l00081">81</a> of file <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html">PosixDiscreteFlowWriter.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html#l00093">93</a> of file <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html">PosixDiscreteFlowWriter.hpp</a>.</p>
 
 </div>
 </div>
@@ -845,7 +905,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html#l00086">86</a> of file <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html">PosixDiscreteFlowWriter.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html#l00098">98</a> of file <a class="el" href="PosixDiscreteFlowWriter_8hpp_source.html">PosixDiscreteFlowWriter.hpp</a>.</p>
 
 </div>
 </div>

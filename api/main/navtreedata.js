@@ -26,6 +26,7 @@ var NAVTREE =
 [
   [ "MXL : Media eXchange Layer", "index.html", [
     [ "Todo List", "todo.html", null ],
+    [ "Deprecated List", "deprecated.html", null ],
     [ "Test List", "test.html", null ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -68,23 +69,23 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "AddressVector_8cpp.html",
-"ProtocolIngressRMA_8cpp_source.html",
-"classmxl_1_1lib_1_1EventFlowReader.html",
-"classmxl_1_1lib_1_1FlowWriter.html",
-"classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#a2e982b82654d300ae76b5c34a9b9d79a",
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Completion.html#a36a7c25c386c6a450ca2c4d3c31f77d8",
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#aa2aa0b53cb6a91d2dad60ae8dde68bf9",
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoIterator.html#a56f9312032a39068e9225d0f4fd112a4",
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1LocalRegionGroup.html#a29af65c90aae4a89a2dee98736cdd188",
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RCInitiatorEndpoint.html#a2ac8df5ef6f4eb5d569f50d2d82ef799",
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMAGrainIngressProtocol.html#af21febc085c0684c524c69854eff3fae",
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1SliceRange.html#a86b08efadfc5bff2a9a5d73a632e01db",
-"flow_8h.html#ad6f906bb015dbdb76b9e51c665ee20f8",
-"namespacemxl_1_1lib.html#a79761cadfb82446136176afe6408fb36",
-"structmxlFabricsInitiatorConfig__t.html#a96e7bc1e2ecbee9ff36d5a5620de9e70",
-"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1AddressVector_1_1Attributes.html#a06f7c4797f06765c0f80a757aea1908c",
-"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1overloaded.html",
-"test__read__write__conflict_8cpp.html#ab105e74866261a05f67400e7e863ecd9"
+"ProtocolEgressRMA_8cpp_source.html",
+"classmxl_1_1lib_1_1EventFlowData.html#a97191b1967cd0de7a8acd3779b1e905e",
+"classmxl_1_1lib_1_1FlowSynchronizationGroup.html#aa55b17b66a33e5747b742a9d7031ed61",
+"classmxl_1_1lib_1_1PosixDiscreteFlowReader.html#a32cbca0323ed241420cd115184edd3b9",
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1AddressVector.html#a8746e0fcb7293d43fc9d216a7f2d3f85",
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a34a2fa78cb53cb024fc870e64ffb2c31",
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricAddress.html#a0400200a271c0b36758e66d726ba1535",
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Initiator.html#aa95f69d51fcbcfe275c98c0625a39937",
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RCInitiator.html#a51125067156b36ec8b1d06d003c0a1c8",
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMAGrainEgressProtocol.html#a8f9a64d996131ad527a9e0ae95fa3fa6",
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RegisteredRegion.html#aabc105b7051acae090ecf5bd7d55c301",
+"flow_8cpp.html#af462e278337443f98a8d51a79a8aecf7",
+"namespacemxl_1_1lib.html#a2438463309d4c01dd389a2b12eab1dbc",
+"structMockWriter.html#ae50aa7ff7c54ffb5c63c07fce99e17cb",
+"structmxl_1_1lib_1_1SharedMemoryInstance.html#a1c436b93551d29cbd0bc541c3fc5a953",
+"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetInfo.html#a0dff3f0617c6c991bae299cbabd9a7a5",
+"test__flows_8cpp.html#ac6b6913b6aea4a29cb2d7b93a32ee9e6"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

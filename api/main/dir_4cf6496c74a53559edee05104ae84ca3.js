@@ -17,6 +17,7 @@ var dir_4cf6496c74a53559edee05104ae84ca3 =
     [ "Logging.cpp", "Logging_8cpp.html", null ],
     [ "MediaUtils.cpp", "MediaUtils_8cpp.html", null ],
     [ "PathUtils.cpp", "PathUtils_8cpp.html", "PathUtils_8cpp" ],
+    [ "PayloadStorage.cpp", "PayloadStorage_8cpp.html", null ],
     [ "PosixContinuousFlowReader.cpp", "PosixContinuousFlowReader_8cpp.html", null ],
     [ "PosixContinuousFlowReader.hpp", "PosixContinuousFlowReader_8hpp.html", "PosixContinuousFlowReader_8hpp" ],
     [ "PosixContinuousFlowWriter.cpp", "PosixContinuousFlowWriter_8cpp.html", null ],

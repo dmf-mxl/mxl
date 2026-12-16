@@ -1,25 +1,26 @@
 <map id="lib/include/mxl/flow.h" name="lib/include/mxl/flow.h">
-<area shape="rect" id="Node000001" title="Public flow reader, writer, payload and synchronization APIs." alt="" coords="142,5,301,33"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="450,157,532,184"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="246,31,457,148,452,150,244,36"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="68,81,141,109"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="199,36,139,75,136,71,203,32"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="148,232,218,260"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="153,36,105,54,80,67,57,83,39,100,27,115,12,157,8,171,12,183,36,207,67,224,101,234,135,242,130,243,100,239,65,229,33,211,7,186,3,171,7,156,23,113,35,96,53,79,77,63,102,49,157,32"/>
-<area shape="rect" id="Node000005" href="$flowinfo_8h.html" title="Public configuration and runtime metadata for MXL flows." alt="" coords="165,81,279,109"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="223,31,224,66,219,64,221,36"/>
-<area shape="rect" id="Node000009" href="$mxl_8h.html" title=" " alt="" coords="486,81,573,109"/>
-<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="277,31,473,78,469,81,277,36"/>
-<area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="165,111,77,136,41,149,24,158,17,173,19,185,29,197,44,207,86,223,135,236,130,238,85,228,41,211,25,200,14,187,12,172,20,155,39,144,76,131,168,107"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="34,157,129,184"/>
-<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="195,111,121,151,119,147,199,107"/>
-<area shape="rect" id="Node000007" href="$dataformat_8h.html" title="Public flow format identifiers and format classification helpers." alt="" coords="154,157,289,184"/>
-<area shape="poly" id="edge7_Node000005_Node000007" title=" " alt="" coords="223,107,224,142,219,140,220,111"/>
-<area shape="rect" id="Node000008" href="$rational_8h.html" title=" " alt="" coords="314,157,426,184"/>
-<area shape="poly" id="edge8_Node000005_Node000008" title=" " alt="" coords="249,107,333,149,327,150,248,112"/>
-<area shape="poly" id="edge9_Node000008_Node000004" title=" " alt="" coords="339,184,231,229,229,224,334,185"/>
-<area shape="poly" id="edge11_Node000009_Node000002" title=" " alt="" coords="525,108,507,145,503,141,521,111"/>
-<area shape="poly" id="edge12_Node000009_Node000004" title=" " alt="" coords="539,107,554,145,555,167,546,186,525,202,493,215,408,233,315,243,234,247,233,241,314,238,407,228,491,210,522,198,542,183,550,166,549,146,536,112"/>
-<area shape="rect" id="Node000010" href="$platform_8h.html" title=" " alt="" coords="607,157,725,184"/>
-<area shape="poly" id="edge13_Node000009_Node000010" title=" " alt="" coords="555,107,631,149,625,149,554,112"/>
+<area shape="rect" id="Node000001" title="Public flow reader, writer, payload and synchronization APIs." alt="" coords="218,5,377,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="646,157,728,184"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="377,23,482,40,539,56,592,79,635,109,669,145,664,144,632,113,590,83,537,61,481,45,378,28"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="144,81,217,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="274,35,215,75,212,71,279,32"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="150,232,221,260"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="215,34,162,51,105,75,77,91,52,110,31,132,13,158,8,175,12,189,23,201,40,212,86,228,137,239,132,240,85,233,38,217,20,205,7,192,3,175,8,156,27,129,49,106,74,86,102,70,161,45,220,31"/>
+<area shape="rect" id="Node000005" href="$flowinfo_8h.html" title="Public configuration and runtime metadata for MXL flows." alt="" coords="240,81,355,109"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="299,31,300,66,295,64,296,36"/>
+<area shape="rect" id="Node000010" href="$mxl_8h.html" title=" " alt="" coords="491,81,579,109"/>
+<area shape="poly" id="edge11_Node000001_Node000010" title=" " alt="" coords="340,31,481,75,476,77,340,36"/>
+<area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="239,109,106,137,51,150,26,159,19,172,21,185,30,196,46,206,89,223,138,236,133,238,87,228,43,211,27,200,16,187,14,172,22,155,49,145,105,132,241,105"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="37,157,132,184"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="258,111,138,154,136,149,261,107"/>
+<area shape="rect" id="Node000007" href="$dataformat_8h.html" title="Public flow format identifiers and format classification helpers." alt="" coords="157,157,292,184"/>
+<area shape="poly" id="edge7_Node000005_Node000007" title=" " alt="" coords="287,108,250,148,246,143,282,111"/>
+<area shape="rect" id="Node000008" href="$platform_8h.html" title=" " alt="" coords="453,157,571,184"/>
+<area shape="poly" id="edge8_Node000005_Node000008" title=" " alt="" coords="336,107,462,151,457,152,336,112"/>
+<area shape="rect" id="Node000009" href="$rational_8h.html" title=" " alt="" coords="316,157,428,184"/>
+<area shape="poly" id="edge9_Node000005_Node000009" title=" " alt="" coords="312,107,351,146,345,145,310,112"/>
+<area shape="poly" id="edge10_Node000009_Node000004" title=" " alt="" coords="341,184,233,229,232,224,336,185"/>
+<area shape="poly" id="edge12_Node000010_Node000002" title=" " alt="" coords="562,107,649,150,644,150,562,112"/>
+<area shape="poly" id="edge13_Node000010_Node000004" title=" " alt="" coords="552,107,570,124,585,144,592,165,591,176,585,186,561,204,524,218,480,228,430,236,325,245,236,248,236,242,325,240,429,231,479,223,523,213,558,199,581,183,586,174,587,165,580,146,566,127,550,112"/>
+<area shape="poly" id="edge14_Node000010_Node000008" title=" " alt="" coords="533,107,523,144,519,140,529,111"/>
 </map>

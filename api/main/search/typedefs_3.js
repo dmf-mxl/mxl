@@ -32,10 +32,9 @@ var searchData=
   ['mxlmutablebufferslice_29',['mxlMutableBufferSlice',['../flow_8h.html#a1ed3830ed916d60712cfa081d89f4940',1,'flow.h']]],
   ['mxlmutablewrappedbufferslice_30',['mxlMutableWrappedBufferSlice',['../flow_8h.html#ad6937120b0c9646087b1610cb15ee8af',1,'flow.h']]],
   ['mxlmutablewrappedmultibufferslice_31',['mxlMutableWrappedMultiBufferSlice',['../flow_8h.html#a9b071cbe8285f1c8a2f9ccd601ade123',1,'flow.h']]],
-  ['mxlpayloadlocation_32',['mxlPayloadLocation',['../flowinfo_8h.html#a1610dc434ea57a9f8abf9674adbf7047',1,'flowinfo.h']]],
-  ['mxlrational_33',['mxlRational',['../rational_8h.html#a3b934ae488ba78054d02ca4d2205c8b8',1,'rational.h']]],
-  ['mxlstatus_34',['mxlStatus',['../mxl_8h.html#a3470dec40fc4f8a9162dd1f1f9d5bccd',1,'mxl.h']]],
-  ['mxlversiontype_35',['mxlVersionType',['../mxl_8h.html#a8a18ad74acd6d87725109cef3b772762',1,'mxl.h']]],
-  ['mxlwrappedbufferslice_36',['mxlWrappedBufferSlice',['../flow_8h.html#a7d46359c32157a7399f5e048caa2e966',1,'flow.h']]],
-  ['mxlwrappedmultibufferslice_37',['mxlWrappedMultiBufferSlice',['../flow_8h.html#a8770c938c29e363a31372298a93c04e0',1,'flow.h']]]
+  ['mxlrational_32',['mxlRational',['../rational_8h.html#a3b934ae488ba78054d02ca4d2205c8b8',1,'rational.h']]],
+  ['mxlstatus_33',['mxlStatus',['../mxl_8h.html#a3470dec40fc4f8a9162dd1f1f9d5bccd',1,'mxl.h']]],
+  ['mxlversiontype_34',['mxlVersionType',['../mxl_8h.html#a8a18ad74acd6d87725109cef3b772762',1,'mxl.h']]],
+  ['mxlwrappedbufferslice_35',['mxlWrappedBufferSlice',['../flow_8h.html#a7d46359c32157a7399f5e048caa2e966',1,'flow.h']]],
+  ['mxlwrappedmultibufferslice_36',['mxlWrappedMultiBufferSlice',['../flow_8h.html#a8770c938c29e363a31372298a93c04e0',1,'flow.h']]]
 ];

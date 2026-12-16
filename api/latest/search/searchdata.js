@@ -11,7 +11,7 @@ var indexSectionsWithContent =
   8: "abcdeimnoprstuv",
   9: "cdlmr",
   10: "ms",
-  11: "lt"
+  11: "dlt"
 };
 
 var indexSectionNames =

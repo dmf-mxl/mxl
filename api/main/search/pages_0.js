@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['list_0',['List',['../test.html',1,'Test List'],['../todo.html',1,'Todo List']]]
+  ['deprecated_20list_0',['Deprecated List',['../deprecated.html',1,'']]]
 ];

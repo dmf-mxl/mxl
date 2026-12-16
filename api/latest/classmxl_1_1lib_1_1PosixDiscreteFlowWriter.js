@@ -13,6 +13,7 @@ var classmxl_1_1lib_1_1PosixDiscreteFlowWriter =
     [ "isExclusive", "classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#a2fd217b66e1eece54241a66ff62881b1", null ],
     [ "makeExclusive", "classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#a3e09033791d287a1e82d22e691f23f5c", null ],
     [ "openGrain", "classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#a2e982b82654d300ae76b5c34a9b9d79a", null ],
+    [ "openGrainImpl", "classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#a122246fcb159c9f0ac4327b476d7d924", null ],
     [ "_currentIndex", "classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#ab641fa25cabf4a5e80acd9128c237150", null ],
     [ "_flowData", "classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#a2bbdf95167de78174ef17126e3f87301", null ],
     [ "_lastCommittedIndex", "classmxl_1_1lib_1_1PosixDiscreteFlowWriter.html#a1a35bb17d4a79583ce5ee8f1b5c38a4a", null ],

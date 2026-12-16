@@ -107,8 +107,10 @@ var annotated_dup =
         [ "FlowWriterFactory", "classmxl_1_1lib_1_1FlowWriterFactory.html", "classmxl_1_1lib_1_1FlowWriterFactory" ],
         [ "Grain", "structmxl_1_1lib_1_1Grain.html", "structmxl_1_1lib_1_1Grain" ],
         [ "GrainHeader", "structmxl_1_1lib_1_1GrainHeader.html", "structmxl_1_1lib_1_1GrainHeader" ],
+        [ "HostPayloadStorage", "classmxl_1_1lib_1_1HostPayloadStorage.html", "classmxl_1_1lib_1_1HostPayloadStorage" ],
         [ "Instance", "classmxl_1_1lib_1_1Instance.html", "classmxl_1_1lib_1_1Instance" ],
         [ "JsonLimits", "structmxl_1_1lib_1_1JsonLimits.html", "structmxl_1_1lib_1_1JsonLimits" ],
+        [ "PayloadStorage", "classmxl_1_1lib_1_1PayloadStorage.html", "classmxl_1_1lib_1_1PayloadStorage" ],
         [ "PosixContinuousFlowReader", "classmxl_1_1lib_1_1PosixContinuousFlowReader.html", "classmxl_1_1lib_1_1PosixContinuousFlowReader" ],
         [ "PosixContinuousFlowWriter", "classmxl_1_1lib_1_1PosixContinuousFlowWriter.html", "classmxl_1_1lib_1_1PosixContinuousFlowWriter" ],
         [ "PosixDiscreteFlowReader", "classmxl_1_1lib_1_1PosixDiscreteFlowReader.html", "classmxl_1_1lib_1_1PosixDiscreteFlowReader" ],
@@ -119,7 +121,8 @@ var annotated_dup =
         [ "SharedMemoryBase", "classmxl_1_1lib_1_1SharedMemoryBase.html", "classmxl_1_1lib_1_1SharedMemoryBase" ],
         [ "SharedMemoryInstance", "structmxl_1_1lib_1_1SharedMemoryInstance.html", "structmxl_1_1lib_1_1SharedMemoryInstance" ],
         [ "SharedMemorySegment", "structmxl_1_1lib_1_1SharedMemorySegment.html", "structmxl_1_1lib_1_1SharedMemorySegment" ],
-        [ "Timepoint", "structmxl_1_1lib_1_1Timepoint.html", "structmxl_1_1lib_1_1Timepoint" ]
+        [ "Timepoint", "structmxl_1_1lib_1_1Timepoint.html", "structmxl_1_1lib_1_1Timepoint" ],
+        [ "UnsupportedFlowError", "classmxl_1_1lib_1_1UnsupportedFlowError.html", null ]
       ] ],
       [ "tests", "namespacemxl_1_1tests.html", [
         [ "mxlDomainFixture", "classmxl_1_1tests_1_1mxlDomainFixture.html", "classmxl_1_1tests_1_1mxlDomainFixture" ],

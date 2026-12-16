@@ -38,8 +38,10 @@ var namespacemxl_1_1lib =
     [ "FlowWriterFactory", "classmxl_1_1lib_1_1FlowWriterFactory.html", "classmxl_1_1lib_1_1FlowWriterFactory" ],
     [ "Grain", "structmxl_1_1lib_1_1Grain.html", "structmxl_1_1lib_1_1Grain" ],
     [ "GrainHeader", "structmxl_1_1lib_1_1GrainHeader.html", "structmxl_1_1lib_1_1GrainHeader" ],
+    [ "HostPayloadStorage", "classmxl_1_1lib_1_1HostPayloadStorage.html", "classmxl_1_1lib_1_1HostPayloadStorage" ],
     [ "Instance", "classmxl_1_1lib_1_1Instance.html", "classmxl_1_1lib_1_1Instance" ],
     [ "JsonLimits", "structmxl_1_1lib_1_1JsonLimits.html", "structmxl_1_1lib_1_1JsonLimits" ],
+    [ "PayloadStorage", "classmxl_1_1lib_1_1PayloadStorage.html", "classmxl_1_1lib_1_1PayloadStorage" ],
     [ "PosixContinuousFlowReader", "classmxl_1_1lib_1_1PosixContinuousFlowReader.html", "classmxl_1_1lib_1_1PosixContinuousFlowReader" ],
     [ "PosixContinuousFlowWriter", "classmxl_1_1lib_1_1PosixContinuousFlowWriter.html", "classmxl_1_1lib_1_1PosixContinuousFlowWriter" ],
     [ "PosixDiscreteFlowReader", "classmxl_1_1lib_1_1PosixDiscreteFlowReader.html", "classmxl_1_1lib_1_1PosixDiscreteFlowReader" ],
@@ -51,6 +53,7 @@ var namespacemxl_1_1lib =
     [ "SharedMemoryInstance", "structmxl_1_1lib_1_1SharedMemoryInstance.html", "structmxl_1_1lib_1_1SharedMemoryInstance" ],
     [ "SharedMemorySegment", "structmxl_1_1lib_1_1SharedMemorySegment.html", "structmxl_1_1lib_1_1SharedMemorySegment" ],
     [ "Timepoint", "structmxl_1_1lib_1_1Timepoint.html", "structmxl_1_1lib_1_1Timepoint" ],
+    [ "UnsupportedFlowError", "classmxl_1_1lib_1_1UnsupportedFlowError.html", null ],
     [ "AccessMode", "namespacemxl_1_1lib.html#ac7a6dcbc0a5565d4a6700dbc4cef02b1", [
       [ "READ_ONLY", "namespacemxl_1_1lib.html#ac7a6dcbc0a5565d4a6700dbc4cef02b1a47c7e7cb36a953a8c47e02000036bb44", null ],
       [ "READ_WRITE", "namespacemxl_1_1lib.html#ac7a6dcbc0a5565d4a6700dbc4cef02b1aa7b843fb734e3b3fea8e5f902d3f4144", null ],

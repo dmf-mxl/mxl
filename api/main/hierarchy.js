@@ -162,6 +162,9 @@ var hierarchy =
     [ "mxl::lib::Instance", "classmxl_1_1lib_1_1Instance.html", null ],
     [ "mxl::lib::Instance::RefCounted&lt; T &gt;", "classmxl_1_1lib_1_1Instance_1_1RefCounted.html", null ],
     [ "mxl::lib::JsonLimits", "structmxl_1_1lib_1_1JsonLimits.html", null ],
+    [ "mxl::lib::PayloadStorage", "classmxl_1_1lib_1_1PayloadStorage.html", [
+      [ "mxl::lib::HostPayloadStorage", "classmxl_1_1lib_1_1HostPayloadStorage.html", null ]
+    ] ],
     [ "mxl::lib::SharedMemoryBase", "classmxl_1_1lib_1_1SharedMemoryBase.html", [
       [ "mxl::lib::SharedMemoryInstance< mxl::lib::Flow >", "structmxl_1_1lib_1_1SharedMemoryInstance.html", null ],
       [ "mxl::lib::SharedMemoryInstance< T >", "structmxl_1_1lib_1_1SharedMemoryInstance.html", null ],
@@ -201,6 +204,9 @@ var hierarchy =
       [ "mxl::lib::fabrics::ofi::Exception", "classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html", [
         [ "mxl::lib::fabrics::ofi::FabricException", "classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricException.html", null ]
       ] ]
+    ] ],
+    [ "std::runtime_error", null, [
+      [ "mxl::lib::UnsupportedFlowError", "classmxl_1_1lib_1_1UnsupportedFlowError.html", null ]
     ] ],
     [ "Ts...", null, [
       [ "mxl::lib::fabrics::ofi::overloaded< Ts >", "structmxl_1_1lib_1_1fabrics_1_1ofi_1_1overloaded.html", null ]

@@ -101,6 +101,7 @@ $(function(){initNavTree('FlowData_8hpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;stdexcept&gt;</code><br />
 <code>#include &lt;<a class="el" href="platform_8h_source.html">mxl/platform.h</a>&gt;</code><br />
 <code>#include &quot;<a class="el" href="Flow_8hpp_source.html">Flow.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="SharedMemory_8hpp_source.html">SharedMemory.hpp</a>&quot;</code><br />
@@ -109,62 +110,64 @@ Include dependency graph for FlowData.hpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="FlowData_8hpp__incl.png" border="0" usemap="#alib_2internal_2include_2mxl-internal_2FlowData_8hpp" loading="lazy" alt=""/></div>
 <map name="alib_2internal_2include_2mxl-internal_2FlowData_8hpp" id="alib_2internal_2include_2mxl-internal_2FlowData_8hpp">
-<area shape="rect" title=" " alt="" coords="430,5,630,50"/>
-<area shape="rect" title=" " alt="" coords="619,174,688,201"/>
-<area shape="poly" title=" " alt="" coords="547,48,637,161,632,161,546,53"/>
-<area shape="rect" href="platform_8h.html" title=" " alt="" coords="5,325,124,353"/>
-<area shape="poly" title=" " alt="" coords="427,45,320,67,201,96,146,113,98,132,60,153,35,175,21,200,20,222,34,276,49,311,44,312,29,278,14,223,16,198,30,172,56,149,95,127,144,108,199,91,319,62,432,42"/>
-<area shape="rect" href="Flow_8hpp.html" title="Internal shared&#45;memory headers for discrete grains and event slots." alt="" coords="356,98,435,126"/>
-<area shape="poly" title=" " alt="" coords="492,52,431,92,428,88,496,49"/>
-<area shape="rect" href="SharedMemory_8hpp.html" title=" " alt="" coords="669,98,815,126"/>
-<area shape="poly" title=" " alt="" coords="586,48,697,92,691,93,586,53"/>
-<area shape="poly" title=" " alt="" coords="435,122,607,171,602,173,435,127"/>
-<area shape="poly" title=" " alt="" coords="353,115,279,121,188,130,105,148,74,160,54,175,45,190,39,207,38,243,44,279,55,310,50,311,39,280,32,243,34,206,40,188,51,172,72,156,104,143,187,125,278,115,357,113"/>
-<area shape="rect" title=" " alt="" coords="576,249,641,277"/>
-<area shape="poly" title=" " alt="" coords="404,124,432,161,470,199,516,226,564,248,559,248,514,231,467,203,428,164,403,129"/>
-<area shape="rect" title=" " alt="" coords="65,174,128,201"/>
-<area shape="poly" title=" " alt="" coords="354,125,145,175,142,171,356,120"/>
-<area shape="rect" title=" " alt="" coords="152,174,244,201"/>
-<area shape="poly" title=" " alt="" coords="358,128,248,170,246,166,362,125"/>
-<area shape="rect" href="flow_8h.html" title="Public flow reader, writer, payload and synchronization APIs." alt="" coords="318,174,406,201"/>
-<area shape="poly" title=" " alt="" coords="391,124,376,161,372,158,387,128"/>
-<area shape="rect" href="FlowState_8hpp.html" title=" " alt="" coords="481,174,595,201"/>
-<area shape="poly" title=" " alt="" coords="421,124,502,166,497,167,421,129"/>
-<area shape="rect" title=" " alt="" coords="281,325,362,353"/>
-<area shape="poly" title=" " alt="" coords="361,200,331,311,327,309,356,203"/>
-<area shape="rect" title=" " alt="" coords="128,249,201,277"/>
-<area shape="poly" title=" " alt="" coords="324,204,215,246,213,241,329,200"/>
-<area shape="rect" title=" " alt="" coords="391,401,461,428"/>
-<area shape="poly" title=" " alt="" coords="367,200,421,386,415,385,364,203"/>
-<area shape="rect" href="flowinfo_8h.html" title="Public configuration and runtime metadata for MXL flows." alt="" coords="438,249,552,277"/>
-<area shape="poly" title=" " alt="" coords="386,199,461,242,456,242,385,205"/>
-<area shape="rect" href="mxl_8h.html" title=" " alt="" coords="225,249,312,277"/>
-<area shape="poly" title=" " alt="" coords="347,200,298,242,295,238,343,203"/>
-<area shape="poly" title=" " alt="" coords="492,276,440,388,436,385,487,278"/>
-<area shape="rect" title=" " alt="" coords="785,325,880,353"/>
-<area shape="poly" title=" " alt="" coords="553,274,772,323,767,324,553,280"/>
-<area shape="rect" href="dataformat_8h.html" title="Public flow format identifiers and format classification helpers." alt="" coords="625,325,760,353"/>
-<area shape="poly" title=" " alt="" coords="531,275,646,319,641,319,530,280"/>
-<area shape="rect" href="rational_8h.html" title=" " alt="" coords="488,325,601,353"/>
-<area shape="poly" title=" " alt="" coords="505,275,530,313,525,311,503,280"/>
-<area shape="poly" title=" " alt="" coords="526,353,460,395,459,390,521,354"/>
-<area shape="poly" title=" " alt="" coords="231,280,116,322,114,317,233,275"/>
-<area shape="poly" title=" " alt="" coords="279,275,306,313,301,312,277,280"/>
-<area shape="poly" title=" " alt="" coords="266,275,262,313,264,333,272,351,293,373,319,388,347,399,378,408,372,408,346,404,317,393,290,377,268,354,259,335,257,313,263,279"/>
-<area shape="poly" title=" " alt="" coords="551,199,588,239,583,238,550,204"/>
-<area shape="poly" title=" " alt="" coords="564,199,796,317,790,318,563,204"/>
-<area shape="poly" title=" " alt="" coords="728,125,682,166,680,161,724,128"/>
-<area shape="poly" title=" " alt="" coords="666,116,592,123,500,134,403,151,307,176,281,189,256,204,216,217,183,222,152,231,118,251,93,280,77,312,72,310,89,277,115,247,150,226,182,217,215,212,254,199,279,184,305,171,401,145,500,128,591,118,671,115"/>
-<area shape="rect" title=" " alt="" coords="1003,174,1051,201"/>
-<area shape="poly" title=" " alt="" coords="803,124,991,173,985,173,803,129"/>
-<area shape="rect" title=" " alt="" coords="1075,174,1160,201"/>
-<area shape="poly" title=" " alt="" coords="815,124,1063,173,1058,174,815,129"/>
-<area shape="rect" title=" " alt="" coords="712,174,772,201"/>
-<area shape="poly" title=" " alt="" coords="743,124,744,159,740,157,740,128"/>
-<area shape="rect" href="Logging_8hpp.html" title=" " alt="" coords="795,174,979,201"/>
-<area shape="poly" title=" " alt="" coords="768,124,850,166,845,166,768,129"/>
-<area shape="rect" title=" " alt="" coords="826,249,949,277"/>
-<area shape="poly" title=" " alt="" coords="889,200,889,235,885,232,885,204"/>
+<area shape="rect" title=" " alt="" coords="656,5,855,50"/>
+<area shape="rect" title=" " alt="" coords="636,174,705,201"/>
+<area shape="poly" title=" " alt="" coords="746,49,687,162,683,158,742,52"/>
+<area shape="rect" title=" " alt="" coords="729,174,814,201"/>
+<area shape="poly" title=" " alt="" coords="759,48,771,159,766,157,756,52"/>
+<area shape="rect" href="platform_8h.html" title=" " alt="" coords="679,325,798,353"/>
+<area shape="poly" title=" " alt="" coords="856,42,986,67,1120,103,1176,124,1218,147,1233,160,1243,173,1246,188,1242,202,1222,233,1200,252,1138,279,1054,307,967,325,884,335,814,339,813,334,883,330,966,320,1052,302,1136,275,1197,248,1218,230,1237,200,1240,188,1238,176,1229,164,1215,152,1174,129,1118,108,985,72,856,47"/>
+<area shape="rect" href="Flow_8hpp.html" title="Internal shared&#45;memory headers for discrete grains and event slots." alt="" coords="440,98,519,126"/>
+<area shape="poly" title=" " alt="" coords="680,52,535,97,533,92,685,49"/>
+<area shape="rect" href="SharedMemory_8hpp.html" title=" " alt="" coords="793,98,940,126"/>
+<area shape="poly" title=" " alt="" coords="785,48,839,89,834,88,784,53"/>
+<area shape="poly" title=" " alt="" coords="514,124,625,167,620,168,514,129"/>
+<area shape="poly" title=" " alt="" coords="503,123,575,172,656,246,720,314,714,313,653,250,571,176,502,129"/>
+<area shape="rect" title=" " alt="" coords="90,249,155,277"/>
+<area shape="poly" title=" " alt="" coords="438,119,298,140,226,156,198,166,179,176,152,204,134,236,130,234,148,201,175,172,196,161,225,151,297,135,442,116"/>
+<area shape="rect" title=" " alt="" coords="497,174,561,201"/>
+<area shape="poly" title=" " alt="" coords="489,124,514,161,509,160,488,129"/>
+<area shape="rect" title=" " alt="" coords="23,174,115,201"/>
+<area shape="poly" title=" " alt="" coords="439,122,133,176,131,176,128,172,133,171,440,117"/>
+<area shape="rect" href="flow_8h.html" title="Public flow reader, writer, payload and synchronization APIs." alt="" coords="385,174,473,201"/>
+<area shape="poly" title=" " alt="" coords="473,124,449,163,445,159,469,128"/>
+<area shape="rect" href="FlowState_8hpp.html" title=" " alt="" coords="189,174,304,201"/>
+<area shape="poly" title=" " alt="" coords="437,127,304,171,301,166,442,124"/>
+<area shape="rect" title=" " alt="" coords="472,325,554,353"/>
+<area shape="poly" title=" " alt="" coords="423,200,408,238,406,257,411,276,432,300,461,319,456,319,429,304,407,278,401,258,403,236,419,204"/>
+<area shape="rect" title=" " alt="" coords="420,249,494,277"/>
+<area shape="poly" title=" " alt="" coords="435,199,449,236,444,234,433,204"/>
+<area shape="rect" title=" " alt="" coords="478,401,548,428"/>
+<area shape="poly" title=" " alt="" coords="474,198,563,223,599,236,619,248,628,267,629,288,623,308,612,328,581,364,546,394,544,389,577,360,608,325,619,306,624,287,623,269,615,251,597,241,561,228,474,203"/>
+<area shape="rect" href="flowinfo_8h.html" title="Public configuration and runtime metadata for MXL flows." alt="" coords="230,249,345,277"/>
+<area shape="poly" title=" " alt="" coords="401,203,328,244,325,240,406,201"/>
+<area shape="rect" href="mxl_8h.html" title=" " alt="" coords="517,249,605,277"/>
+<area shape="poly" title=" " alt="" coords="453,199,527,241,522,242,452,205"/>
+<area shape="poly" title=" " alt="" coords="345,271,666,324,662,327,345,276"/>
+<area shape="poly" title=" " alt="" coords="319,275,364,296,410,323,454,356,492,391,486,389,451,360,408,327,361,301,318,280"/>
+<area shape="rect" title=" " alt="" coords="5,325,101,353"/>
+<area shape="poly" title=" " alt="" coords="245,280,110,322,108,318,247,275"/>
+<area shape="rect" href="dataformat_8h.html" title="Public flow format identifiers and format classification helpers." alt="" coords="261,325,397,353"/>
+<area shape="poly" title=" " alt="" coords="296,275,317,312,312,311,294,280"/>
+<area shape="rect" href="rational_8h.html" title=" " alt="" coords="125,325,237,353"/>
+<area shape="poly" title=" " alt="" coords="271,276,214,318,211,314,266,279"/>
+<area shape="poly" title=" " alt="" coords="238,350,465,400,461,404,237,355"/>
+<area shape="poly" title=" " alt="" coords="593,275,695,319,690,319,592,280"/>
+<area shape="poly" title=" " alt="" coords="555,276,531,314,528,310,550,279"/>
+<area shape="poly" title=" " alt="" coords="567,275,574,312,573,333,569,354,557,374,542,393,539,388,553,371,564,352,568,332,568,312,563,280"/>
+<area shape="poly" title=" " alt="" coords="222,204,159,243,156,239,226,200"/>
+<area shape="poly" title=" " alt="" coords="239,200,210,239,168,279,134,302,99,320,96,316,131,297,165,275,206,236,235,203"/>
+<area shape="poly" title=" " alt="" coords="834,125,720,170,718,165,829,127"/>
+<area shape="poly" title=" " alt="" coords="852,125,802,166,799,162,847,127"/>
+<area shape="poly" title=" " alt="" coords="863,124,829,203,792,263,758,314,755,310,788,260,824,200,859,128"/>
+<area shape="rect" title=" " alt="" coords="1180,174,1228,201"/>
+<area shape="poly" title=" " alt="" coords="940,122,1043,142,1167,173,1162,173,1042,147,940,128"/>
+<area shape="rect" title=" " alt="" coords="889,174,948,201"/>
+<area shape="poly" title=" " alt="" coords="877,124,903,162,898,160,875,129"/>
+<area shape="rect" href="Logging_8hpp.html" title=" " alt="" coords="972,174,1156,201"/>
+<area shape="poly" title=" " alt="" coords="902,124,1017,168,1012,168,901,129"/>
+<area shape="rect" title=" " alt="" coords="1002,249,1125,277"/>
+<area shape="poly" title=" " alt="" coords="1065,200,1066,235,1062,232,1062,204"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -172,149 +175,147 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="FlowData_8hpp__dep__incl.png" border="0" usemap="#alib_2internal_2include_2mxl-internal_2FlowData_8hppdep" loading="lazy" alt=""/></div>
 <map name="alib_2internal_2include_2mxl-internal_2FlowData_8hppdep" id="alib_2internal_2include_2mxl-internal_2FlowData_8hppdep">
-<area shape="rect" title=" " alt="" coords="3726,5,3925,50"/>
-<area shape="rect" href="Region_8hpp.html" title=" " alt="" coords="1584,199,1737,244"/>
-<area shape="poly" title=" " alt="" coords="3710,42,1737,216,1737,211,3711,37"/>
-<area shape="rect" href="ContinuousFlowData_8hpp.html" title=" " alt="" coords="2932,191,3146,252"/>
-<area shape="poly" title=" " alt="" coords="3713,52,3509,101,3146,194,3145,188,3508,95,3708,53"/>
-<area shape="rect" href="DiscreteFlowData_8hpp.html" title=" " alt="" coords="3170,199,3423,244"/>
-<area shape="poly" title=" " alt="" coords="3754,55,3357,201,3356,196,3749,56"/>
-<area shape="rect" href="EventFlowData_8hpp.html" title="Owned mappings and runtime access for event flows." alt="" coords="4410,199,4647,244"/>
-<area shape="poly" title=" " alt="" coords="3920,52,4452,199,4446,198,3920,57"/>
-<area shape="rect" href="FlowReader_8hpp.html" title=" " alt="" coords="3719,98,3932,143"/>
-<area shape="poly" title=" " alt="" coords="3827,64,3828,100,3824,96,3824,68"/>
-<area shape="rect" href="FlowWriter_8hpp.html" title=" " alt="" coords="4975,98,5183,143"/>
-<area shape="poly" title=" " alt="" coords="3941,35,4978,111,4972,112,3941,40"/>
-<area shape="rect" href="FlowData_8cpp.html" title=" " alt="" coords="5207,106,5415,134"/>
-<area shape="poly" title=" " alt="" coords="3941,27,4171,31,4483,42,4837,63,5018,77,5195,95,5250,106,5244,106,5195,101,5018,83,4837,68,4483,48,4171,37,3941,32"/>
-<area shape="rect" href="AudioBounceBuffer_8hpp.html" title=" " alt="" coords="567,300,797,345"/>
-<area shape="poly" title=" " alt="" coords="1567,234,798,312,797,307,1570,230"/>
-<area shape="rect" href="ProtocolIngressRMA_8cpp.html" title=" " alt="" coords="408,486,644,530"/>
-<area shape="poly" title=" " alt="" coords="1566,226,1200,241,958,253,706,270,464,292,254,320,168,336,98,354,47,374,17,395,10,405,8,415,10,425,17,436,34,446,68,455,167,472,289,486,409,498,404,500,289,491,167,478,66,461,32,451,13,440,5,428,3,415,5,403,13,391,44,369,96,349,167,331,253,315,463,287,705,265,958,248,1200,236,1571,224"/>
-<area shape="rect" href="Domain_8cpp.html" title=" " alt="" coords="2394,578,2551,623"/>
-<area shape="poly" title=" " alt="" coords="1637,255,1597,309,1561,347,1533,362,1507,367,1485,375,1475,382,1465,394,1457,416,1459,426,1465,436,1492,461,1529,484,1574,504,1628,521,1752,549,1891,570,2034,583,2173,591,2396,600,2391,600,2173,597,2034,589,1890,575,1751,555,1626,526,1572,509,1526,488,1489,465,1461,439,1454,427,1452,416,1461,392,1471,379,1482,370,1506,362,1531,357,1557,343,1593,305,1633,258"/>
-<area shape="rect" href="Domain_8hpp.html" title=" " alt="" coords="2220,300,2378,345"/>
-<area shape="poly" title=" " alt="" coords="1752,234,2222,309,2217,309,1751,240"/>
-<area shape="rect" href="RDMInitiator_8cpp.html" title=" " alt="" coords="1895,486,2082,530"/>
-<area shape="poly" title=" " alt="" coords="1660,257,1662,301,1669,348,1685,395,1697,417,1713,436,1742,453,1787,469,1897,494,1892,494,1785,474,1740,458,1709,440,1693,420,1680,398,1664,349,1657,301,1657,262"/>
-<area shape="rect" href="RDMTarget_8cpp.html" title=" " alt="" coords="1109,486,1286,530"/>
-<area shape="poly" title=" " alt="" coords="1566,224,1458,231,1335,243,1278,253,1228,266,1188,282,1161,302,1148,323,1143,346,1143,371,1147,397,1165,445,1186,486,1181,484,1160,447,1142,398,1137,372,1137,346,1143,321,1157,299,1185,277,1226,261,1277,248,1334,238,1457,225,1572,223"/>
-<area shape="rect" href="MemoryRegion_8cpp.html" title=" " alt="" coords="2732,486,2938,530"/>
-<area shape="poly" title=" " alt="" coords="1752,224,2190,250,2424,271,2521,284,2594,298,2663,311,2719,322,2744,331,2768,345,2793,364,2817,391,2830,414,2837,439,2839,487,2835,484,2832,440,2825,416,2813,395,2789,368,2765,349,2742,336,2718,327,2662,316,2593,303,2520,289,2424,277,2190,255,1753,229"/>
-<area shape="rect" href="MemoryRegion_8hpp.html" title=" " alt="" coords="2563,393,2769,438"/>
-<area shape="poly" title=" " alt="" coords="1751,221,1939,225,2169,237,2284,246,2390,260,2479,277,2545,298,2579,317,2609,342,2653,394,2648,392,2605,346,2576,322,2543,303,2478,282,2389,265,2284,252,2169,242,1939,230,1752,226"/>
-<area shape="rect" href="RegisteredRegion_8hpp.html" title=" " alt="" coords="2436,486,2658,530"/>
-<area shape="poly" title=" " alt="" coords="1752,223,1908,229,2093,243,2267,265,2338,280,2391,298,2420,315,2446,337,2490,389,2521,441,2541,486,2536,484,2517,444,2485,392,2443,341,2417,319,2389,303,2337,285,2267,270,2092,248,1907,235,1752,228"/>
-<area shape="rect" href="RCInitiator_8cpp.html" title=" " alt="" coords="1475,393,1649,438"/>
-<area shape="poly" title=" " alt="" coords="1647,257,1605,346,1577,395,1574,390,1601,344,1643,260"/>
-<area shape="rect" href="Util_8hpp.html" title=" " alt="" coords="1723,393,1864,438"/>
-<area shape="poly" title=" " alt="" coords="1685,254,1781,394,1776,392,1683,259"/>
-<area shape="rect" href="Protocol_8hpp.html" title=" " alt="" coords="1171,300,1331,345"/>
-<area shape="poly" title=" " alt="" coords="1567,245,1332,305,1331,299,1572,244"/>
-<area shape="rect" href="RCTarget_8cpp.html" title=" " alt="" coords="1236,393,1400,438"/>
-<area shape="poly" title=" " alt="" coords="1566,234,1526,245,1481,259,1436,278,1395,302,1373,323,1354,347,1328,395,1325,391,1350,344,1369,319,1392,298,1434,273,1479,254,1525,240,1572,233"/>
-<area shape="rect" href="Region_8cpp.html" title=" " alt="" coords="3046,300,3197,345"/>
-<area shape="poly" title=" " alt="" coords="1752,225,2233,254,2875,298,3048,314,3043,314,2875,303,2233,260,1752,231"/>
-<area shape="rect" href="test__Region_8cpp.html" title=" " alt="" coords="1406,300,1547,345"/>
-<area shape="poly" title=" " alt="" coords="1609,251,1518,302,1516,297,1604,252"/>
-<area shape="rect" href="AudioBounceBuffer_8cpp.html" title=" " alt="" coords="27,393,256,438"/>
-<area shape="poly" title=" " alt="" coords="550,348,257,397,256,392,553,343"/>
-<area shape="rect" href="ProtocolEgressRMA_8cpp.html" title=" " alt="" coords="787,486,1019,530"/>
-<area shape="poly" title=" " alt="" coords="747,349,782,368,814,391,859,438,892,486,887,484,855,442,811,395,779,373,747,355"/>
-<area shape="rect" href="ProtocolEgressRMA_8hpp.html" title=" " alt="" coords="876,393,1109,438"/>
-<area shape="poly" title=" " alt="" coords="770,347,921,392,915,393,770,352"/>
-<area shape="poly" title=" " alt="" coords="604,351,576,372,553,395,541,416,533,441,527,487,523,484,528,439,536,414,549,391,573,368,600,353"/>
-<area shape="rect" href="ProtocolIngressRMA_8hpp.html" title=" " alt="" coords="563,393,800,438"/>
-<area shape="poly" title=" " alt="" coords="683,358,684,394,679,391,680,363"/>
-<area shape="rect" href="test__AudioBounceBuffer_8cpp.html" title=" " alt="" coords="281,393,488,438"/>
-<area shape="poly" title=" " alt="" coords="594,351,456,395,455,390,599,349"/>
-<area shape="poly" title=" " alt="" coords="963,448,925,488,923,483,958,450"/>
-<area shape="poly" title=" " alt="" coords="634,445,564,488,562,483,629,446"/>
-<area shape="poly" title=" " alt="" coords="2338,353,2372,391,2392,428,2402,460,2410,491,2427,529,2458,579,2453,577,2422,532,2405,493,2396,461,2387,430,2368,395,2336,358"/>
-<area shape="rect" href="AddressVector_8hpp.html" title=" " alt="" coords="1889,393,2088,438"/>
-<area shape="poly" title=" " alt="" coords="2213,349,2063,395,2062,390,2208,350"/>
-<area shape="rect" href="CompletionQueue_8cpp.html" title=" " alt="" coords="2114,486,2337,530"/>
-<area shape="poly" title=" " alt="" coords="2331,354,2344,374,2354,395,2357,417,2351,439,2325,468,2293,488,2291,483,2322,463,2346,436,2352,417,2349,397,2340,377,2328,359"/>
-<area shape="rect" href="CompletionQueue_8hpp.html" title=" " alt="" coords="2112,393,2337,438"/>
-<area shape="poly" title=" " alt="" coords="2274,356,2243,395,2241,390,2269,358"/>
-<area shape="poly" title=" " alt="" coords="2394,324,2498,331,2611,343,2713,362,2753,375,2782,391,2802,411,2817,436,2833,487,2829,484,2812,439,2798,415,2779,395,2751,380,2711,368,2610,348,2497,336,2394,330"/>
-<area shape="poly" title=" " alt="" coords="2394,345,2581,393,2575,392,2393,350"/>
-<area shape="poly" title=" " alt="" coords="2371,349,2409,368,2445,391,2496,438,2534,486,2529,484,2492,442,2441,395,2406,373,2370,354"/>
-<area shape="poly" title=" " alt="" coords="2202,335,1711,396,1650,404,1649,399,1711,390,2207,334"/>
-<area shape="poly" title=" " alt="" coords="2207,337,2051,364,1877,396,1865,398,1864,393,1876,390,2050,358,2202,337"/>
-<area shape="poly" title=" " alt="" coords="1990,451,1990,487,1986,484,1987,455"/>
-<area shape="poly" title=" " alt="" coords="1876,438,1546,480,1287,503,1287,497,1546,474,1871,438"/>
-<area shape="poly" title=" " alt="" coords="2156,443,2045,488,2044,483,2151,444"/>
-<area shape="poly" title=" " alt="" coords="2227,451,2227,487,2223,484,2223,455"/>
-<area shape="poly" title=" " alt="" coords="2679,451,2684,492,2681,513,2672,532,2648,557,2618,575,2585,588,2552,596,2551,591,2583,583,2615,571,2644,553,2668,529,2676,511,2679,492,2676,455"/>
-<area shape="poly" title=" " alt="" coords="2720,443,2797,486,2792,485,2719,448"/>
-<area shape="poly" title=" " alt="" coords="2628,446,2576,488,2574,483,2623,448"/>
-<area shape="poly" title=" " alt="" coords="2522,541,2491,581,2489,576,2517,543"/>
-<area shape="poly" title=" " alt="" coords="1177,350,1055,395,1054,390,1172,351"/>
-<area shape="poly" title=" " alt="" coords="1154,340,801,398,800,393,1159,338"/>
-<area shape="poly" title=" " alt="" coords="1237,358,1226,394,1203,487,1200,483,1220,392,1233,361"/>
-<area shape="poly" title=" " alt="" coords="1340,347,1490,392,1485,392,1339,352"/>
-<area shape="poly" title=" " alt="" coords="1277,355,1305,394,1300,392,1275,360"/>
-<area shape="poly" title=" " alt="" coords="3075,262,3106,301,3101,299,3073,267"/>
-<area shape="rect" href="FlowManager_8hpp.html" title=" " alt="" coords="3504,300,3729,345"/>
-<area shape="poly" title=" " alt="" coords="3161,250,3328,276,3493,298,3507,302,3502,302,3492,303,3328,281,3161,256"/>
-<area shape="rect" href="PosixContinuousFlowReader_8hpp.html" title=" " alt="" coords="2894,393,3120,438"/>
-<area shape="poly" title=" " alt="" coords="3008,264,2992,301,2989,325,2990,349,3001,394,2996,391,2985,350,2983,325,2987,300,3004,267"/>
-<area shape="rect" href="PosixContinuousFlowWriter_8hpp.html" title=" " alt="" coords="3503,393,3730,438"/>
-<area shape="poly" title=" " alt="" coords="3025,266,3022,308,3026,327,3036,343,3057,355,3098,366,3220,384,3366,397,3506,409,3500,409,3366,402,3219,389,3097,371,3055,360,3032,347,3021,329,3017,308,3021,269"/>
-<area shape="rect" href="FlowReaderFactory_8hpp.html" title=" " alt="" coords="3221,300,3481,345"/>
-<area shape="poly" title=" " alt="" coords="3149,255,3285,300,3280,299,3148,260"/>
-<area shape="rect" href="FlowWriterFactory_8hpp.html" title=" " alt="" coords="4631,300,4884,345"/>
-<area shape="poly" title=" " alt="" coords="3161,250,3375,275,3557,287,3717,290,3867,289,4178,283,4360,286,4574,298,4633,306,4628,305,4574,303,4360,291,4178,288,3867,294,3717,296,3557,292,3375,280,3161,255"/>
-<area shape="poly" title=" " alt="" coords="3492,345,3121,401,3120,396,3486,346"/>
-<area shape="poly" title=" " alt="" coords="3618,359,3618,395,3614,391,3615,363"/>
-<area shape="poly" title=" " alt="" coords="3247,251,3161,302,3159,297,3242,253"/>
-<area shape="poly" title=" " alt="" coords="3381,246,3549,300,3544,300,3380,251"/>
-<area shape="poly" title=" " alt="" coords="3317,255,3342,301,3337,299,3314,260"/>
-<area shape="poly" title=" " alt="" coords="3402,245,3435,250,3608,268,3754,278,3883,282,4003,283,4253,282,4401,287,4574,298,4633,306,4628,306,4574,303,4400,292,4253,288,4003,288,3883,288,3754,284,3607,274,3435,255,3402,250"/>
-<area shape="rect" href="PosixDiscreteFlowReader_8hpp.html" title=" " alt="" coords="3753,300,3960,345"/>
-<area shape="poly" title=" " alt="" coords="3409,245,3436,250,3588,274,3741,298,3755,302,3749,302,3740,303,3587,280,3435,255,3409,250"/>
-<area shape="rect" href="PosixDiscreteFlowWriter_8hpp.html" title=" " alt="" coords="4047,300,4255,345"/>
-<area shape="poly" title=" " alt="" coords="3406,245,3435,250,3586,269,3703,278,3821,285,3973,298,4050,309,4045,309,3972,303,3821,290,3703,283,3585,274,3435,255,3405,250"/>
-<area shape="poly" title=" " alt="" coords="4429,247,4398,255,4214,276,4070,282,3925,287,3741,303,3729,304,3729,299,3740,298,3925,281,4069,277,4213,270,4397,250,4423,248"/>
-<area shape="poly" title=" " alt="" coords="4430,247,4398,255,4261,271,4144,280,3946,285,3747,286,3630,292,3493,303,3481,304,3481,299,3492,298,3630,286,3747,281,3946,279,4144,275,4260,266,4397,250,4425,248"/>
-<area shape="poly" title=" " alt="" coords="4593,248,4710,300,4705,299,4592,253"/>
-<area shape="rect" href="PosixEventFlowReader_8hpp.html" title="POSIX event reader declaration and reader&#45;owned snapshot state." alt="" coords="4372,300,4562,345"/>
-<area shape="poly" title=" " alt="" coords="4509,256,4482,302,4479,298,4505,258"/>
-<area shape="rect" href="PosixEventFlowWriter_8hpp.html" title="POSIX event writer declaration and private publication state." alt="" coords="4968,300,5158,345"/>
-<area shape="poly" title=" " alt="" coords="4636,245,4660,250,4970,307,4965,306,4659,255,4636,250"/>
-<area shape="rect" href="fabrics_8cpp.html" title=" " alt="" coords="3983,199,4111,244"/>
-<area shape="poly" title=" " alt="" coords="3889,147,4001,199,3996,198,3888,152"/>
-<area shape="rect" href="ContinuousFlowReader_8hpp.html" title=" " alt="" coords="2695,191,2908,252"/>
-<area shape="poly" title=" " alt="" coords="3701,125,3547,134,3351,146,3136,165,2921,193,2909,195,2908,190,2920,188,3135,160,3350,140,3546,128,3706,124"/>
-<area shape="rect" href="DiscreteFlowReader_8hpp.html" title=" " alt="" coords="3692,199,3959,244"/>
-<area shape="poly" title=" " alt="" coords="3828,156,3828,201,3824,197,3824,160"/>
-<area shape="rect" href="EventFlowReader_8hpp.html" title="Backend contract for event queue consumers." alt="" coords="4135,199,4386,244"/>
-<area shape="poly" title=" " alt="" coords="3936,144,4168,199,4162,198,3936,149"/>
-<area shape="rect" href="FlowReader_8cpp.html" title=" " alt="" coords="3447,208,3668,235"/>
-<area shape="poly" title=" " alt="" coords="3755,148,3594,210,3593,204,3750,149"/>
-<area shape="poly" title=" " alt="" coords="2846,260,2987,393,2982,392,2844,265"/>
-<area shape="poly" title=" " alt="" coords="2924,250,3224,302,3218,302,2924,256"/>
-<area shape="poly" title=" " alt="" coords="3710,247,3456,302,3455,297,3704,248"/>
-<area shape="poly" title=" " alt="" coords="3838,256,3852,301,3848,299,3835,261"/>
-<area shape="poly" title=" " alt="" coords="4156,247,4123,255,3947,275,3808,282,3670,288,3493,303,3481,304,3481,299,3492,298,3669,283,3808,277,3946,270,4123,250,4151,248"/>
-<area shape="poly" title=" " alt="" coords="4320,248,4424,300,4419,299,4319,253"/>
-<area shape="rect" href="ContinuousFlowWriter_8hpp.html" title=" " alt="" coords="5738,191,5951,252"/>
-<area shape="poly" title=" " alt="" coords="5198,140,5347,155,5464,161,5580,169,5726,188,5740,193,5734,193,5725,193,5579,174,5464,166,5347,161,5198,146"/>
-<area shape="rect" href="DiscreteFlowWriter_8hpp.html" title=" " alt="" coords="4671,199,4932,244"/>
-<area shape="poly" title=" " alt="" coords="5007,148,4863,201,4862,196,5002,149"/>
-<area shape="rect" href="EventFlowWriter_8hpp.html" title="Backend contract for the single event producer." alt="" coords="4957,199,5201,244"/>
-<area shape="poly" title=" " alt="" coords="5081,156,5081,201,5077,197,5077,160"/>
-<area shape="rect" href="DomainWatcher_8cpp.html" title=" " alt="" coords="5226,208,5474,235"/>
-<area shape="poly" title=" " alt="" coords="5153,146,5316,207,5311,207,5152,151"/>
-<area shape="rect" href="FlowWriter_8cpp.html" title=" " alt="" coords="5498,208,5713,235"/>
-<area shape="poly" title=" " alt="" coords="5198,141,5344,163,5486,188,5559,207,5554,207,5485,193,5343,168,5198,146"/>
-<area shape="poly" title=" " alt="" coords="5725,253,5446,311,5325,330,5170,348,4964,367,4755,382,4345,402,3988,413,3730,416,3730,411,3988,407,4345,397,4754,377,4964,361,5169,342,5324,324,5446,306,5720,253"/>
-<area shape="poly" title=" " alt="" coords="5725,252,5607,271,5508,280,5339,288,5171,291,4957,303,4885,310,4885,304,4956,298,5170,285,5339,282,5507,275,5606,266,5720,253"/>
-<area shape="poly" title=" " alt="" coords="4788,256,4769,302,4766,298,4784,260"/>
-<area shape="poly" title=" " alt="" coords="4689,247,4659,255,4444,288,4255,312,4255,307,4443,282,4659,250,4684,248"/>
-<area shape="poly" title=" " alt="" coords="4997,248,4829,302,4828,297,4992,249"/>
-<area shape="poly" title=" " alt="" coords="5075,258,5068,302,5065,298,5071,261"/>
+<area shape="rect" title=" " alt="" coords="4081,5,4280,50"/>
+<area shape="rect" href="Region_8hpp.html" title=" " alt="" coords="1636,199,1789,244"/>
+<area shape="poly" title=" " alt="" coords="4063,38,3264,101,1790,217,1789,211,3263,95,4068,37"/>
+<area shape="rect" href="ContinuousFlowData_8hpp.html" title=" " alt="" coords="2854,191,3067,252"/>
+<area shape="poly" title=" " alt="" coords="4063,36,3795,60,3634,78,3474,101,3363,122,3276,142,3080,193,3068,196,3067,191,3079,188,3275,137,3361,116,3474,95,3634,72,3795,55,4068,35"/>
+<area shape="rect" href="DiscreteFlowData_8hpp.html" title=" " alt="" coords="4054,199,4307,244"/>
+<area shape="poly" title=" " alt="" coords="4182,64,4183,201,4179,197,4179,67"/>
+<area shape="rect" href="EventFlowData_8hpp.html" title="Owned mappings and runtime access for event flows." alt="" coords="4332,199,4568,244"/>
+<area shape="poly" title=" " alt="" coords="4224,57,4422,199,4417,198,4223,62"/>
+<area shape="rect" href="FlowReader_8hpp.html" title=" " alt="" coords="3486,98,3699,143"/>
+<area shape="poly" title=" " alt="" coords="4069,46,3700,105,3699,100,4063,47"/>
+<area shape="rect" href="FlowWriter_8hpp.html" title=" " alt="" coords="4869,98,5076,143"/>
+<area shape="poly" title=" " alt="" coords="4296,39,4871,107,4866,107,4296,45"/>
+<area shape="rect" href="FlowData_8cpp.html" title=" " alt="" coords="5101,106,5308,134"/>
+<area shape="poly" title=" " alt="" coords="4296,31,4651,53,4870,71,5089,95,5142,106,5137,106,5088,101,4869,76,4651,58,4296,37"/>
+<area shape="rect" href="AudioBounceBuffer_8hpp.html" title=" " alt="" coords="519,300,749,345"/>
+<area shape="poly" title=" " alt="" coords="1620,234,750,313,749,308,1622,229"/>
+<area shape="rect" href="ProtocolIngressRMA_8cpp.html" title=" " alt="" coords="826,486,1063,530"/>
+<area shape="poly" title=" " alt="" coords="1618,224,1493,232,1348,244,1279,254,1217,267,1166,283,1130,302,1116,317,1107,333,1102,366,1097,402,1090,421,1077,439,1044,467,1007,488,1005,483,1041,463,1073,436,1086,418,1092,401,1096,365,1102,331,1111,314,1127,298,1164,278,1216,262,1278,249,1348,239,1493,226,1623,223"/>
+<area shape="rect" href="Domain_8cpp.html" title=" " alt="" coords="2266,578,2423,623"/>
+<area shape="poly" title=" " alt="" coords="1804,220,2001,222,2245,233,2367,242,2478,256,2573,274,2643,298,2676,315,2700,334,2718,358,2734,392,2745,433,2743,469,2728,501,2698,532,2678,545,2651,556,2580,574,2500,587,2424,595,2424,590,2499,581,2579,568,2649,551,2676,540,2695,528,2723,498,2738,468,2740,434,2729,394,2713,361,2696,338,2673,320,2641,303,2572,280,2478,261,2366,248,2245,238,2001,228,1804,225"/>
+<area shape="rect" href="Domain_8hpp.html" title=" " alt="" coords="1975,300,2133,345"/>
+<area shape="poly" title=" " alt="" coords="1802,246,1982,300,1977,300,1802,251"/>
+<area shape="rect" href="RDMInitiator_8cpp.html" title=" " alt="" coords="1926,486,2113,530"/>
+<area shape="poly" title=" " alt="" coords="1804,222,2020,231,2151,242,2286,257,2416,279,2532,308,2582,325,2625,345,2660,367,2685,391,2693,403,2696,416,2693,428,2685,440,2656,455,2603,467,2450,487,2271,499,2113,506,2113,501,2270,494,2449,481,2602,462,2654,450,2682,436,2688,426,2690,416,2688,405,2681,395,2656,371,2622,349,2580,330,2530,313,2415,284,2285,263,2151,247,2019,237,1805,227"/>
+<area shape="rect" href="RDMTarget_8cpp.html" title=" " alt="" coords="1303,486,1480,530"/>
+<area shape="poly" title=" " alt="" coords="1624,233,1585,246,1546,259,1510,278,1477,302,1458,323,1443,346,1419,397,1404,447,1396,487,1392,483,1399,445,1414,395,1438,344,1454,320,1474,298,1507,273,1544,255,1583,241,1619,234"/>
+<area shape="rect" href="MemoryRegion_8cpp.html" title=" " alt="" coords="2479,486,2685,530"/>
+<area shape="poly" title=" " alt="" coords="1804,223,1986,230,2209,243,2422,265,2509,280,2575,298,2636,321,2688,350,2707,368,2719,389,2720,412,2710,439,2684,468,2651,488,2649,483,2681,463,2705,436,2715,412,2713,390,2703,371,2685,355,2634,326,2573,303,2508,285,2422,271,2209,249,1986,235,1805,228"/>
+<area shape="rect" href="MemoryRegion_8hpp.html" title=" " alt="" coords="1951,393,2157,438"/>
+<area shape="poly" title=" " alt="" coords="1765,249,2018,393,2013,392,1764,254"/>
+<area shape="rect" href="RegisteredRegion_8hpp.html" title=" " alt="" coords="1677,486,1900,530"/>
+<area shape="poly" title=" " alt="" coords="1640,249,1564,287,1528,308,1496,331,1471,356,1457,382,1455,408,1469,436,1482,447,1501,457,1552,474,1614,486,1680,497,1674,497,1613,491,1551,479,1499,462,1479,451,1465,439,1450,409,1452,380,1467,353,1492,327,1525,303,1561,282,1635,251"/>
+<area shape="rect" href="RCInitiator_8cpp.html" title=" " alt="" coords="1479,393,1653,438"/>
+<area shape="poly" title=" " alt="" coords="1689,255,1584,395,1581,391,1685,257"/>
+<area shape="rect" href="Util_8hpp.html" title=" " alt="" coords="2530,393,2671,438"/>
+<area shape="poly" title=" " alt="" coords="1804,235,1964,262,2145,298,2356,347,2532,395,2527,395,2354,352,2144,303,1963,268,1804,240"/>
+<area shape="rect" href="Protocol_8hpp.html" title=" " alt="" coords="1140,300,1301,345"/>
+<area shape="poly" title=" " alt="" coords="1619,241,1321,303,1302,307,1301,302,1320,298,1624,240"/>
+<area shape="rect" href="RCTarget_8cpp.html" title=" " alt="" coords="1189,393,1353,438"/>
+<area shape="poly" title=" " alt="" coords="1619,229,1563,239,1499,253,1435,274,1374,303,1346,323,1322,347,1286,395,1283,391,1318,344,1343,319,1371,298,1433,269,1498,248,1562,234,1624,228"/>
+<area shape="rect" href="Region_8cpp.html" title=" " alt="" coords="2898,300,3050,345"/>
+<area shape="poly" title=" " alt="" coords="1804,224,2246,249,2536,270,2829,298,2901,309,2895,309,2828,303,2535,276,2246,254,1804,230"/>
+<area shape="rect" href="test__Region_8cpp.html" title=" " alt="" coords="922,300,1063,345"/>
+<area shape="poly" title=" " alt="" coords="1618,231,1377,260,1230,279,1082,303,1064,306,1063,301,1082,298,1229,274,1376,255,1623,230"/>
+<area shape="rect" href="AudioBounceBuffer_8cpp.html" title=" " alt="" coords="33,393,262,438"/>
+<area shape="poly" title=" " alt="" coords="502,350,263,395,261,390,506,346"/>
+<area shape="rect" href="ProtocolEgressRMA_8cpp.html" title=" " alt="" coords="198,486,430,530"/>
+<area shape="poly" title=" " alt="" coords="501,331,361,341,210,354,86,372,44,383,22,395,10,416,11,434,25,450,49,463,118,483,200,497,195,500,117,489,47,468,22,454,6,436,5,415,19,391,42,378,85,367,210,349,360,336,506,328"/>
+<area shape="rect" href="ProtocolEgressRMA_8hpp.html" title=" " alt="" coords="517,393,751,438"/>
+<area shape="poly" title=" " alt="" coords="636,358,636,394,632,391,632,363"/>
+<area shape="poly" title=" " alt="" coords="693,350,764,391,790,413,816,435,900,485,895,485,812,440,786,417,760,395,692,355"/>
+<area shape="rect" href="ProtocolIngressRMA_8hpp.html" title=" " alt="" coords="826,393,1063,438"/>
+<area shape="poly" title=" " alt="" coords="723,347,873,392,868,393,722,352"/>
+<area shape="rect" href="test__AudioBounceBuffer_8cpp.html" title=" " alt="" coords="286,393,494,438"/>
+<area shape="poly" title=" " alt="" coords="559,352,449,395,447,390,564,350"/>
+<area shape="poly" title=" " alt="" coords="540,443,391,488,390,483,545,441"/>
+<area shape="poly" title=" " alt="" coords="946,451,947,487,943,484,943,455"/>
+<area shape="poly" title=" " alt="" coords="2148,344,2297,354,2370,366,2399,376,2419,391,2432,415,2436,440,2433,466,2424,493,2396,542,2365,581,2363,576,2391,539,2419,490,2427,465,2431,440,2427,416,2415,395,2396,381,2369,371,2296,359,2148,349"/>
+<area shape="rect" href="AddressVector_8hpp.html" title=" " alt="" coords="1728,393,1927,438"/>
+<area shape="poly" title=" " alt="" coords="1988,350,1882,395,1881,390,1983,352"/>
+<area shape="rect" href="CompletionQueue_8cpp.html" title=" " alt="" coords="2181,393,2404,438"/>
+<area shape="poly" title=" " alt="" coords="2126,348,2238,393,2233,392,2125,354"/>
+<area shape="poly" title=" " alt="" coords="2149,322,2220,328,2300,339,2383,360,2462,391,2484,406,2511,430,2564,486,2559,484,2508,434,2481,410,2459,395,2381,365,2299,345,2219,333,2149,327"/>
+<area shape="poly" title=" " alt="" coords="2056,359,2056,395,2052,391,2052,363"/>
+<area shape="poly" title=" " alt="" coords="1957,331,1888,341,1816,353,1755,371,1732,382,1717,395,1711,405,1710,416,1719,440,1737,463,1761,486,1756,484,1734,467,1714,443,1705,417,1706,404,1713,391,1729,378,1753,366,1815,348,1887,336,1962,330"/>
+<area shape="poly" title=" " alt="" coords="1962,340,1672,396,1654,399,1653,394,1671,390,1957,341"/>
+<area shape="poly" title=" " alt="" coords="2149,333,2318,357,2512,390,2532,397,2527,397,2511,396,2318,363,2149,339"/>
+<area shape="poly" title=" " alt="" coords="1888,442,1976,486,1971,485,1886,447"/>
+<area shape="poly" title=" " alt="" coords="1715,440,1481,491,1480,486,1710,441"/>
+<area shape="poly" title=" " alt="" coords="2102,444,2313,578,2308,577,2100,449"/>
+<area shape="poly" title=" " alt="" coords="2173,436,2481,490,2476,490,2173,441"/>
+<area shape="poly" title=" " alt="" coords="1979,443,1853,488,1852,483,1974,444"/>
+<area shape="poly" title=" " alt="" coords="1915,528,2268,587,2263,587,1915,533"/>
+<area shape="poly" title=" " alt="" coords="1123,339,752,399,751,393,1128,338"/>
+<area shape="poly" title=" " alt="" coords="1143,349,1011,395,1010,390,1138,351"/>
+<area shape="poly" title=" " alt="" coords="1194,355,1182,378,1174,398,1172,418,1179,436,1204,461,1234,479,1268,492,1305,502,1300,502,1267,497,1232,484,1200,465,1174,439,1166,419,1168,397,1177,375,1190,359"/>
+<area shape="poly" title=" " alt="" coords="1316,346,1486,392,1480,392,1316,351"/>
+<area shape="poly" title=" " alt="" coords="1241,356,1262,394,1257,392,1239,361"/>
+<area shape="poly" title=" " alt="" coords="2968,266,2973,301,2969,298,2965,270"/>
+<area shape="rect" href="FlowManager_8hpp.html" title=" " alt="" coords="4068,300,4293,345"/>
+<area shape="poly" title=" " alt="" coords="3083,250,3231,268,3356,277,3467,280,3570,280,3785,279,3910,285,4057,298,4071,302,4065,302,4056,303,3910,290,3784,285,3570,285,3467,285,3356,282,3230,273,3083,255"/>
+<area shape="rect" href="PosixContinuousFlowReader_8hpp.html" title=" " alt="" coords="2974,393,3200,438"/>
+<area shape="poly" title=" " alt="" coords="3027,259,3048,278,3064,299,3076,322,3083,348,3089,394,3085,391,3078,349,3071,324,3060,302,3044,282,3025,265"/>
+<area shape="rect" href="PosixContinuousFlowWriter_8hpp.html" title=" " alt="" coords="4067,393,4294,438"/>
+<area shape="poly" title=" " alt="" coords="3044,256,3169,302,3240,325,3312,342,3414,361,3519,377,3727,397,3916,408,4070,414,4064,414,3916,413,3726,403,3518,382,3413,367,3311,348,3239,330,3168,308,3043,261"/>
+<area shape="rect" href="FlowReaderFactory_8hpp.html" title=" " alt="" coords="3323,300,3582,345"/>
+<area shape="poly" title=" " alt="" coords="3083,250,3327,300,3322,300,3082,256"/>
+<area shape="rect" href="FlowWriterFactory_8hpp.html" title=" " alt="" coords="5022,300,5275,345"/>
+<area shape="poly" title=" " alt="" coords="3083,250,3262,266,3479,277,3978,286,4473,289,4685,292,4857,298,5024,311,5019,311,4857,303,4685,298,4473,295,3978,292,3479,282,3261,272,3083,255"/>
+<area shape="poly" title=" " alt="" coords="4056,345,3812,373,3576,391,3201,412,3201,407,3575,386,3811,367,4050,346"/>
+<area shape="poly" title=" " alt="" coords="4182,359,4183,395,4179,391,4179,363"/>
+<area shape="poly" title=" " alt="" coords="4076,247,4042,255,3050,319,3050,314,4042,250,4071,248"/>
+<area shape="poly" title=" " alt="" coords="4182,257,4183,302,4179,298,4179,261"/>
+<area shape="poly" title=" " alt="" coords="4073,247,4042,255,3924,272,3831,282,3620,303,3583,307,3582,302,3619,298,3831,277,3923,267,4042,250,4067,248"/>
+<area shape="poly" title=" " alt="" coords="4289,245,4320,250,4615,277,5024,312,5019,312,4615,282,4319,255,4289,250"/>
+<area shape="rect" href="PayloadStorage_8cpp.html" title=" " alt="" coords="3875,300,4044,345"/>
+<area shape="poly" title=" " alt="" coords="4121,250,4008,302,4007,297,4116,251"/>
+<area shape="rect" href="PosixDiscreteFlowReader_8hpp.html" title=" " alt="" coords="3632,300,3839,345"/>
+<area shape="poly" title=" " alt="" coords="4071,247,3834,302,3833,297,4066,248"/>
+<area shape="rect" href="PosixDiscreteFlowWriter_8hpp.html" title=" " alt="" coords="4637,300,4844,345"/>
+<area shape="poly" title=" " alt="" coords="4294,245,4320,250,4639,306,4634,306,4319,255,4294,250"/>
+<area shape="poly" title=" " alt="" coords="4379,249,4240,302,4239,297,4374,250"/>
+<area shape="poly" title=" " alt="" coords="4350,247,4320,255,4124,277,3970,285,3816,289,3620,303,3583,307,3582,302,3619,298,3816,284,3970,279,4123,272,4319,250,4345,248"/>
+<area shape="poly" title=" " alt="" coords="4555,245,4581,250,4815,284,5024,310,5019,310,4814,289,4580,255,4555,250"/>
+<area shape="rect" href="PosixEventFlowReader_8hpp.html" title="POSIX event reader declaration and reader&#45;owned snapshot state." alt="" coords="4336,300,4526,345"/>
+<area shape="poly" title=" " alt="" coords="4445,257,4437,302,4434,298,4441,261"/>
+<area shape="rect" href="PosixEventFlowWriter_8hpp.html" title="POSIX event writer declaration and private publication state." alt="" coords="5315,300,5505,345"/>
+<area shape="poly" title=" " alt="" coords="4552,245,4581,250,4688,263,4779,271,4934,277,5089,281,5180,287,5288,298,5317,304,5312,304,5287,303,5180,292,5089,286,4933,282,4778,276,4687,269,4580,255,4552,250"/>
+<area shape="rect" href="fabrics_8cpp.html" title=" " alt="" coords="3627,199,3755,244"/>
+<area shape="poly" title=" " alt="" coords="3626,151,3672,200,3667,198,3624,156"/>
+<area shape="rect" href="ContinuousFlowReader_8hpp.html" title=" " alt="" coords="2617,191,2830,252"/>
+<area shape="poly" title=" " alt="" coords="3468,127,3183,151,3012,169,2842,193,2831,195,2830,190,2842,188,3012,164,3183,145,3473,127"/>
+<area shape="rect" href="DiscreteFlowReader_8hpp.html" title=" " alt="" coords="3091,199,3358,244"/>
+<area shape="poly" title=" " alt="" coords="3500,147,3306,201,3305,196,3494,148"/>
+<area shape="rect" href="EventFlowReader_8hpp.html" title="Backend contract for event queue consumers." alt="" coords="3779,199,4030,244"/>
+<area shape="poly" title=" " alt="" coords="3676,145,3839,199,3834,198,3675,150"/>
+<area shape="rect" href="FlowReader_8cpp.html" title=" " alt="" coords="3382,208,3603,235"/>
+<area shape="poly" title=" " alt="" coords="3563,152,3507,210,3504,205,3558,154"/>
+<area shape="poly" title=" " alt="" coords="2778,259,2830,298,2858,322,2887,343,2946,369,3007,393,3002,392,2944,374,2885,347,2855,326,2827,302,2776,264"/>
+<area shape="poly" title=" " alt="" coords="2846,250,2976,271,3104,287,3325,312,3320,312,3103,292,2975,276,2845,255"/>
+<area shape="poly" title=" " alt="" coords="3289,248,3405,300,3400,299,3288,253"/>
+<area shape="poly" title=" " alt="" coords="3345,245,3370,250,3634,302,3629,302,3369,255,3345,250"/>
+<area shape="poly" title=" " alt="" coords="3793,247,3552,302,3552,297,3788,248"/>
+<area shape="poly" title=" " alt="" coords="4018,245,4042,250,4338,305,4333,305,4041,255,4018,250"/>
+<area shape="rect" href="ContinuousFlowWriter_8hpp.html" title=" " alt="" coords="5659,191,5873,252"/>
+<area shape="poly" title=" " alt="" coords="5092,140,5249,155,5372,161,5494,168,5648,188,5661,193,5656,193,5647,193,5493,173,5371,166,5249,161,5092,146"/>
+<area shape="rect" href="DiscreteFlowWriter_8hpp.html" title=" " alt="" coords="5105,199,5366,244"/>
+<area shape="poly" title=" " alt="" coords="5045,146,5180,199,5175,198,5044,151"/>
+<area shape="rect" href="EventFlowWriter_8hpp.html" title="Backend contract for the single event producer." alt="" coords="5390,199,5635,244"/>
+<area shape="poly" title=" " alt="" coords="5092,141,5237,164,5378,188,5419,199,5414,198,5377,193,5236,169,5092,146"/>
+<area shape="rect" href="DomainWatcher_8cpp.html" title=" " alt="" coords="4592,208,4841,235"/>
+<area shape="poly" title=" " alt="" coords="4905,148,4751,210,4750,204,4900,149"/>
+<area shape="rect" href="FlowWriter_8cpp.html" title=" " alt="" coords="4865,208,5080,235"/>
+<area shape="poly" title=" " alt="" coords="4974,156,4975,209,4971,206,4971,160"/>
+<area shape="poly" title=" " alt="" coords="5709,260,5620,309,5569,331,5517,348,5410,368,5268,383,5103,395,4924,404,4571,414,4294,417,4294,411,4571,408,4924,399,5102,390,5268,378,5409,362,5516,342,5567,326,5618,305,5704,261"/>
+<area shape="poly" title=" " alt="" coords="5647,252,5276,307,5275,301,5641,253"/>
+<area shape="poly" title=" " alt="" coords="5209,254,5169,302,5166,298,5204,257"/>
+<area shape="poly" title=" " alt="" coords="5119,247,5093,255,4845,304,4844,299,5092,250,5114,248"/>
+<area shape="poly" title=" " alt="" coords="5421,248,5229,302,5228,297,5416,249"/>
+<area shape="poly" title=" " alt="" coords="5482,253,5433,302,5431,298,5477,256"/>
 </map>
 </div>
 </div>
@@ -323,6 +324,7 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:mxl_3A_3Alib_3A_3AFlowData" id="r_mxl_3A_3Alib_3A_3AFlowData"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmxl_1_1lib_1_1FlowData.html">mxl::lib::FlowData</a></td></tr>
+<tr class="memitem:mxl_3A_3Alib_3A_3AUnsupportedFlowError" id="r_mxl_3A_3Alib_3A_3AUnsupportedFlowError"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmxl_1_1lib_1_1UnsupportedFlowError.html">mxl::lib::UnsupportedFlowError</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
