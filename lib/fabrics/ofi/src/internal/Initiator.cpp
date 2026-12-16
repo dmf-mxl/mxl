@@ -3,16 +3,67 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "Initiator.hpp"
+#include <algorithm>
 #include <exception>
 #include <mxl-internal/Logging.hpp>
 #include "mxl/fabrics.h"
 #include "Exception.hpp"
 #include "FabricInterfaceProbe.hpp"
+#include "ProtocolEgressRMA.hpp"
 #include "RCInitiator.hpp"
 #include "RDMInitiator.hpp"
+#include "Region.hpp"
+#include "VerbsDevice.hpp"
 
 namespace mxl::lib::fabrics::ofi
 {
+    namespace
+    {
+        std::pair<FabricInfo, ProviderConfig> selectVerbsInitiatorSourceInterface(mxlFabricsInitiatorConfig const& config,
+            std::pair<FabricInfo, ProviderConfig> selected)
+        {
+            auto const layout = MxlRegions::forReader(config.reader).dataLayout();
+            if (!layout.isContinuous())
+            {
+                return selected;
+            }
+
+            auto const deviceName = std::string{selected.first->domain_attr->name};
+            auto const currentLimit = selected.first.view().txIovLimit();
+
+            auto maxSge = std::size_t{0};
+            try
+            {
+                maxSge = queryVerbsMaxSge(deviceName);
+            }
+            catch (std::exception const& e)
+            {
+                MXL_WARN("Could not query max_sge for device '{}', keeping the provider iov_limit of {}: {}", deviceName, currentLimit, e.what());
+                return selected;
+            }
+
+            auto const iovLimit = std::min(maxSampleTransferIovCount(layout.asContinuous()), maxSge);
+            if (iovLimit <= currentLimit)
+            {
+                return selected;
+            }
+
+            MXL_INFO("Requesting a tx iov_limit of {} on device '{}' (max_sge {}, provider default {})", iovLimit, deviceName, maxSge, currentLimit);
+            return selectSourceInterface(config.interface, /* target */ false, iovLimit);
+        }
+
+        /** \brief Select the source interface for an initiator. */
+        std::pair<FabricInfo, ProviderConfig> selectInitiatorSourceInterface(mxlFabricsInitiatorConfig const& config)
+        {
+            auto selected = selectSourceInterface(config.interface, /* target */ false);
+            if (config.interface.provider != MXL_FABRICS_PROVIDER_VERBS)
+            {
+                return selected;
+            }
+
+            return selectVerbsInitiatorSourceInterface(config, std::move(selected));
+        }
+    }
 
     InitiatorWrapper::~InitiatorWrapper()
     {
@@ -52,7 +103,7 @@ namespace mxl::lib::fabrics::ofi
     {
         destroyInner();
 
-        auto const [info, provierConfig] = selectSourceInterface(config.interface, /* target */ false);
+        auto const [info, providerConfig] = selectInitiatorSourceInterface(config);
         switch (info.view().endpointType())
         {
             case FI_EP_MSG: _inner = RCInitiator::setup(config, info.view(), options); break;
