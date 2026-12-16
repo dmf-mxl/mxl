@@ -179,14 +179,19 @@ namespace mxl::lib
         auto flow = _flowData->flow();
         auto& runtime = flow->info.runtime;
         auto const head = EventRingBuffer::load(runtime.headIndex);
-        auto const index = head == MXL_UNDEFINED_INDEX ? 0 : head + 1;
-        auto const status = _flowData->ring().publish(index, info, _payload.data());
+        auto const position = head == MXL_UNDEFINED_INDEX ? 0 : head + 1;
+        auto metadata = info;
+        if (metadata.index == MXL_UNDEFINED_INDEX)
+        {
+            metadata.index = position;
+        }
+        auto const status = _flowData->ring().publish(position, metadata, _payload.data());
         if (status != MXL_STATUS_OK)
         {
             return status;
         }
         std::atomic_ref{runtime.lastWriteTime}.store(currentTime(Clock::TAI).value, std::memory_order_release);
-        std::atomic_ref{runtime.headIndex}.store(index, std::memory_order_release);
+        std::atomic_ref{runtime.headIndex}.store(position, std::memory_order_release);
         _lastTimestamp = info.timestamp;
         _open = false;
         std::atomic_ref{flow->state.syncCounter}.fetch_add(1, std::memory_order_release);

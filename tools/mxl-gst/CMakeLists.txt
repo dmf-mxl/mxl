@@ -76,6 +76,7 @@ if (gstreamer_FOUND)
     target_link_libraries(mxl-gst-sink
             PRIVATE
                 mxl::mxl
+                mxl-tools-common
                 stduuid
                 fmt::fmt
                 picojson::picojson

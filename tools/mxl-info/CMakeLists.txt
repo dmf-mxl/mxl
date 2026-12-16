@@ -49,6 +49,7 @@ target_link_libraries(mxl-info
             fmt::fmt
             picojson::picojson
             mxl::mxl
+            mxl-tools-common
             CLI11::CLI11
     )
 

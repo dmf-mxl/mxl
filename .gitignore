@@ -14,3 +14,5 @@ site
 
 # Generated from README.md by the docs workflow
 docs/index.md
+
+**/.DS_Store

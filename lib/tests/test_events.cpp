@@ -128,8 +128,9 @@ namespace
         /**
          * @brief Commit an unfragmented event whose payload is its timestamp.
          * @param timestamp Nondecreasing timestamp value to publish and encode in the payload.
+         * @param index Supplied event counter, or MXL_UNDEFINED_INDEX to use the writer's default.
          */
-        void write(uint64_t timestamp)
+        void write(uint64_t timestamp, std::uint64_t index = MXL_UNDEFINED_INDEX)
         {
             // Encode the timestamp in the payload so reads can detect mismatched metadata and data.
             auto info = mxlEventInfo{};
@@ -137,6 +138,7 @@ namespace
             REQUIRE(mxlFlowWriterOpenEvent(writer, &info, &payload) == MXL_STATUS_OK);
             REQUIRE(info.eventSize == 0);
             info.timestamp = timestamp;
+            info.index = index;
             info.eventSize = sizeof timestamp;
             info.offset = 0;
             info.complete = 1;
@@ -1584,11 +1586,13 @@ TEST_CASE("Event sequence exhaustion cannot alias an empty slot", "[events]")
     info.version = mxl::lib::EVENT_HEADER_VERSION;
     info.size = sizeof info;
     info.eventSize = 13;
+    info.index = MXL_UNDEFINED_INDEX;
     auto payload = std::array<std::uint8_t, 13>{};
     payload.fill(0xAB);
     REQUIRE(ring.publish(index, info, payload.data()) == MXL_STATUS_OK);
     payload.fill(0);
     REQUIRE(ring.read(index, info, payload.data()) == Ring::ReadResult::Ready);
+    REQUIRE(info.index == MXL_UNDEFINED_INDEX);
     REQUIRE(std::ranges::all_of(payload,
         [](auto byte) noexcept
         {
@@ -1641,18 +1645,18 @@ TEST_CASE("Event publication retries only unpublished sequence tags", "[events][
     }
 }
 
-/** @test Queue indices reveal lag and losses independently of timestamps. */
-TEST_CASE_METHOD(EventFixture, "Event indices identify queue position and skipped entries", "[events]")
+/** @test The writer assigns default counters and preserves supplied counters without changing queue order. */
+TEST_CASE_METHOD(EventFixture, "Event writes assign default counters and preserve supplied counters", "[events]")
 {
+    auto const suppliedIndex = GENERATE(std::uint64_t{0}, std::uint64_t{999}, std::uint64_t{MXL_UNDEFINED_INDEX - 1});
     write(42);
     auto info = mxlEventInfo{};
     auto payload = static_cast<std::uint8_t*>(nullptr);
     REQUIRE(mxlFlowReaderGetEventNonBlocking(reader, &info, &payload) == MXL_STATUS_OK);
     REQUIRE(info.index == 0);
-    auto const previous = info.index;
     for (auto i = 0; i < 6; ++i)
     {
-        write(42); // Identical timestamps cannot identify queue position.
+        write(42);
     }
     auto const before = info;
     auto const beforePayload = payload;
@@ -1661,10 +1665,7 @@ TEST_CASE_METHOD(EventFixture, "Event indices identify queue position and skippe
     REQUIRE(payload == beforePayload);
     REQUIRE(mxlFlowReaderGetEventNonBlocking(reader, &info, &payload) == MXL_STATUS_OK);
     REQUIRE(info.index == 3);
-    REQUIRE(info.index - previous - 1 == 2);
-    auto runtime = mxlFlowRuntimeInfo{};
-    REQUIRE(mxlFlowReaderGetRuntimeInfo(reader, &runtime) == MXL_STATUS_OK);
-    REQUIRE(runtime.headIndex - info.index == 3);
+    checkHead(6);
     for (auto i = std::uint64_t{4}; i <= 6; ++i)
     {
         REQUIRE(mxlFlowReaderGetEventNonBlocking(reader, &info, &payload) == MXL_STATUS_OK);
@@ -1674,14 +1675,37 @@ TEST_CASE_METHOD(EventFixture, "Event indices identify queue position and skippe
     REQUIRE(info.eventSize == 0);
     REQUIRE(info.index == MXL_UNDEFINED_INDEX);
     info.timestamp = 42;
-    info.index = 999; // Producer-supplied queue positions are ignored.
+    info.index = suppliedIndex;
     REQUIRE(mxlFlowWriterCommitEvent(writer, &info) == MXL_STATUS_OK);
+    checkHead(7);
     REQUIRE(mxlFlowReaderGetEventNonBlocking(reader, &info, &payload) == MXL_STATUS_OK);
-    REQUIRE(info.index == 7);
+    REQUIRE(info.index == suppliedIndex);
     REQUIRE(info.eventSize == 0); // Reopening must not publish bytes left by the previous event.
+    write(42);
+    checkHead(8);
+    REQUIRE(mxlFlowReaderGetEventNonBlocking(reader, &info, &payload) == MXL_STATUS_OK);
+    REQUIRE(info.index == 8);
     auto const finalInfo = info;
     REQUIRE(mxlFlowReaderGetEventNonBlocking(reader, &info, &payload) == MXL_ERR_OUT_OF_RANGE_TOO_EARLY);
     REQUIRE(std::memcmp(&finalInfo, &info, sizeof info) == 0);
+}
+
+/** @test Consecutive reads expose a gap in the supplied event counters. */
+TEST_CASE_METHOD(EventFixture, "Event reader can detect a gap in supplied counters", "[events]")
+{
+    write(42, 41);
+    write(42, 44);
+    checkHead(1);
+
+    auto info = mxlEventInfo{};
+    auto payload = static_cast<std::uint8_t*>(nullptr);
+    REQUIRE(mxlFlowReaderGetEventNonBlocking(reader, &info, &payload) == MXL_STATUS_OK);
+    REQUIRE(info.index == 41);
+    auto const previousIndex = info.index;
+
+    REQUIRE(mxlFlowReaderGetEventNonBlocking(reader, &info, &payload) == MXL_STATUS_OK);
+    REQUIRE(info.index == 44);
+    REQUIRE(info.index - previousIndex - 1 == 2);
 }
 
 /** @test Recover each writer-crash stage both before the first entry and after wraparound. */
@@ -1718,6 +1742,7 @@ TEST_CASE("Event writer recovery preserves publication and timestamp order", "[e
     info.size = sizeof info;
     info.eventSize = 13;
     info.complete = 1;
+    info.index = MXL_UNDEFINED_INDEX;
     auto bytes = std::array<std::uint8_t, 13>{};
     bytes.fill(0xAB);
     for (auto i = std::uint64_t{0}; i < initialCount; ++i)
@@ -1730,6 +1755,7 @@ TEST_CASE("Event writer recovery preserves publication and timestamp order", "[e
     auto mapping = SharedMemorySegment{eventFile.c_str(), AccessMode::READ_WRITE, Ring::bufferSize(4, 13), LockMode::None};
     auto* slot = reinterpret_cast<Event*>(
         static_cast<std::uint8_t*>(mapping.data()) + sizeof(EventRingHeader) + ((initialCount % 4) * Ring::slotStride(13)));
+    constexpr auto suppliedIndex = std::uint64_t{700};
     info.timestamp = 100;
     if (crashStage == 0)
     {
@@ -1738,6 +1764,7 @@ TEST_CASE("Event writer recovery preserves publication and timestamp order", "[e
     }
     else
     {
+        info.index = suppliedIndex;
         REQUIRE(data->ring().publish(initialCount, info, bytes.data()) == MXL_STATUS_OK);
         if (crashStage == 2)
         {
@@ -1772,7 +1799,7 @@ TEST_CASE("Event writer recovery preserves publication and timestamp order", "[e
     auto copied = std::array<std::uint8_t, 13>{};
     REQUIRE(ring.read(initialCount, received, copied.data()) == Ring::ReadResult::Ready);
     REQUIRE(received.timestamp == 100);
-    REQUIRE(received.index == initialCount);
+    REQUIRE(received.index == (crashStage == 0 ? initialCount : suppliedIndex));
     REQUIRE(copied == bytes);
     REQUIRE(ring.publish(initialCount, received, bytes.data()) == MXL_ERR_FLOW_INVALID);
     REQUIRE(writer->openEvent(&info, &payload) == MXL_STATUS_OK);

@@ -12,12 +12,9 @@
 #include <algorithm>
 #include <exception>
 #include <iostream>
-#include <limits>
-#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <utility>
 #include <vector>
 #include <ada.h>
 #include <CLI/CLI.hpp>
@@ -26,7 +23,7 @@
 #include <picojson/wrapper.h>
 #include <mxl/flow.h>
 #include <mxl/flowinfo.h>
-#include <mxl/mxl.h>
+#include <mxl/mxl.h> // #include <mxl/rational.h>
 
 namespace
 {
@@ -375,7 +372,7 @@ namespace
         auto const dataItemType = std::string_view{typeBytes.data(), static_cast<std::size_t>(typeEnd - typeBytes.begin())};
 
         fmt::print("Event {}\n", ordinal);
-        fmt::print("  queue index: {}\n", eventInfo.index);
+        fmt::print("  event index: {}\n", eventInfo.index);
         fmt::print("  timestamp: {} TAI ns\n", eventInfo.timestamp);
         fmt::print("  flags: 0x{:X}\n", eventInfo.flags);
         fmt::print("  registry: {} ({})\n", describeEventRegistry(eventInfo.registryType), static_cast<std::uint32_t>(eventInfo.registryType));
@@ -401,9 +398,9 @@ namespace
     }
 
     /**
-     * @brief Read and display event entries using the reader's queue cursor.
+     * @brief Display event entries and warn when consecutive counters have a forward gap.
      * @param reader Existing event reader; ownership stays with the caller.
-     * @param flowId Identifier displayed in the output heading.
+     * @param flowId Identifier displayed in the heading and warnings.
      * @param count Number of entries to read, counting fragments separately.
      * @param timeoutNs Maximum wait in nanoseconds for each read.
      * @throws std::runtime_error Any read returns an error, including timeout or overrun.
@@ -411,6 +408,7 @@ namespace
     void readEventFlow(::mxlFlowReader reader, std::string const& flowId, std::uint64_t count, std::uint64_t timeoutNs)
     {
         fmt::print("Reading Event flow {} from the oldest retained event\n", flowId);
+        auto previousIndex = std::uint64_t{MXL_UNDEFINED_INDEX};
         for (auto readCount = std::uint64_t{0}; readCount < count; ++readCount)
         {
             auto eventInfo = ::mxlEventInfo{};
@@ -420,6 +418,17 @@ namespace
             {
                 throw std::runtime_error{fmt::format("Failed to read event {}: {}", readCount, statusToString(status))};
             }
+            if ((previousIndex != MXL_UNDEFINED_INDEX) && (eventInfo.index != MXL_UNDEFINED_INDEX) && (eventInfo.index > previousIndex + 1))
+            {
+                auto const missingCount = eventInfo.index - previousIndex - 1;
+                fmt::print(stderr,
+                    "WARNING: Event index gap in flow {} from {} to {} ({} missing indices).\n",
+                    flowId,
+                    previousIndex,
+                    eventInfo.index,
+                    missingCount);
+            }
+            previousIndex = eventInfo.index;
             printEvent(readCount, eventInfo, std::span<std::uint8_t const>{payload, eventInfo.eventSize});
         }
     }

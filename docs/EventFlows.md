@@ -51,7 +51,7 @@ The default history is 200 ms, so the example above creates 200 slots. The resul
 | `offset` | `0` | Logical byte offset within a fragmented event. |
 | `complete` | `1` | Unfragmented event or final fragment. |
 | `reserved[215]` | All bytes zero | Reserved; leave untouched. |
-| `index` | `MXL_UNDEFINED_INDEX` | Library-assigned queue position on a successful read; ignored on commit. |
+| `index` | `MXL_UNDEFINED_INDEX` | Leave undefined for normal writes. Set only when replicating an event. |
 
 An application must set `timestamp` and the actual `eventSize` before committing.
 A zero size publishes an empty event. Payload capacity comes from
@@ -63,9 +63,12 @@ can fill it without a terminating NUL.
 
 ## Writing and timestamp ordering
 
-Only one event may be open at a time by a writer. Opening returns a private staging
-buffer; committing publishes one entry and wakes waiting readers. Cancelling
-discards the open write. Opening or cancelling does not advance the queue.
+Only one event may be open at a time by a writer. Opening returns a private staging buffer; committing publishes one entry and wakes waiting readers. Cancelling discards the open write. Opening or cancelling does not advance the queue.
+
+Leave `event.index` at its default for normal writes. On commit, the library sets
+the counter from the flow's zero-based commit sequence. When mxl-fabrics replicates
+an event, it copies the source counter into the destination event before committing
+it.
 
 Timestamps must be **nondecreasing** across successful commits in a flow.
 Equal timestamps are allowed, including for fragments of the same event. An
@@ -144,13 +147,9 @@ starting another event, including an unfragmented event.
 Create a reader with `mxlCreateFlowReader`, then call
 `mxlFlowReaderGetEvent(reader, timeoutNs, &event, &payload)` or
 `mxlFlowReaderGetEventNonBlocking(reader, &event, &payload)`. Readers start at the
-oldest retained entry and consume entries in queue order. On success, `event.index`
-is the zero-based queue position, independent of the timestamp. For consecutive
-successful reads, `current.index - previous.index - 1` counts skipped entries.
-Compare with `runtime.headIndex` to estimate lag. If the head is
-`MXL_UNDEFINED_INDEX` or less than the received index, sample it again: a reader
-can observe a published slot before the writer advances the head. Output
-arguments remain unchanged on an error.
+oldest retained entry and consume entries in queue order. A successful read returns
+the stored metadata and a payload snapshot. Output arguments remain unchanged on
+an error.
 
 The payload snapshot remains valid until the next read attempt on that handle or
 reader release. Copy any bytes needed beyond that point.
@@ -185,23 +184,3 @@ head, reopening adopts that publication, restores its timestamp ordering, and
 notifies readers. The next commit uses the following index; an already-published
 sequence tag is never reused. This requires the previous writer to have stopped
 and the replacement to have sole producer ownership.
-
-## Inspecting events
-
-With the producer running, use `mxl-data-probe`:
-
-```bash
-mxl-data-probe --domain /dev/shm/mxl \
-    --flow cabbc00d-3860-4438-bc48-8ebdfe67305e --count 3 --timeout-ms 1000
-```
-
-The probe prints queue indices, timestamps, flags, registry/DIT, payload size, fragment offset,
-completion state and payload bytes in hexadecimal. `--count` counts entries,
-including individual fragments, starting with the oldest retained entry. The
-printed event number is a local read counter starting at zero; the separate
-queue index is the position shared with `headIndex`. The probe displays
-fragments separately and does not validate continuity or reassemble them. A
-read error, including timeout or overrun, stops it with a nonzero exit status.
-`--timeout-ms` applies separately to each read; `--count` defaults to 1 and
-`--timeout-ms` defaults to 1000. See [Tools](Tools.md#mxl-data-probe)
-for URI usage.
