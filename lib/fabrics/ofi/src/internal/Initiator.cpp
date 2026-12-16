@@ -7,9 +7,11 @@
 #include <mxl-internal/Logging.hpp>
 #include "mxl/fabrics.h"
 #include "Exception.hpp"
+#include "FabricInfoHelpers.hpp"
 #include "FabricInterfaceProbe.hpp"
 #include "RCInitiator.hpp"
 #include "RDMInitiator.hpp"
+#include "Region.hpp"
 
 namespace mxl::lib::fabrics::ofi
 {
@@ -52,7 +54,17 @@ namespace mxl::lib::fabrics::ofi
     {
         destroyInner();
 
-        auto const [info, provierConfig] = selectSourceInterface(config.interface, /* target */ false);
+        // Device payloads are registered for reading with FI_HMEM, so the interface must support it.
+        auto const needsHmem = regionsNeedHmem(MxlRegions::forReader(config.reader).regions());
+        auto const interfaceConfig = interfaceConfigWithHmemIfNeeded(config.interface, needsHmem);
+        auto const [info, provierConfig] = selectSourceInterface(interfaceConfig, /* target */ false);
+        (void)provierConfig;
+
+        if (needsHmem)
+        {
+            requireCapability(info.view(), FI_HMEM, "Selected fabric interface does not support FI_HMEM required by device grain payloads");
+        }
+
         switch (info.view().endpointType())
         {
             case FI_EP_MSG: _inner = RCInitiator::setup(config, info.view(), options); break;

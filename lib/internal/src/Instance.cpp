@@ -17,6 +17,7 @@
 #include <sys/file.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <fmt/format.h>
 #include <picojson/wrapper.h>
 #include <spdlog/cfg/env.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
@@ -168,12 +169,18 @@ namespace mxl::lib
 
     FlowReader* Instance::getFlowReader(std::string const& flowId)
     {
+        return getFlowReaderWithOptions(flowId, std::string{});
+    }
+
+    FlowReader* Instance::getFlowReaderWithOptions(std::string const& flowId, std::string const& options)
+    {
         auto const id = uuids::uuid::from_string(flowId);
         if (!id.has_value())
         {
             throw std::invalid_argument{"Invalid flow id: '" + flowId + "'."};
         }
 
+        auto const payloadOptions = options.empty() ? std::string{} : FlowOptionsParser{options}.getReaderPayloadOptions();
         auto const lock = std::scoped_lock{_mutex};
         if (auto const pos = _readers.find(*id); pos != _readers.end())
         {
@@ -183,7 +190,7 @@ namespace mxl::lib
         }
         else
         {
-            auto flowData = _flowManager.openFlow(*id, AccessMode::READ_ONLY);
+            auto flowData = _flowManager.openFlowWithPayloadOptions(*id, AccessMode::READ_ONLY, payloadOptions);
             auto reader = _flowIoFactory->createFlowReader(_flowManager, *id, std::move(flowData));
 
             return (*_readers.try_emplace(pos, *id, std::move(reader))).second.get();
@@ -252,6 +259,12 @@ namespace mxl::lib
         }
         else if (format == MXL_DATA_FORMAT_EVENT)
         {
+            // Event flows keep their payload in the built-in host storage.
+            if (optionsParser.getPayloadStorageSpec().usesBackend())
+            {
+                throw PayloadStorageError{MXL_ERR_UNSUPPORTED_OPERATION, "Event flows keep their payload in host memory."};
+            }
+
             auto const grainRate = parser.getGrainRate();
             auto const eventCount = _historyDuration * __int128_t{grainRate.numerator} / (1'000'000'000 * __int128_t{grainRate.denominator});
             if ((eventCount < 2) || (eventCount > 65536))
@@ -299,18 +312,33 @@ namespace mxl::lib
         // Compute the grain count based on our configured history duration
         auto const grainCount = _historyDuration * grainRate.numerator / (1'000'000'000ULL * grainRate.denominator);
 
-        auto const batchSizeDefault = parser.getTotalPayloadSlices();
+        // libmxl knows the geometry of the media types it defines. Any other media type is defined by the backend that
+        // holds the payload, which libmxl asks before creating the flow.
+        auto const& storageSpec = optionsParser.getPayloadStorageSpec();
+        auto geometry = parser.getGrainGeometry();
+        if (!geometry.has_value())
+        {
+            if (!storageSpec.usesBackend())
+            {
+                throw PayloadStorageError{MXL_ERR_UNSUPPORTED_OPERATION,
+                    fmt::format("The built-in host storage stores only the media types libmxl defines, not '{}'.", parser.getMediaType())};
+            }
+            geometry = _flowManager.describeGrainGeometry(storageSpec.backend, flowDef, parser.getFormat(), parser.getGrainLines());
+        }
 
-        auto [created, flowData] = _flowManager.createOrOpenDiscreteFlow(parser.getId(),
+        auto const batchSizeDefault = geometry->totalSlices;
+
+        auto [created, flowData] = _flowManager.createOrOpenDiscreteFlowWithStorage(parser.getId(),
             flowDef,
             parser.getFormat(),
             grainCount,
             grainRate,
-            parser.getPayloadSize(),
-            parser.getTotalPayloadSlices(),
-            parser.getPayloadSliceLengths(),
+            geometry->payloadSize,
+            geometry->totalSlices,
+            geometry->sliceLengths,
             optionsParser.getMaxSyncBatchSizeHint().value_or(batchSizeDefault),
-            optionsParser.getMaxCommitBatchSizeHint().value_or(batchSizeDefault));
+            optionsParser.getMaxCommitBatchSizeHint().value_or(batchSizeDefault),
+            storageSpec);
 
         return {std::move(flowData), created};
     }
@@ -318,6 +346,12 @@ namespace mxl::lib
     std::pair<std::unique_ptr<FlowData>, bool> Instance::createOrOpenContinuousFlowData(std::string const& flowDef, FlowParser const& parser,
         FlowOptionsParser const& optionsParser)
     {
+        // Continuous flows keep their payload in the built-in host storage.
+        if (optionsParser.getPayloadStorageSpec().usesBackend())
+        {
+            throw PayloadStorageError{MXL_ERR_UNSUPPORTED_OPERATION, "Continuous flows keep their payload in host memory."};
+        }
+
         // Read the mandatory grain_rate field
         auto const sampleRate = parser.getGrainRate();
         // Compute the buffer length based on our configured history duration.

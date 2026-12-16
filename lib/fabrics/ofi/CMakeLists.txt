@@ -69,6 +69,15 @@ target_link_libraries(mxl-fabrics-objects
             mxl-fabrics-headers
             PkgConfig::libfabric
 )
+
+# Device grain payloads: egress copies payloads into bounce buffers that the NIC can register, which needs the CUDA runtime. Only the
+# fabrics library links it. libmxl does not.
+if (MXL_ENABLE_CUDA_PAYLOAD)
+    find_package(CUDAToolkit REQUIRED)
+    target_compile_definitions(mxl-fabrics-objects PRIVATE MXL_HAS_CUDA=1)
+    target_link_libraries(mxl-fabrics-objects PRIVATE CUDA::cudart_static)
+endif()
+
 set_target_properties(mxl-fabrics-objects
         PROPERTIES
             POSITION_INDEPENDENT_CODE ${MXL_POSITION_INDEPENDENT_CODE}
@@ -115,6 +124,11 @@ target_link_libraries(mxl-fabrics
             spdlog::spdlog
             fmt::fmt
       )
+
+# The objects library's link dependencies do not reach the shared library, so the CUDA runtime is linked here as well.
+if (MXL_ENABLE_CUDA_PAYLOAD)
+    target_link_libraries(mxl-fabrics PRIVATE CUDA::cudart_static)
+endif()
 
 # Add common linker options
 mxl_add_common_target_link_options(mxl-fabrics PRIVATE)

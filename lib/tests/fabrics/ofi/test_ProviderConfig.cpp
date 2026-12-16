@@ -3,12 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include <optional>
+#include <vector>
 #include <catch2/catch_test_macros.hpp>
 #include <rdma/fabric.h>
 #include <mxl/fabrics.h>
 #include "FabricInfo.hpp"
 #include "Provider.hpp"
 #include "ProviderConfig.hpp"
+#include "Region.hpp"
 
 using namespace mxl::lib::fabrics::ofi;
 
@@ -152,4 +154,74 @@ TEST_CASE("ofi: ProviderConfig::create dispatches to correct provider factory", 
         REQUIRE(config.getProviderName() == "shm");
         REQUIRE(config.getEndpointType() == FI_EP_RDM);
     }
+}
+
+TEST_CASE("ofi: ProviderConfig with HMEM requires FI_HMEM domains", "[ofi][ProviderConfig][hmem]")
+{
+    auto caps = ProviderCapabilities{.maxMessageSize = 0, .interfaceCaps = MXL_FABRICS_IFACE_CAP_REMOTE_WRITE | MXL_FABRICS_IFACE_CAP_HMEM};
+    auto config = ProviderConfig::verbs(true, caps);
+    REQUIRE((config.getCaps() & FI_HMEM) != 0);
+    REQUIRE((config.getSupportedMemoryRegistrationModes() & FI_MR_HMEM) != 0);
+
+    auto acceptedHmem = false;
+    auto acceptedNonHmem = false;
+    for (auto info : FabricInfoList::get())
+    {
+        auto provider = providerFromString(info->fabric_attr->prov_name);
+        if (!provider || (*provider != Provider::VERBS) || (info->ep_attr->type != FI_EP_MSG))
+        {
+            continue;
+        }
+
+        if ((info->caps & FI_HMEM) != 0)
+        {
+            acceptedHmem = acceptedHmem || config.isSupportedFabricInfo(info);
+        }
+        else
+        {
+            acceptedNonHmem = acceptedNonHmem || config.isSupportedFabricInfo(info);
+        }
+    }
+
+    // A config that requires HMEM accepts no domain without it. Without an FI_HMEM domain on the host, the accepting path is not exercised.
+    REQUIRE_FALSE(acceptedNonHmem);
+    if (!acceptedHmem)
+    {
+        WARN("No verbs FI_HMEM domain advertised by libfabric on this host; the HMEM selection path could not be verified");
+    }
+}
+
+TEST_CASE("ofi: ProviderConfig without HMEM rejects FI_HMEM domains", "[ofi][ProviderConfig][hmem]")
+{
+    auto caps = ProviderCapabilities{.maxMessageSize = 0, .interfaceCaps = MXL_FABRICS_IFACE_CAP_REMOTE_WRITE};
+    auto config = ProviderConfig::verbs(true, caps);
+
+    for (auto info : FabricInfoList::get())
+    {
+        auto provider = providerFromString(info->fabric_attr->prov_name);
+        if (!provider || (*provider != Provider::VERBS))
+        {
+            continue;
+        }
+        if ((info->caps & FI_HMEM) != 0)
+        {
+            REQUIRE_FALSE(config.isSupportedFabricInfo(info));
+        }
+    }
+}
+
+TEST_CASE("ofi: regionsNeedHmem detects non-host locations", "[ofi][Region][hmem]")
+{
+    std::uint64_t grainIndex = 1;
+    std::uint16_t validSlices = 0;
+    auto hostOnly = std::vector<Region>{
+        Region{0x1000, 8192 + 64, &grainIndex, &validSlices, Region::Location::host()},
+    };
+    REQUIRE_FALSE(regionsNeedHmem(hostOnly));
+
+    auto split = std::vector<Region>{
+        Region{0x1000, 8192, &grainIndex, &validSlices, Region::Location::host() },
+        Region{0x2000, 64,   nullptr,     nullptr,      Region::Location::cuda(0)},
+    };
+    REQUIRE(regionsNeedHmem(split));
 }
