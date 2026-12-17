@@ -47,7 +47,8 @@ mxlInstance instance = mxlCreateInstance("/dev/shm/mxl", NULL);
 
 mxlFabricsInstance fabricsInstance;
 mxlStatus status = mxlFabricsCreateInstance(instance, NULL, &fabricsInstance);
-if (status != MXL_STATUS_OK) {
+if (status != MXL_STATUS_OK)
+{
     // handle error
 }
 ```
@@ -62,7 +63,8 @@ Enumerate available network interfaces and their capabilities with `mxlFabricsGe
 mxlFabricsInterfaceList* list = NULL;
 mxlFabricsGetInterfaces(fabricsInstance, NULL, &list);
 
-for (mxlFabricsInterfaceList* entry = list; entry != NULL; entry = entry->next) {
+for (mxlFabricsInterfaceList* entry = list; entry != NULL; entry = entry->next)
+{
     mxlFabricsInterfaceConfig const* iface = &entry->interface;
     // inspect iface->provider, iface->address, iface->caps
 }
@@ -126,7 +128,8 @@ mxlFabricsTargetConfig config = {
 
 mxlFabricsTargetInfo targetInfo;
 mxlStatus status = mxlFabricsTargetSetup(target, &config, NULL, &targetInfo);
-if (status != MXL_STATUS_OK) {
+if (status != MXL_STATUS_OK)
+{
     // handle error
 }
 ```
@@ -202,11 +205,13 @@ This function is non-blocking. If the underlying provider requires additional co
 
 ```c
 mxlStatus s;
-do {
+do
+{
     s = mxlFabricsInitiatorMakeProgressBlocking(initiator, 250);
 } while (s == MXL_ERR_NOT_READY);
 
-if (s != MXL_STATUS_OK) {
+if (s != MXL_STATUS_OK)
+{
     // connection failed
 }
 ```
@@ -232,7 +237,7 @@ These functions return `MXL_ERR_NOT_READY` when there is pending work that has n
 
 ## Moving media
 
-The fabrics API does not access readers and writers directly. It replicates data between the underlying buffers. The application is still responsible for reading grains/samples on the initiator side and committing them on the target side using the regular flow API. On the target side, the remote initiator writes both the media payload and the grain/sample metadata directly into the local ring buffer, so `mxlFlowWriterOpenGrain` and `mxlFlowWriterOpenSamples` return the already-populated data and the application only needs to commit.
+The fabrics API does not access readers and writers directly. It replicates data between the underlying buffers. The application is still responsible for reading grains/samples on the initiator side and committing them on the target side using the regular flow API. On the target side, the remote initiator writes both the media payload and the grain/sample metadata directly into the local ring buffer. For samples, `mxlFlowWriterOpenSamples` returns the already-populated data and the application only needs to commit. For grains, `mxlFlowWriterOpenGrain` keeps the `validSlices` field and the `MXL_GRAIN_FLAG_INVALID` flag written by the initiator, because the grain already has the requested index. The application commits the grain info returned by `mxlFlowWriterOpenGrain`.
 
 ### Transferring discrete flows (grains)
 
@@ -245,14 +250,16 @@ mxlGrainInfo grainInfo;
 uint8_t* payload;
 mxlStatus s = mxlFlowReaderGetGrain(reader, grainIndex, timeout, &grainInfo, &payload);
 
-if (s == MXL_ERR_OUT_OF_RANGE_TOO_LATE) {
+if (s == MXL_ERR_OUT_OF_RANGE_TOO_LATE)
+{
     // The reader fell behind and the grain was overwritten in the ring buffer.
     // Skip ahead to the current index.
     grainIndex = mxlGetCurrentIndex(&grainRate);
     // retry with the new index
 }
 
-if (s == MXL_ERR_OUT_OF_RANGE_TOO_EARLY) {
+if (s == MXL_ERR_OUT_OF_RANGE_TOO_EARLY)
+{
     // The grain has not been written yet. Retry the same index later.
 }
 ```
@@ -260,9 +267,12 @@ if (s == MXL_ERR_OUT_OF_RANGE_TOO_EARLY) {
 When the grain is available, check whether it is marked as invalid. Invalid grains signal that the upstream writer had no valid data (e.g. it timed out waiting for input). Transfer only the grain header to avoid wasting bandwidth:
 
 ```c
-if (grainInfo.flags & MXL_GRAIN_FLAG_INVALID) {
+if (grainInfo.flags & MXL_GRAIN_FLAG_INVALID)
+{
     mxlFabricsInitiatorTransferGrain(initiator, grainIndex, 0, 0);
-} else {
+}
+else
+{
     // Transfer the full grain.
     mxlFabricsInitiatorTransferGrain(initiator, grainIndex, 0, grainInfo.totalSlices);
 
@@ -274,7 +284,8 @@ if (grainInfo.flags & MXL_GRAIN_FLAG_INVALID) {
 `mxlFabricsInitiatorTransferGrain()` is non-blocking. The transfer may start immediately, but is only guaranteed to have completed after `mxlFabricsInitiatorMakeProgress*()` stops returning `MXL_ERR_NOT_READY`:
 
 ```c
-while (mxlFabricsInitiatorMakeProgressNonBlocking(initiator) == MXL_ERR_NOT_READY) {
+while (mxlFabricsInitiatorMakeProgressNonBlocking(initiator) == MXL_ERR_NOT_READY)
+{
     // optionally do other work
 }
 ```
@@ -282,7 +293,8 @@ while (mxlFabricsInitiatorMakeProgressNonBlocking(initiator) == MXL_ERR_NOT_READ
 Or with the blocking variant:
 
 ```c
-while (mxlFabricsInitiatorMakeProgressBlocking(initiator, 100) == MXL_ERR_NOT_READY) {
+while (mxlFabricsInitiatorMakeProgressBlocking(initiator, 100) == MXL_ERR_NOT_READY)
+{
     // waited up to 100ms, still in progress
 }
 ```
@@ -294,9 +306,11 @@ Poll for completed grain transfers:
 ```c
 uint64_t grainIndex;
 mxlStatus s = mxlFabricsTargetReadGrainNonBlocking(target, &grainIndex);
-if (s == MXL_STATUS_OK) {
+if (s == MXL_STATUS_OK)
+{
     // The grain data and grain info were already written into the local ring buffer
-    // by the remote initiator. Open and commit to make it visible to local readers.
+    // by the remote initiator. Open the grain and commit the grain info written by the
+    // initiator to make the grain visible to local readers.
     mxlGrainInfo info;
     uint8_t* buffer;
     mxlFlowWriterOpenGrain(writer, grainIndex, &info, &buffer);
@@ -321,7 +335,8 @@ Read samples using the flow API, then enqueue them for transfer:
 mxlWrappedMultiBufferSlice slices;
 mxlStatus s = mxlFlowReaderGetSamplesNonBlocking(reader, headIndex, count, &slices);
 
-if (s == MXL_ERR_OUT_OF_RANGE_TOO_LATE) {
+if (s == MXL_ERR_OUT_OF_RANGE_TOO_LATE)
+{
     // The reader fell behind. Skip ahead to the current head index.
     mxlFlowRuntimeInfo runtime;
     mxlFlowReaderGetRuntimeInfo(reader, &runtime);
@@ -329,7 +344,8 @@ if (s == MXL_ERR_OUT_OF_RANGE_TOO_LATE) {
     // retry with the new index
 }
 
-if (s == MXL_ERR_OUT_OF_RANGE_TOO_EARLY) {
+if (s == MXL_ERR_OUT_OF_RANGE_TOO_EARLY)
+{
     // The samples have not been written yet. Retry the same index later.
 }
 ```
@@ -339,7 +355,8 @@ When the samples are available, enqueue the transfer and wait for completion:
 ```c
 mxlFabricsInitiatorTransferSamples(initiator, headIndex, count);
 
-while (mxlFabricsInitiatorMakeProgressNonBlocking(initiator) == MXL_ERR_NOT_READY) {
+while (mxlFabricsInitiatorMakeProgressNonBlocking(initiator) == MXL_ERR_NOT_READY)
+{
     // wait for completion
 }
 
@@ -354,7 +371,8 @@ Poll for completed sample transfers:
 uint64_t headIndex;
 size_t count;
 mxlStatus s = mxlFabricsTargetReadSamplesNonBlocking(target, &headIndex, &count);
-if (s == MXL_STATUS_OK) {
+if (s == MXL_STATUS_OK)
+{
     // Samples are in the local ring buffer. Commit them through the flow API.
     mxlMutableWrappedMultiBufferSlice scratch;
     mxlFlowWriterOpenSamples(writer, headIndex, count, &scratch);
@@ -373,18 +391,17 @@ mxlStatus s = mxlFabricsTargetReadSamples(target, 200 /*ms*/, &headIndex, &count
 
 ## Demo application
 
-The `tools/mxl-fabrics-demo/` directory contains a working command-line application that implements both a target and an initiator for discrete and continuous flows. It covers interface selection, target info exchange, error handling and graceful shutdown. Run it with `--help` for usage. A typical session:
+The `tools/mxl-fabrics-demo/` directory contains two small command-line programs that use the API described in this guide. `target.cpp` builds `mxl-fabrics-demo-target`, which creates a flow and receives data into it. `initiator.cpp` builds `mxl-fabrics-demo-initiator`, which sends an existing flow to the target. Both handle discrete and continuous flows. `common.cpp` holds the option parsing and interface selection they share. Run either program with `--help` to print the usage. A typical session:
 
 ```bash
-# Start a target (receiver):
-./mxl-fabrics-demo -d /dev/shm/mxl -f flow.json --service 1234
+# Host A: start a target (receiver). It writes the target info to /tmp/target.json:
+./mxl-fabrics-demo-target -d /dev/shm/mxl -f flow.json -s 1234 -t /tmp/target.json
 
-# The target prints a base64-encoded target info string to stdout.
-# Pass it to the initiator:
-./mxl-fabrics-demo -i -d /dev/shm/mxl -f <flow-uuid> --service 1234 --target-info <base64-string>
+# Host B: copy /tmp/target.json from host A, then start an initiator (sender):
+./mxl-fabrics-demo-initiator -d /dev/shm/mxl -f <flow-uuid> -t /tmp/target.json
 ```
 
-The demo selects the best available provider automatically (EFA > Verbs > TCP > SHM). Use `--node` to bind to a specific address and `--provider` to force a specific provider.
+The demo selects the best available provider automatically (EFA > Verbs > TCP > SHM). Use `--node` to bind to a specific address and `--provider` to force a specific provider. See [Fabrics - Getting Started](./FabricsGettingStarted.md) for more examples.
 
 ## Teardown
 
