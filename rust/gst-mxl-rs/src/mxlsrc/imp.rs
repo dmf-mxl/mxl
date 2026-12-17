@@ -649,6 +649,11 @@ impl MxlSrc {
         let flow_id = mxl_helper::get_flow_type_id(&settings)?;
         let json_flow_description = mxl_helper::get_mxl_flow_json(&state.instance, flow_id)?;
         let flow_description = mxl_helper::get_flow_def(self, json_flow_description)?;
+        // Setting the caps waits for the elements downstream to handle the CAPS
+        // event. One that waits for PLAYING blocks the state change, which sends
+        // this element a latency query that needs `context`.
+        drop(context);
+        drop(settings);
         mxl_helper::set_json_caps(self, flow_description, video_format)
     }
 
