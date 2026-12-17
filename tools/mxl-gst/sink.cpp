@@ -22,6 +22,7 @@
 #include <gst/gstclock.h>
 #include <gst/gstpipeline.h>
 #include <gst/gstsystemclock.h>
+#include <gst/video/video.h>
 #include <mxl-tools/Status.hpp>
 #include <picojson/wrapper.h>
 #include <mxl/flow.h>
@@ -57,6 +58,17 @@ namespace
                 "frameWidth={} frameHeight={} frameRate={}/{} offset={}", frameWidth, frameHeight, frameRate.numerator, frameRate.denominator, offset);
         }
     };
+
+    // The caller owns the returned caps.
+    [[nodiscard]]
+    GstCaps* makeVideoCaps(VideoPipelineConfig const& config)
+    {
+        auto videoInfo = GstVideoInfo{};
+        ::gst_video_info_set_format(&videoInfo, GST_VIDEO_FORMAT_v210, config.frameWidth, config.frameHeight);
+        videoInfo.fps_n = config.frameRate.numerator;
+        videoInfo.fps_d = config.frameRate.denominator;
+        return ::gst_video_info_to_caps(&videoInfo);
+    }
 
     struct AudioPipelineConfig
     {
@@ -256,6 +268,10 @@ namespace
 
             MXL_INFO("Generating following Video gsteamer pipeline -> {}", pipelineDesc);
             launchPipeline(pipelineDesc);
+
+            auto const caps = makeVideoCaps(_config);
+            ::g_object_set(G_OBJECT(getAppSource()), "caps", caps, nullptr);
+            ::gst_caps_unref(caps);
         }
 
         [[nodiscard]]
@@ -951,14 +967,16 @@ namespace
             MXL_INFO("Generating multiviewer gstreamer pipeline -> {}", pipelineDesc);
             launchPipeline(pipelineDesc, "appsource0");
 
-            // Configure all appsrc elements to use time format
+            // Configure all appsrc elements to use time format and the caps of their flow
             for (auto i = std::size_t{0}; i < _configs.size(); ++i)
             {
                 auto const sourceName = fmt::format("appsource{}", i);
                 auto* const appSrc = ::gst_bin_get_by_name(GST_BIN(getPipeline()), sourceName.c_str());
                 if (appSrc)
                 {
-                    ::g_object_set(G_OBJECT(appSrc), "format", GST_FORMAT_TIME, nullptr);
+                    auto const caps = makeVideoCaps(_configs[i]);
+                    ::g_object_set(G_OBJECT(appSrc), "format", GST_FORMAT_TIME, "caps", caps, nullptr);
+                    ::gst_caps_unref(caps);
                     ::gst_object_unref(appSrc);
                     MXL_INFO("Configured {} with GST_FORMAT_TIME", sourceName);
                 }
