@@ -28,6 +28,7 @@
 #include "QueueHelpers.hpp"
 #include "Region.hpp"
 #include "TargetInfo.hpp"
+#include "TransferSizing.hpp"
 #include "VariantUtils.hpp"
 
 namespace mxl::lib::fabrics::ofi
@@ -165,15 +166,13 @@ namespace mxl::lib::fabrics::ofi
     {
         requireCapability(info, FI_WRITE, "Interface is missing required remote write capability");
 
-        // Size the CQ to hold as many completions as the endpoint supports, to avoid
-        // CQ overflow. This assumes one CQ per endpoint; if CQs are ever shared,
-        // this sizing must be revisited.
+        auto regions = MxlRegions::forReader(config.reader);
+        auto const writeOrdering = selectWriteOrdering(info, options);
+
+        // Size the CQ to hold a completion for every operation the transmit queue can hold, see initiatorCqDepth().
         auto cqAttr = CompletionQueue::Attributes::defaults();
-        cqAttr.size = std::max(cqAttr.size, info.txSize());
-        if (options.cqDepth)
-        {
-            cqAttr.size = *options.cqDepth;
-        }
+        cqAttr.size = options.cqDepth.value_or(initiatorCqDepth(regions.dataLayout(), info.txSize(), info.txIovLimit(), writeOrdering));
+        MXL_DEBUG("Initiator completion queue depth is {}.", cqAttr.size);
         if (config.interface.provider == MXL_FABRICS_PROVIDER_EFA)
         {
             if (!CompletionQueue::isWaitObjectSupportedForEFA())
@@ -200,9 +199,7 @@ namespace mxl::lib::fabrics::ofi
 
         endpoint.enable();
 
-        auto regions = MxlRegions::forReader(config.reader);
-        auto proto = selectEgressProtocol(regions.dataLayout(), regions.regions());
-
+        auto proto = selectEgressProtocol(regions.dataLayout(), regions.regions(), writeOrdering);
         proto->registerMemory(domain);
 
         struct MakeUniqueEnabler : RDMInitiator
@@ -299,10 +296,23 @@ namespace mxl::lib::fabrics::ofi
     }
 
     // makeProgress
+    void RDMInitiatorTarget::progress(Endpoint const& ep)
+    {
+        std::visit(
+            overloaded{
+                [](Idle const&) {},
+                [&](Activated const&) { _proto->progress(ep); },
+                [&](Removing const&) { _proto->progress(ep); },
+                [](Done const&) {},
+            },
+            _state);
+    }
+
     Initiator::MakeProgressResult RDMInitiator::makeProgress()
     {
         activateIdleEndpoints();
         drainCQ();
+        progressTargets();
         drainEventQueue(*_endpoint.eventQueue());
         evictRemovedTargets();
         return afterProgressResult();
@@ -399,6 +409,7 @@ namespace mxl::lib::fabrics::ofi
         {
             processCompletion(*completion);
             drainCQ();
+            progressTargets();
         }
     }
 
@@ -433,6 +444,11 @@ namespace mxl::lib::fabrics::ofi
         {
             std::rethrow_exception(failure);
         }
+    }
+
+    void RDMInitiator::progressTargets()
+    {
+        forEachTarget([&](RDMInitiatorTarget& target) { target.progress(_endpoint); });
     }
 
     void RDMInitiator::activateIdleEndpoints()

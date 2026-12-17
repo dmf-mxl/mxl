@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cstdint>
 #include <algorithm>
+#include <exception>
 #include <ranges>
 #include <thread>
 #include <uuid.h>
@@ -20,6 +21,7 @@
 #include "Protocol.hpp"
 #include "Region.hpp"
 #include "SliceRange.hpp"
+#include "TransferSizing.hpp"
 #include "VariantUtils.hpp"
 
 namespace mxl::lib::fabrics::ofi
@@ -291,6 +293,14 @@ namespace mxl::lib::fabrics::ofi
             _state);
     }
 
+    void RCInitiatorEndpoint::progress()
+    {
+        if (auto const state = std::get_if<Connected>(&_state); state != nullptr)
+        {
+            _proto->progress(state->ep);
+        }
+    }
+
     void RCInitiatorEndpoint::transferGrain(std::uint64_t localIndex, std::uint64_t remoteIndex, std::uint64_t remotePayloadOffset,
         SliceRange const& sliceRange)
     {
@@ -322,16 +332,18 @@ namespace mxl::lib::fabrics::ofi
         auto fabric = Fabric::open(info);
         auto domain = Domain::open(fabric);
 
+        auto regions = MxlRegions::forReader(config.reader);
+        auto const writeOrdering = selectWriteOrdering(info, options);
+
+        // Size the CQ to hold a completion for every operation the transmit queue of one endpoint can hold. All targets share this CQ, but they are
+        // added after it is created, so the default depth does not depend on their number.
         auto eq = EventQueue::open(fabric);
         auto cqAttr = CompletionQueue::Attributes::defaults();
-        if (options.cqDepth)
-        {
-            cqAttr.size = *options.cqDepth;
-        }
+        cqAttr.size = options.cqDepth.value_or(initiatorCqDepth(regions.dataLayout(), info.txSize(), info.txIovLimit(), writeOrdering));
+        MXL_DEBUG("Initiator completion queue depth is {}.", cqAttr.size);
         auto cq = CompletionQueue::open(domain, cqAttr);
 
-        auto regions = MxlRegions::forReader(config.reader);
-        auto proto = selectEgressProtocol(regions.dataLayout(), regions.regions());
+        auto proto = selectEgressProtocol(regions.dataLayout(), regions.regions(), writeOrdering);
         proto->registerMemory(domain);
 
         struct MakeUniqueEnabler : RCInitiator
@@ -491,6 +503,7 @@ namespace mxl::lib::fabrics::ofi
                 }
 
                 ep->second.consume(*completion);
+                ep->second.progress();
 
                 return afterProgressResult();
             }
@@ -526,6 +539,29 @@ namespace mxl::lib::fabrics::ofi
             }
 
             ep->second.consume(*completion);
+        }
+    }
+
+    void RCInitiator::progressTargets()
+    {
+        auto failure = std::exception_ptr{};
+        for (auto& [_, target] : _targets)
+        {
+            try
+            {
+                target.progress();
+            }
+            catch (Exception const&)
+            {
+                if (!failure)
+                {
+                    failure = std::current_exception();
+                }
+            }
+        }
+        if (failure)
+        {
+            std::rethrow_exception(failure);
         }
     }
 
@@ -565,6 +601,9 @@ namespace mxl::lib::fabrics::ofi
         // Poll the completion and event queue once and process pending events.
         pollCQ();
         pollEQ();
+
+        // Let the targets do work that waited for the completions that were just processed.
+        progressTargets();
 
         // Complete the shutdown of endpoints that have received all outstanding completions and the shutdown event.
         finishFlushingEndpoints();

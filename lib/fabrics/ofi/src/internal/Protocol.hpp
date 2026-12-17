@@ -14,6 +14,7 @@
 #include "SliceRange.hpp"
 #include "Target.hpp"
 #include "TargetInfo.hpp"
+#include "TransferSizing.hpp"
 
 namespace mxl::lib::fabrics::ofi
 {
@@ -100,6 +101,10 @@ namespace mxl::lib::fabrics::ofi
          */
         virtual void processCompletion(Completion const& completion) = 0;
 
+        /** \brief Do the work that the protocol could not do when a transfer was posted.
+         * The initiator calls it on every progress call, after it processed the completions. It must not block. It may throw an Exception. */
+        virtual void progress(Endpoint const& ep) = 0;
+
         /** \brief Check if there is uncompleted requests.
          */
         [[nodiscard]]
@@ -142,8 +147,9 @@ namespace mxl::lib::fabrics::ofi
     /** \brief Select an appropriate egress protocol based on the data layout
      * \param layout The data layout.
      * \param regions The regions involved.
+     * \param writeOrdering The write ordering of the selected provider.
      * \return A unique pointer to the selected egress protocol.
      */
     [[nodiscard]]
-    std::unique_ptr<EgressProtocolTemplate> selectEgressProtocol(DataLayout const& layout, std::vector<Region> regions);
+    std::unique_ptr<EgressProtocolTemplate> selectEgressProtocol(DataLayout const& layout, std::vector<Region> regions, WriteOrdering writeOrdering);
 }

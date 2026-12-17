@@ -188,7 +188,7 @@ The `in_options` parameter accepts a JSON string. Currently the following option
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `cqDepth` | number >= 1 | Depth of the initiator's completion queue. Each posted write produces one completion, so increase this when many writes are in flight at once, for example with many targets or many slices per grain. |
+| `cqDepth` | number >= 1 | Depth of the initiator's completion queue. See [Completion queue depth](#completion-queue-depth). |
 
 Select an interface from `mxlFabricsGetInterfaces()` that is compatible with the target's interface (same provider, matching capabilities).
 
@@ -370,6 +370,38 @@ uint64_t headIndex;
 size_t count;
 mxlStatus s = mxlFabricsTargetReadSamples(target, 200 /*ms*/, &headIndex, &count);
 ```
+
+## Initiator progress
+
+`mxlFabricsInitiatorTransferGrain()` and `mxlFabricsInitiatorTransferSamples()` return `MXL_ERR_NOT_READY` when a queue of the provider or of the initiator is full. Call `mxlFabricsInitiatorMakeProgress*()` to free it, then retry with the same arguments:
+
+```c
+while (mxlFabricsInitiatorTransferSamples(initiator, headIndex, count) == MXL_ERR_NOT_READY) {
+    mxlFabricsInitiatorMakeProgressNonBlocking(initiator);
+}
+```
+
+Without a progress call in between, the queue may never have room again. A transfer can be refused after some of its writes were posted, and the retry posts them again with the same data, which is harmless.
+
+With several targets, the initiator posts the transfer to one target after the other. A connection-oriented initiator stops at the first target that refuses it. A connectionless initiator posts to the remaining targets and returns the error after the last one. A retry posts the transfer again to every target that already received it, so their applications receive the same grain or samples twice. While one target keeps refusing, every retry sends another copy to these targets. `mxlFlowWriterOpenGrain()` and `mxlFlowWriterOpenSamples()` reject an index that was already committed, and a target application has to handle that error.
+
+## Write ordering
+
+A transfer can be split into several RMA writes. The last write carries the immediate data that tells the target that the transfer is complete. This is only correct if the writes become visible on the target in the order they were posted. A provider reports this with `FI_ORDER_WAW`. The tcp and verbs providers report it. EFA and shm do not.
+
+When the provider does not report ordered writes, the initiator changes how it posts transfers to the driver and hardware:
+
+- The write that carries the immediate data is posted only after *all* earlier writes to the same target have completed. Until then it waits in a software queue of the initiator (different from the completion queues), and later transfers to that target wait until it is delivered. Each target therefore has the writes of at most one transfer in flight. A slice range with several planes takes one extra round trip, and a transfer that is posted while another one is already in flight starts after the first one has completed.
+- A sample transfer that has more parts than the provider accepts in one write (one header and up to two parts per channel), is copied into a staging buffer first and sent in one single write. The staging buffer has the size of the target's bounce buffer, and the initiator has one staging buffer per target.
+- The queue has room for 64 grain transfers per target, and for one transfer less than the target's bounce buffer has entries for samples. When it is full, a transfer is refused with `MXL_ERR_NOT_READY`, see [Initiator progress](#initiator-progress).
+
+These changes are made at setup and need no application code, so this should mostly not matter for implementors. It can lead to subtle differences in performance, cpu usage and latency. 
+
+## Completion queue depth
+
+Each posted write produces one completion entry in the initiator's completion queue (after it has completed). It is read during the next call to `mxlFabricsInitiatorMakeProgress*()`. All targets share the same queue. A full grain takes one write, a slice range *one write per plane*, and a sample transfer one write (because of the staging buffer). On providers that delivers writes in-order, a sample transfer takes more than one write when it has more parts than the provider's iov limit. This is due to how the sample data is layed-out in the memory from where it is transferred without an extra copy.
+
+When the `cqDepth` option is not set, the queue will be configured to have enough space to hold the write completions required for 8 transfers of whatever media the initiator was set up with, and is at least the reported transmit queue size the provider reports for one endpoint. A connection-oriented initiator has one endpoint *per target*, and the default covers the transmit queue of *one* of them. Applications that post more transfers between progress calls should set `cqDepth` to at least the writes per transfer, times the transfers between progress calls, times the number of targets. On providers that do not order writes, the writes of at most one transfer per target are in flight, and the default is usually enough.
 
 ## Demo application
 

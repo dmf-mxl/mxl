@@ -33,15 +33,12 @@ namespace mxl::lib::fabrics::ofi
 {
     namespace
     {
-        /// Parse the optional target or initiator setup options JSON and return the requested
-        /// completion queue depth, or std::nullopt (use the implementation default) when not specified.
-        ///
-        /// Recognized form: {"cqDepth": <positive integer>}
-        std::optional<std::size_t> parseCqDepthOption(char const* options)
+        /// Parse the optional target or initiator setup options JSON. Return an empty object when options is null or empty.
+        picojson::object parseSetupOptions(char const* options)
         {
             if ((options == nullptr) || (options[0] == '\0'))
             {
-                return std::nullopt;
+                return {};
             }
 
             auto value = picojson::value{};
@@ -51,7 +48,14 @@ namespace mxl::lib::fabrics::ofi
                 throw Exception::invalidArgument("Invalid JSON setup options: {}", err.empty() ? std::string{"expected an object"} : err);
             }
 
-            auto const& root = value.get<picojson::object>();
+            return value.get<picojson::object>();
+        }
+
+        /// Return the requested completion queue depth, or std::nullopt (use the implementation default) when not specified.
+        ///
+        /// Recognized form: {"cqDepth": <positive integer>}
+        std::optional<std::size_t> parseCqDepthOption(picojson::object const& root)
+        {
             auto const it = root.find("cqDepth");
             if (it == root.end())
             {
@@ -71,6 +75,24 @@ namespace mxl::lib::fabrics::ofi
                 throw Exception::invalidArgument("cqDepth must be greater or equal to 1.");
             }
             return depth;
+        }
+
+        /// Return whether the initiator treats writes as unordered even when the provider reports FI_ORDER_WAW. False when not specified.
+        /// This option is for testing the unordered write path on providers that order writes. It is not part of the documented API.
+        ///
+        /// Recognized form: {"forceUnorderedWrites": <boolean>}
+        bool parseForceUnorderedWritesOption(picojson::object const& root)
+        {
+            auto const it = root.find("forceUnorderedWrites");
+            if (it == root.end())
+            {
+                return false;
+            }
+            if (!it->second.is<bool>())
+            {
+                throw Exception::invalidArgument("forceUnorderedWrites must be a boolean.");
+            }
+            return it->second.get<bool>();
         }
 
         template<typename F>
@@ -223,7 +245,7 @@ mxlStatus mxlFabricsTargetSetup(mxlFabricsTarget in_target, mxlFabricsTargetConf
     return ofi::try_run(
         [&]()
         {
-            auto const setupOptions = ofi::TargetSetupOptions{.cqDepth = ofi::parseCqDepthOption(options)};
+            auto const setupOptions = ofi::TargetSetupOptions{.cqDepth = ofi::parseCqDepthOption(ofi::parseSetupOptions(options))};
 
             // Set up the target, release the returned unique_ptr, convert to external API type, assign the the pointer location
             // passed by the user.
@@ -420,7 +442,9 @@ mxlStatus mxlFabricsInitiatorSetup(mxlFabricsInitiator in_initiator, mxlFabricsI
     return ofi::try_run(
         [&]()
         {
-            auto const setupOptions = ofi::InitiatorSetupOptions{.cqDepth = ofi::parseCqDepthOption(options)};
+            auto const root = ofi::parseSetupOptions(options);
+            auto const setupOptions = ofi::InitiatorSetupOptions{
+                .cqDepth = ofi::parseCqDepthOption(root), .forceUnorderedWrites = ofi::parseForceUnorderedWritesOption(root)};
             ofi::InitiatorWrapper::fromAPI(in_initiator)->setup(*in_config, setupOptions);
 
             return MXL_STATUS_OK;
