@@ -135,7 +135,7 @@ namespace mxl::lib::fabrics::ofi
      * \param regions The regions involved.
      * \param maxSyncBatchSize The maximum batch size for transfers.
      * \param recvCount The number of receives that IngressProtocol::start() keeps posted when the provider needs a posted receive for
-     * each write with immediate data (FI_RX_CQ_DATA).
+     * each write with immediate data (FI_RX_CQ_DATA), at most the number of ring entries (grains, or audio bounce buffer entries) minus 2.
      * \return A unique pointer to the selected ingress protocol.
      */
     [[nodiscard]]

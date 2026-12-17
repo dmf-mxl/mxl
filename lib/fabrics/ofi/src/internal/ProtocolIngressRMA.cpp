@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "ProtocolIngressRMA.hpp"
+#include <algorithm>
 #include "mxl-internal/Logging.hpp"
 #include "AudioBounceBuffer.hpp"
 #include "DataLayout.hpp"
@@ -14,13 +15,16 @@ namespace mxl::lib::fabrics::ofi
 {
     namespace
     {
-        std::size_t checkRecvCount(std::size_t recvCount)
+        /// Make sure that the number of posted completions does not outnumber the ring slots. Since a new receive is always posted before a
+        /// completion queue entry is read, n-slots-2 ensures that a writer can never overwrite a grain for which the completion has not been read
+        /// from the queue.
+        std::size_t checkRecvCount(std::size_t recvCount, std::size_t entryCount)
         {
             if (recvCount == 0)
             {
                 throw Exception::invalidArgument("At least one receive must be posted.");
             }
-            return recvCount;
+            return std::min(recvCount, std::max<std::size_t>(entryCount, 3U) - 2U);
         }
 
         void postImmDataReceives(Endpoint const& endpoint, LocalRegion const& region, std::size_t recvCount)
@@ -36,7 +40,7 @@ namespace mxl::lib::fabrics::ofi
     // RMAGrainIngressProtocol implementations below
     RMAGrainIngressProtocol::RMAGrainIngressProtocol(std::vector<Region> regions, std::size_t recvCount)
         : _regions{std::move(regions)}
-        , _recvCount{checkRecvCount(recvCount)}
+        , _recvCount{checkRecvCount(recvCount, _regions.size())}
     {}
 
     std::vector<RemoteRegion> RMAGrainIngressProtocol::registerMemory(std::shared_ptr<Domain> domain)
@@ -125,7 +129,7 @@ namespace mxl::lib::fabrics::ofi
         std::size_t recvCount)
         : _bounceBuffer{makeAudioBounceBuffer(layout, maxSyncBatchSize)}
         , _region{region}
-        , _recvCount{checkRecvCount(recvCount)}
+        , _recvCount{checkRecvCount(recvCount, _bounceBuffer.entryCount())}
     {}
 
     std::vector<RemoteRegion> RMASampleIngressProtocol::registerMemory(std::shared_ptr<Domain> domain)
