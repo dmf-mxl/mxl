@@ -47,24 +47,20 @@ impl<'a> GrainWriteAccess<'a> {
         self.grain_info.validSlices
     }
 
-    /// The grain's flags as the writer found them on open (`GRAIN_FLAG_INVALID` stays set on a
-    /// grain that was opened again after it was flagged).
+    /// The grain's flags, as read when the grain was opened.
     pub fn flags(&self) -> u32 {
         self.grain_info.flags
     }
 
-    /// Commits the grain with `flags` as its flags field (`mxlFlowWriterCommitGrain` publishes
-    /// the grain info's flags as given). `commit` keeps the flags found on open.
+    /// Commits the grain with `flags` as its flags. `commit` keeps the flags the grain was
+    /// opened with.
     pub fn commit_with_flags(mut self, valid_slices: u16, flags: u32) -> Result<()> {
         self.grain_info.flags = flags;
         self.commit(valid_slices)
     }
 
-    /// Closes a grain that will never be complete: commits `valid_slices` with
-    /// `GRAIN_FLAG_INVALID` set, so a reader waiting for the whole grain wakes and gets it flagged.
-    /// Works on any open grain, the first grain of a fresh writer included. Like any commit of
-    /// fewer than `total_slices`, it leaves the grain open in libmxl: the writer may open the next
-    /// grain at once.
+    /// Commits `valid_slices` with `GRAIN_FLAG_INVALID` set. Readers get the grain with the
+    /// flag set and can treat its payload as unusable.
     pub fn commit_invalid(self, valid_slices: u16) -> Result<()> {
         let flags = self.grain_info.flags | GRAIN_FLAG_INVALID;
         self.commit_with_flags(valid_slices, flags)
