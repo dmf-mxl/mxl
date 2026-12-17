@@ -12,6 +12,9 @@ use crate::{
     reader::{FlowReaderResource, FlowReaderResourceKeepAlive},
 };
 
+/// `MXL_GRAIN_FLAG_INVALID` (flow.h): the grain will never be complete (its writer moved past it).
+pub const GRAIN_FLAG_INVALID: u32 = mxl_sys::MXL_GRAIN_FLAG_INVALID;
+
 pub struct GrainReader {
     reader: Arc<FlowReaderResource>,
     _not_sync: PhantomData<Cell<()>>, // Prevent Sync implementation, as the underlying MXL reader
@@ -65,19 +68,29 @@ impl GrainReader {
     ) -> Result<GrainData<'a>> {
         let mut grain_info: mxl_sys::GrainInfo = unsafe { std::mem::zeroed() };
         let mut payload_ptr: *mut u8 = std::ptr::null_mut();
-        let timeout_ns = timeout.as_nanos() as u64;
+        let deadline = std::time::Instant::now() + timeout;
         loop {
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
             unsafe {
                 Error::from_status(self.reader.context.api.flow_reader_get_grain(
                     self.reader.as_ptr(),
                     index,
-                    timeout_ns,
+                    left.as_nanos() as u64,
                     &mut grain_info,
                     &mut payload_ptr,
                 ))?;
             }
-            if grain_info.validSlices != grain_info.totalSlices {
+            // A grain the writer gave up on (it moved past it) is flagged invalid and will never
+            // complete: hand it back as libmxl does, flags set, for the caller to treat as absent.
+            // Retrying it would spin without end.
+            if grain_info.validSlices != grain_info.totalSlices
+                && grain_info.flags & GRAIN_FLAG_INVALID == 0
+            {
+                if left.is_zero() {
+                    return Err(Error::Timeout);
+                }
                 // We don't need partial grains. Wait for the grain to be complete.
+                std::hint::spin_loop();
                 continue;
             }
             if payload_ptr.is_null() {
