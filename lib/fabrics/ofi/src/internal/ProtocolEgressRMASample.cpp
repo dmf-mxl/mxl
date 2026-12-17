@@ -5,11 +5,13 @@
 #include "ProtocolEgressRMASample.hpp"
 #include <cstring>
 #include <array>
+#include <mxl-internal/Logging.hpp>
 #include "AudioBounceBuffer.hpp"
 #include "AudioSampleRange.hpp"
 #include "Exception.hpp"
+#include "Fabric.hpp"
 #include "LocalRegion.hpp"
-#include "TransferSizing.hpp"
+#include "StagedTransferWriter.hpp"
 
 namespace mxl::lib::fabrics::ofi
 {
@@ -77,9 +79,10 @@ namespace mxl::lib::fabrics::ofi
         return (*_writer).reset();
     }
 
-    RMASampleEgressProtocolTemplate::RMASampleEgressProtocolTemplate(DataLayout::Continuous layout, Region region)
+    RMASampleEgressProtocolTemplate::RMASampleEgressProtocolTemplate(DataLayout::Continuous layout, Region region, WriteOrdering writeOrdering)
         : _layout{layout}
         , _region{region}
+        , _writeOrdering{writeOrdering}
     {}
 
     void RMASampleEgressProtocolTemplate::registerMemory(std::shared_ptr<Domain> domain)
@@ -93,6 +96,7 @@ namespace mxl::lib::fabrics::ofi
         // regions for the bounce buffer entry headers, but we can only do that once we have the actual protocol instance since the bounce buffer
         // entry count is a parameter of the protocol instance.
         _localRegion = domain->registerRegion(_region, FI_WRITE);
+        _txIovLimit = domain->fabric()->info().txIovLimit();
     }
 
     std::unique_ptr<EgressProtocol> RMASampleEgressProtocolTemplate::createInstance(Completion::Token token, TargetInfo remoteInfo)
@@ -108,7 +112,22 @@ namespace mxl::lib::fabrics::ofi
         }
 
         auto const entryCount = remoteInfo.bounceBufferInfo->entryCount;
-        auto writer = std::make_unique<DirectTransferWriter>(token);
+        auto const entrySize = remoteInfo.bounceBufferInfo->entrySize;
+
+        auto writer = std::unique_ptr<TransferWriter>{};
+        if (needsStaging(_layout, _txIovLimit, _writeOrdering))
+        {
+            MXL_DEBUG("Writes are unordered and iov limit exceeed by iov count, using staging buffer."
+                      "tx_iov_limit={}, iov_count={}, staging_size={}",
+                _txIovLimit,
+                maxIovsPerTransfer(_layout),
+                entryCount * entrySize);
+            writer = std::make_unique<StagedTransferWriter>(token, entryCount, entrySize);
+        }
+        else
+        {
+            writer = std::make_unique<DirectTransferWriter>(token);
+        }
 
         struct MakeUniqueEnabler : RMASampleEgressProtocol
         {

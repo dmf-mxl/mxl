@@ -8,7 +8,9 @@
 #include <mxl-internal/Logging.hpp>
 #include "mxl/fabrics.h"
 #include "Exception.hpp"
+#include "FabricInfo.hpp"
 #include "FabricInterfaceProbe.hpp"
+#include "Protocol.hpp"
 #include "RCInitiator.hpp"
 #include "RDMInitiator.hpp"
 #include "Region.hpp"
@@ -63,6 +65,24 @@ namespace mxl::lib::fabrics::ofi
 
             return selectVerbsInitiatorSourceInterface(config, std::move(selected));
         }
+    }
+
+    WriteOrdering selectWriteOrdering(FabricInfoView info, InitiatorSetupOptions const& options)
+    {
+        if (options.forceUnorderedWrites)
+        {
+            MXL_DEBUG("Treating remote writes as unordered (forced).");
+            return WriteOrdering::Unordered;
+        }
+
+        if (info.hasWriteAfterWriteOrdering())
+        {
+            MXL_DEBUG("Treating RMA writes as ordered.");
+            return WriteOrdering::Ordered;
+        }
+
+        MXL_DEBUG("Treating RMA writes as unordered.");
+        return WriteOrdering::Unordered;
     }
 
     InitiatorWrapper::~InitiatorWrapper()

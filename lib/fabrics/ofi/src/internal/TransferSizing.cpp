@@ -11,4 +11,9 @@ namespace mxl::lib::fabrics::ofi
     {
         return 1 + maxFragmentCount(layout);
     }
+
+    bool needsStaging(DataLayout::Continuous const& layout, std::size_t txIovLimit, WriteOrdering ordering) noexcept
+    {
+        return (ordering == WriteOrdering::Unordered) && (maxIovsPerTransfer(layout) > txIovLimit);
+    }
 }

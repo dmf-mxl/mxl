@@ -14,6 +14,7 @@
 #include "SliceRange.hpp"
 #include "Target.hpp"
 #include "TargetInfo.hpp"
+#include "TransferSizing.hpp"
 
 namespace mxl::lib::fabrics::ofi
 {
@@ -142,8 +143,9 @@ namespace mxl::lib::fabrics::ofi
     /** \brief Select an appropriate egress protocol based on the data layout
      * \param layout The data layout.
      * \param regions The regions involved.
+     * \param writeOrdering The write ordering of the selected provider.
      * \return A unique pointer to the selected egress protocol.
      */
     [[nodiscard]]
-    std::unique_ptr<EgressProtocolTemplate> selectEgressProtocol(DataLayout const& layout, std::vector<Region> regions);
+    std::unique_ptr<EgressProtocolTemplate> selectEgressProtocol(DataLayout const& layout, std::vector<Region> regions, WriteOrdering writeOrdering);
 }

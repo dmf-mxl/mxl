@@ -65,7 +65,7 @@ namespace mxl::lib::fabrics::ofi
     class RMAGrainEgressProtocolTemplate final : public EgressProtocolTemplate
     {
     public:
-        RMAGrainEgressProtocolTemplate(DataLayout::Discrete layout, std::vector<Region> regions);
+        RMAGrainEgressProtocolTemplate(DataLayout::Discrete layout, std::vector<Region> regions, WriteOrdering writeOrdering);
 
         virtual void registerMemory(std::shared_ptr<Domain> domain) override;
         virtual std::unique_ptr<EgressProtocol> createInstance(Completion::Token, TargetInfo remoteInfo) override;
@@ -73,6 +73,7 @@ namespace mxl::lib::fabrics::ofi
     private:
         DataLayout::Discrete _layout;
         std::vector<Region> _regions;
+        WriteOrdering _writeOrdering;
         std::optional<std::vector<LocalRegion>> _localRegions{};
     };
 }

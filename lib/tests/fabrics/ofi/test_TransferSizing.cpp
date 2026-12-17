@@ -17,3 +17,10 @@ TEST_CASE("ofi: maxIovsPerTransfer counts the header and two fragments per chann
 {
     REQUIRE(maxIovsPerTransfer(Audio) == 5);
 }
+
+TEST_CASE("ofi: needsStaging only when writes are unordered and a transfer does not fit", "[ofi][TransferSizing]")
+{
+    REQUIRE(needsStaging(Audio, 4, WriteOrdering::Unordered));
+    REQUIRE_FALSE(needsStaging(Audio, 5, WriteOrdering::Unordered));
+    REQUIRE_FALSE(needsStaging(Audio, 4, WriteOrdering::Ordered));
+}

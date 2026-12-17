@@ -75,6 +75,7 @@ target_sources(mxl-fabrics-objects
             src/internal/RegisteredRing.cpp
             src/internal/RemoteRegion.cpp
             src/internal/SliceRange.cpp
+            src/internal/StagedTransferWriter.cpp
             src/internal/Target.cpp
             src/internal/TransferSizing.cpp
             src/internal/TransferWriter.cpp
