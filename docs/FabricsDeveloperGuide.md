@@ -371,6 +371,32 @@ size_t count;
 mxlStatus s = mxlFabricsTargetReadSamples(target, 200 /*ms*/, &headIndex, &count);
 ```
 
+## Initiator progress
+
+`mxlFabricsInitiatorTransferGrain()` and `mxlFabricsInitiatorTransferSamples()` return `MXL_ERR_NOT_READY` when a queue of the provider or of the initiator is full. Call `mxlFabricsInitiatorMakeProgress*()` to free it, then retry with the same arguments:
+
+```c
+while (mxlFabricsInitiatorTransferSamples(initiator, headIndex, count) == MXL_ERR_NOT_READY) {
+    mxlFabricsInitiatorMakeProgressNonBlocking(initiator);
+}
+```
+
+Without a progress call in between, the queue may never have room again. A transfer can be refused after some of its writes were posted, and the retry posts them again with the same data, which is harmless.
+
+With several targets, the initiator posts the transfer to one target after the other. A connection-oriented initiator stops at the first target that refuses it. A connectionless initiator posts to the remaining targets and returns the error after the last one. A retry posts the transfer again to every target that already received it, so their applications receive the same grain or samples twice. While one target keeps refusing, every retry sends another copy to these targets. `mxlFlowWriterOpenGrain()` and `mxlFlowWriterOpenSamples()` reject an index that was already committed, and a target application has to handle that error.
+
+## Write ordering
+
+A transfer can be split into several RMA writes. The last write carries the immediate data that tells the target that the transfer is complete. This is only correct if the writes become visible on the target in the order they were posted. A provider reports this with `FI_ORDER_WAW`. The tcp and verbs providers report it. EFA and shm do not.
+
+When the provider does not report ordered writes, the initiator changes how it posts transfers to the driver and hardware:
+
+- The write that carries the immediate data is posted only after *all* earlier writes to the same target have completed. Until then it waits in a software queue of the initiator (different from the completion queues), and later transfers to that target wait until it is delivered. Each target therefore has the writes of at most one transfer in flight. A slice range with several planes takes one extra round trip, and a transfer that is posted while another one is already in flight starts after the first one has completed.
+- A sample transfer that has more parts than the provider accepts in one write (one header and up to two parts per channel), is copied into a staging buffer first and sent in one single write. The staging buffer has the size of the target's bounce buffer, and the initiator has one staging buffer per target.
+- The queue has room for 64 grain transfers per target, and for one transfer less than the target's bounce buffer has entries for samples. When it is full, a transfer is refused with `MXL_ERR_NOT_READY`, see [Initiator progress](#initiator-progress).
+
+These changes are made at setup and need no application code, so this should mostly not matter for implementors. It can lead to subtle differences in performance, cpu usage and latency. 
+
 ## Demo application
 
 The `tools/mxl-fabrics-demo/` directory contains a working command-line application that implements both a target and an initiator for discrete and continuous flows. It covers interface selection, target info exchange, error handling and graceful shutdown. Run it with `--help` for usage. A typical session:

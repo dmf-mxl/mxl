@@ -340,59 +340,22 @@ namespace mxl::lib::fabrics::ofi
         fiCall(::fi_writemsg, "Failed to push rma write to work queue.", _raw, &msg, flags);
     }
 
-    std::size_t Endpoint::write(Completion::Token token, LocalRegion const& local, RemoteRegion const& remote, ::fi_addr_t destAddr,
-        std::optional<std::uint32_t> immData) const
+    void Endpoint::write(Completion::Token token, std::span<::iovec const> iovs, std::span<void* const> descs, RemoteRegion const& remote,
+        ::fi_addr_t destAddr, std::optional<std::uint32_t> immData) const
     {
-        std::vector<void*> descs{local.desc};
-
-        auto msgIov = local.toIovec();
-        auto rmaIov = remote.toRmaIov();
-
-        writeImpl(token, &msgIov, 1, descs.data(), &rmaIov, destAddr, immData);
-
-        return 1;
-    }
-
-    std::size_t Endpoint::write(Completion::Token token, LocalRegionGroup const& localGroup, RemoteRegion const& remote, ::fi_addr_t destAddr,
-        std::optional<std::uint32_t> immData) const
-    {
-        auto remoteRmaIov = remote.toRmaIov();
-        auto remoteOffset = std::size_t{0};
-
-        auto const iovLimit = info().txIovLimit();
-        auto const nbWrites = (localGroup.size() + iovLimit - 1) / iovLimit; // ceil(group.size() / iovLimit)
-
-        for (auto i = std::size_t{0}; i < nbWrites; i++)
+        if (iovs.size() != descs.size())
         {
-            auto const begin = i * iovLimit;
-            auto const end = begin + std::min(iovLimit, localGroup.size() - begin);
-
-            auto const localGroupSpan = localGroup.span(begin, end);
-
-            // Validate that we don't bust the remote region
-            if ((remoteOffset + localGroupSpan.byteSize()) > remote.len)
-            {
-                throw Exception::invalidArgument("Local region group is too large for the remote region.");
-            }
-
-            remoteRmaIov.addr = remote.addr + remoteOffset;
-            remoteRmaIov.len = localGroupSpan.byteSize();
-
-            auto const isLastWrite = (i == nbWrites - 1);
-            auto const immDataForWrite = isLastWrite ? immData : std::nullopt;
-
-            writeImpl(token,
-                localGroupSpan.asIovec(),
-                localGroupSpan.size(),
-                const_cast<void**>(localGroupSpan.desc()),
-                &remoteRmaIov,
-                destAddr,
-                immDataForWrite);
-
-            remoteOffset += localGroupSpan.byteSize();
+            throw Exception::invalidArgument("Write has {} buffers but {} memory descriptors.", iovs.size(), descs.size());
         }
 
-        return nbWrites;
+        auto const iovLimit = info().txIovLimit();
+        if (iovs.size() > iovLimit)
+        {
+            throw Exception::invalidArgument("Write has {} buffers, but the tx iov_limit is {}.", iovs.size(), iovLimit);
+        }
+
+        auto const rmaIov = remote.toRmaIov();
+        writeImpl(token, iovs.data(), iovs.size(), const_cast<void**>(descs.data()), &rmaIov, destAddr, immData);
     }
 
     void Endpoint::recv(LocalRegion region) const

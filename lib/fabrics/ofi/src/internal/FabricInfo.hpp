@@ -138,6 +138,13 @@ namespace mxl::lib::fabrics::ofi
         [[nodiscard]]
         std::size_t txIovLimit() const noexcept;
 
+        /** \brief Return true if the provider places RMA writes to the same peer in the order they were posted.
+         *
+         * Checks FI_ORDER_WAW in both the transmit and the receive message order. Providers such as EFA do not set it.
+         */
+        [[nodiscard]]
+        bool hasWriteAfterWriteOrdering() const noexcept;
+
         /** \brief Return the transmit queue size of the endpoint.
          *
          * \return The number of transmit queue entries. A single operation may use more than one.

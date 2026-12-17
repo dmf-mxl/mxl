@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <optional>
 #include "Endpoint.hpp"
+#include "FabricInfo.hpp"
+#include "Protocol.hpp"
 #include "TargetInfo.hpp"
 
 namespace mxl::lib::fabrics::ofi
@@ -22,7 +24,15 @@ namespace mxl::lib::fabrics::ofi
          * (CompletionQueue::Attributes::DEFAULT_SIZE) is used.
          */
         std::optional<std::size_t> cqDepth;
+
+        /** \brief Treat the provider as unordered even when it reports FI_ORDER_WAW.
+         */
+        bool forceUnorderedWrites = false;
     };
+
+    /** \brief Select the write ordering that the egress protocols assume for the selected provider. */
+    [[nodiscard]]
+    WriteOrdering selectWriteOrdering(FabricInfoView info, InitiatorSetupOptions const& options);
 
     /** \brief Abstract base class for Initiator implementations.
      */
@@ -142,6 +152,9 @@ namespace mxl::lib::fabrics::ofi
          *
          * This method initializes the underlying initiator implementation
          * based on the provided configuration.
+         *
+         * The write ordering of the selected provider (FI_ORDER_WAW) is checked here. It decides how the egress protocols post
+         * transfers that need more than one write.
          *
          * \param config The configuration to use for setting up the initiator.
          * \param options Optional tuning parameters (e.g. completion queue depth).

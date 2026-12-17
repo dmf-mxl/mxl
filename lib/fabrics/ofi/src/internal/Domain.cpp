@@ -43,15 +43,20 @@ namespace mxl::lib::fabrics::ofi
         return std::make_shared<MakeSharedEnabler>(domain, std::move(fabric), std::vector<RegisteredRegion>{});
     }
 
-    void Domain::registerRegions(std::vector<Region> const& regions, std::uint64_t access)
+    std::vector<LocalRegion> Domain::registerRegions(std::vector<Region> const& regions, std::uint64_t access)
     {
-        std::ranges::transform(
-            regions, std::back_inserter(_registeredRegions), [&](auto const& region) { return registerRegionImpl(region, access); });
+        auto localRegions = std::vector<LocalRegion>{};
+        localRegions.reserve(regions.size());
+        for (auto const& region : regions)
+        {
+            localRegions.push_back(registerRegion(region, access));
+        }
+        return localRegions;
     }
 
-    void Domain::registerRegion(Region const& region, std::uint64_t access)
+    LocalRegion Domain::registerRegion(Region const& region, std::uint64_t access)
     {
-        _registeredRegions.push_back(registerRegionImpl(region, access));
+        return _registeredRegions.emplace_back(registerRegionImpl(region, access)).toLocal();
     }
 
     std::vector<LocalRegion> Domain::localRegions() const noexcept

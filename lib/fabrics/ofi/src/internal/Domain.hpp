@@ -43,18 +43,18 @@ namespace mxl::lib::fabrics::ofi
          */
         static std::shared_ptr<Domain> open(std::shared_ptr<Fabric> fabric);
 
-        /** \brief Register a list of memory regions to this domain.
+        /** \brief Register a list of memory regions to this domain, and return their local regions in the same order.
          *
          * The domain will own its own version of the registered memory regions.
-         * A user can retrieve associated local and remote regions using `localRegions()` and `remoteRegions()` respectively.
+         * A user can retrieve the local and remote regions of all regions registered so far using `localRegions()` and `remoteRegions()`.
          */
-        void registerRegions(std::vector<Region> const& regions, std::uint64_t access);
+        std::vector<LocalRegion> registerRegions(std::vector<Region> const& regions, std::uint64_t access);
 
-        /** \brief Register a single memory region to this domain.
+        /** \brief Register a single memory region to this domain, and return its local region.
          *
          * The domain will own its own version of the registered memory region.
          */
-        void registerRegion(Region const& region, std::uint64_t access);
+        LocalRegion registerRegion(Region const& region, std::uint64_t access);
 
         /** \brief Get the local regions associated to the registered regions to this domain.
          *

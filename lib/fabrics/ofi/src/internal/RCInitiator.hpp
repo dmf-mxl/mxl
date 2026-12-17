@@ -82,6 +82,10 @@ namespace mxl::lib::fabrics::ofi
          */
         void consume(Completion completion);
 
+        /** \brief Let the protocol do its pending work. Does nothing unless connected. \see EgressProtocol::progress()
+         */
+        void progress();
+
         /** \brief Post a data transfer request to this endpoint.
          */
         void transferGrain(std::uint64_t localIndex, std::uint64_t remoteIndex, std::uint64_t remotePayloadOffset, SliceRange const& sliceRange);
@@ -285,6 +289,11 @@ namespace mxl::lib::fabrics::ofi
         /** \brief Poll the event queue and process the returned events until the queue is empty.
          */
         void pollEQ();
+
+        /** \brief Call progress() on all targets.
+         * \throws Exception The first one thrown by a target, after all targets were processed.
+         */
+        void progressTargets();
 
         /** \brief Try to activate any idle endpoints.
          */

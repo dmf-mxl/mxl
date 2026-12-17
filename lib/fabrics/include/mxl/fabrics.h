@@ -1,5 +1,4 @@
 // SPDX-FileCopyrightText: 2026 Contributors to the Media eXchange Layer project.
-//
 // SPDX-License-Identifier: Apache-2.0
 
 #pragma once
@@ -322,7 +321,10 @@ extern "C"
      * local and remote memory regions.
      * \param in_startSlice The start slice in the slice range to transfer. This is inclusive.
      * \param in_endSlice The end slice in the slice range to transfer. This is exclusive.
-     * \return The result code. \see mxlStatus
+     * \return The result code. MXL_ERR_NOT_READY when the transfer cannot be posted yet, because a queue of the provider or of the
+     * initiator is full. Call mxlFabricsInitiatorMakeProgress*() and retry with the same arguments. Writes of the transfer that were
+     * already posted are posted again with the same data. With several targets, the transfer may already have been posted in full to some
+     * of them, and a retry posts it to them a second time. \see mxlStatus
      */
     MXL_EXPORT
     mxlStatus mxlFabricsInitiatorTransferGrain(mxlFabricsInitiator in_initiator, uint64_t in_grainIndex, uint16_t in_startSlice,
@@ -334,7 +336,10 @@ extern "C"
      * \param in_initiator A valid fabrics initiator
      * \param in_headIndex The head index to transfer.
      * \param in_count The number of samples per channel to transfer.
-     * \return The result code. \see mxlStatus
+     * \return The result code. MXL_ERR_NOT_READY when the transfer cannot be posted yet, because a queue of the provider or of the
+     * initiator is full. Call mxlFabricsInitiatorMakeProgress*() and retry with the same arguments. Writes of the transfer that were
+     * already posted are posted again with the same data. With several targets, the transfer may already have been posted in full to some
+     * of them, and a retry posts it to them a second time. \see mxlStatus
      */
     MXL_EXPORT
     mxlStatus mxlFabricsInitiatorTransferSamples(mxlFabricsInitiator in_initiator, uint64_t in_headIndex, size_t in_count);

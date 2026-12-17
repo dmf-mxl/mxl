@@ -473,7 +473,7 @@ namespace
     };
 }
 
-TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Slice transfer single", "[sliced][single-slices]", TCP_V210, TCP_V210a /*, SHM_V210, SHM_V210a */)
+TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Slice transfer single", "[sliced][single-slices]", TCP_V210, TCP_V210a, SHM_V210, SHM_V210a)
 {
     constexpr auto const startGrainIndex = std::uint64_t{140};
     for (auto iteration = std::size_t{0}; iteration < 4; ++iteration)
@@ -516,7 +516,7 @@ TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Slice transfer single", "[sliced]
     }
 }
 
-TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Slice transfer blocks", "[sliced][slice-blocks]", TCP_V210, TCP_V210a /*, SHM_V210, SHM_V210a */)
+TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Slice transfer blocks", "[sliced][slice-blocks]", TCP_V210, TCP_V210a, SHM_V210, SHM_V210a)
 {
     // test different block sizes
     constexpr auto const blockSizes = std::array{2, 13, 73, 720};
@@ -585,7 +585,7 @@ TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Slice transfer blocks", "[sliced]
 
 // A gateway on the target side opens each received grain and commits the grain info that open returns. Open must return the slice
 // count and flags that the transfer wrote into the grain header, so that the commit publishes them to local readers.
-TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Target commits received grains", "[sliced][target-commit]", TCP_V210 /*, SHM_V210 */)
+TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Target commits received grains", "[sliced][target-commit]", TCP_V210, SHM_V210)
 {
     constexpr auto const startGrainIndex = std::uint64_t{300};
     auto const sliceCount = this->totalSlices();
@@ -614,8 +614,7 @@ TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Target commits received grains", 
     REQUIRE((this->getTargetGrainInfo(invalidGrainIndex).flags & MXL_GRAIN_FLAG_INVALID) != 0);
 }
 
-TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Target commits a received grain a full ring ahead", "[sliced][target-commit]",
-    TCP_V210 /*, SHM_V210 */)
+TEMPLATE_TEST_CASE_METHOD(FabricsTestFixture, "Target commits a received grain a full ring ahead", "[sliced][target-commit]", TCP_V210, SHM_V210)
 {
     // A target receives a grain grainCount or more grains past its last committed grain when its initiator stops and starts again. The ring
     // buffer entry of the first skipped grain is the entry of the received grain.
