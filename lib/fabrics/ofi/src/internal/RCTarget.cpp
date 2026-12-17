@@ -41,10 +41,10 @@ namespace mxl::lib::fabrics::ofi
         auto pep = makeListener(fabric);
 
         auto const mxlRegions = MxlRegions::forWriter(config.writer);
-        // The receives are bounded by the completion queue depth, so their completions cannot overrun the queue. When the application is
-        // cqDepth transfers behind, further writes wait in the initiator's hardware until it reads again.
-        auto const recvCount = std::min(cqDepth(options), info.rxSize());
-        auto proto = selectIngressProtocol(mxlRegions.dataLayout(), mxlRegions.regions(), mxlRegions.maxSyncBatchSize(), recvCount);
+        // The receives are bounded by the completion queue depth and endpoint receive capacity, so their completions cannot overrun the queue. When
+        // the application is cqDepth transfers behind, further writes wait in the initiator's hardware until it reads again.
+        auto const maxRecvCount = std::min(cqDepth(options), info.rxSize());
+        auto proto = selectIngressProtocol(mxlRegions.dataLayout(), mxlRegions.regions(), mxlRegions.maxSyncBatchSize(), maxRecvCount);
         auto targetInfo = std::make_unique<TargetInfo>(
             pep.id(), pep.localAddress(), *provider, proto->registerMemory(domain), proto->bounceBufferInfo());
 

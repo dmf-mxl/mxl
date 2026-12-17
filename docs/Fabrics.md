@@ -382,7 +382,18 @@ while (running) {
 On providers other than connected `verbs`, the CQ can overflow. The provider
 then reports an error completion and completions are lost.
 
-Connected `verbs` endpoints need a posted receive to receive a write with immediate data. The target keeps as many receives posted as the CQ is deep, but at most the number of ring entries (grains, or audio bounce buffer entries) minus 2, so that a well behaved writer can never overwrite a ring entry whose completion has not read been read yet. When the application is [n-slots - 2] completion entries behing, the target has no longer any receive command posted, and the NIC rejects further writes (RNR NAK). The initiator's NIC sends them again after at least 0.64 ms which is the libfabric default retry setting.
+Connected `verbs` endpoints need a posted receive to receive a write with
+immediate data (the provider sets the `FI_RX_CQ_DATA` mode). The target posts
+these receives when the connection is established and posts a new one each time
+it reads a completion. The number of posted receives is the smallest of the CQ
+depth, the endpoint's receive queue size, and the number of ring entries (grains,
+or audio bounce buffer entries) minus 2, with a minimum of 1. The ring bound means
+a writer that respects the ring can never overwrite a ring entry whose completion
+the application has not read yet. Once the application has that many completions
+left unread, no receive is posted, and the target NIC rejects further writes with
+an RNR NAK. The initiator's NIC retries them after at least 0.64 ms, the libfabric
+`verbs` default (`FI_VERBS_MIN_RNR_TIMER=12`). Retries are unlimited, so these
+writes are delayed, not lost.
 
 ### 11.2 The pattern: two-phase drain
 
