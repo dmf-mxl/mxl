@@ -3,7 +3,7 @@
 
 use tracing::error;
 
-use crate::{Error, Result, writer::FlowWriterResource};
+use crate::{Error, GRAIN_FLAG_INVALID, Result, writer::FlowWriterResource};
 
 /// RAII grain writing session
 ///
@@ -45,6 +45,25 @@ impl<'a> GrainWriteAccess<'a> {
     }
     pub fn valid_slices(&self) -> u16 {
         self.grain_info.validSlices
+    }
+
+    /// The grain's flags, as read when the grain was opened.
+    pub fn flags(&self) -> u32 {
+        self.grain_info.flags
+    }
+
+    /// Commits the grain with `flags` as its flags. `commit` keeps the flags the grain was
+    /// opened with.
+    pub fn commit_with_flags(mut self, valid_slices: u16, flags: u32) -> Result<()> {
+        self.grain_info.flags = flags;
+        self.commit(valid_slices)
+    }
+
+    /// Commits `valid_slices` with `GRAIN_FLAG_INVALID` set. Readers get the grain with the
+    /// flag set and can treat its payload as unusable.
+    pub fn commit_invalid(self, valid_slices: u16) -> Result<()> {
+        let flags = self.grain_info.flags | GRAIN_FLAG_INVALID;
+        self.commit_with_flags(valid_slices, flags)
     }
 
     pub fn commit(mut self, valid_slices: u16) -> Result<()> {
