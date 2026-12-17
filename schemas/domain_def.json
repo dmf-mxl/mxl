@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "MXL domain definition",
+  "description": "Describes the domain_def.json file at the root of an MXL domain. The attributes are those of the MXL Domain definition schema of AMWA BCP-007-03. The MXL SDK does not read this file. mxl-info prints its id, label and description.",
+  "type": "object",
+  "required": [
+    "id",
+    "label",
+    "description",
+    "tags"
+  ],
+  "properties": {
+    "id": {
+      "description": "Domain id. Lowercase canonical textual UUID, as defined for MXL flow and domain ids by AMWA BCP-007-03.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-9a-f][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "label": {
+      "description": "Label of the domain.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description of the domain.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Key value set of freeform string tags to aid in filtering. Values are arrays of strings. Can be empty.",
+      "type": "object",
+      "patternProperties": {
+        "": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

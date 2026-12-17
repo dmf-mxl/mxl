@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "MXL domain options",
+  "description": "Describes the optional options.json file at the root of an MXL domain. The MXL SDK ignores options it does not recognize.",
+  "type": "object",
+  "properties": {
+    "urn:x-mxl:option:history_duration/v1.0": {
+      "description": "Depth of the flow ring buffers, in nanoseconds. The default is 200000000 (200 ms).",
+      "type": "integer"
+    }
+  }
+}

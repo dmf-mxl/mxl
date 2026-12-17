@@ -1,0 +1,182 @@
+{
+  "cases": [
+    {
+      "description": "Flow without an id",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "id": null },
+      "valid": false
+    },
+    {
+      "description": "Flow id in uppercase",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "id": "5FBEC3B1-1B0F-417D-9059-8B94A47197ED" },
+      "valid": false
+    },
+    {
+      "description": "Flow without a label",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "label": null },
+      "valid": false
+    },
+    {
+      "description": "Flow without tags",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "tags": null },
+      "valid": false
+    },
+    {
+      "description": "Tag value that is not an array",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "tags": { "urn:x-example:tag:other": "value" } },
+      "valid": false
+    },
+    {
+      "description": "Flow with an attribute that IS-04 does not define",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "urn:x-example:attribute": 1 },
+      "valid": true
+    },
+    {
+      "description": "Mux flow",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "format": "urn:x-nmos:format:mux" },
+      "valid": false
+    },
+    {
+      "description": "Video flow without a grain rate",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "grain_rate": null },
+      "valid": false
+    },
+    {
+      "description": "Video flow without a frame width",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "frame_width": null },
+      "valid": false
+    },
+    {
+      "description": "Video flow without a colorspace",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "colorspace": null },
+      "valid": false
+    },
+    {
+      "description": "Video flow with a colorspace that is not in the register",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "colorspace": "BT999" },
+      "valid": true
+    },
+    {
+      "description": "Video flow with an empty colorspace",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "colorspace": "" },
+      "valid": false
+    },
+    {
+      "description": "Video flow with a component range that contains a space",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "component_range": "NARROW RANGE" },
+      "valid": false
+    },
+    {
+      "description": "Video flow with an audio media type",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "media_type": "audio/float32" },
+      "valid": false
+    },
+    {
+      "description": "Video flow without components",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "components": null },
+      "valid": false
+    },
+    {
+      "description": "Video flow example in AMWA BCP-007-03",
+      "data": {
+        "colorspace": "BT709",
+        "components": [
+          { "bit_depth": 10, "height": 1080, "name": "Y", "width": 1920 },
+          { "bit_depth": 10, "height": 1080, "name": "Cb", "width": 960 },
+          { "bit_depth": 10, "height": 1080, "name": "Cr", "width": 960 }
+        ],
+        "description": "MXL video flow",
+        "device_id": "6c370020-79bf-5cf6-8f3b-c12e3cb28b5d",
+        "format": "urn:x-nmos:format:video",
+        "frame_height": 1080,
+        "frame_width": 1920,
+        "grain_rate": { "denominator": 1, "numerator": 60 },
+        "id": "fb75bb21-36a1-5045-8a3d-a8ee69e913d7",
+        "interlace_mode": "progressive",
+        "label": "MXL video flow",
+        "media_type": "video/v210",
+        "parents": [ "b7f57095-aa37-54a4-abe4-22fb8985fd43" ],
+        "source_id": "1100764e-6ce9-5568-8333-c8a66547f1dc",
+        "tags": {},
+        "transfer_characteristic": "SDR",
+        "version": "1773758086:505760400"
+      },
+      "valid": true
+    },
+    {
+      "description": "Video flow with progressive segmented frames",
+      "base": "../../lib/tests/data/v210_flow.json",
+      "merge_patch": { "interlace_mode": "interlaced_psf" },
+      "valid": true
+    },
+    {
+      "description": "Audio flow without a sample rate",
+      "base": "../../lib/tests/data/audio_flow.json",
+      "merge_patch": { "sample_rate": null },
+      "valid": false
+    },
+    {
+      "description": "Audio flow without a media type",
+      "base": "../../lib/tests/data/audio_flow.json",
+      "merge_patch": { "media_type": null },
+      "valid": false
+    },
+    {
+      "description": "Audio flow without a bit depth",
+      "base": "../../lib/tests/data/audio_flow.json",
+      "merge_patch": { "bit_depth": null },
+      "valid": false
+    },
+    {
+      "description": "Audio flow with no channels",
+      "base": "../../lib/tests/data/audio_flow.json",
+      "merge_patch": { "channel_count": 0 },
+      "valid": false
+    },
+    {
+      "description": "Audio flow example in AMWA BCP-007-03, which has no channel count",
+      "data": {
+        "bit_depth": 32,
+        "description": "MXL audio flow",
+        "device_id": "6c370020-79bf-5cf6-8f3b-c12e3cb28b5d",
+        "format": "urn:x-nmos:format:audio",
+        "grain_rate": { "denominator": 1, "numerator": 60 },
+        "id": "8b60ade3-aaee-5fcb-9899-238a6838d5bf",
+        "label": "MXL audio flow",
+        "media_type": "audio/float32",
+        "parents": [ "bed66a93-adcd-57fc-8ccd-4426789a1c53" ],
+        "sample_rate": { "denominator": 1, "numerator": 48000 },
+        "source_id": "9164f939-91be-5442-ad4f-f077392d6a31",
+        "tags": {},
+        "version": "1773758086:507757600"
+      },
+      "valid": true
+    },
+    {
+      "description": "Data flow without a media type",
+      "base": "../../lib/tests/data/data_flow.json",
+      "merge_patch": { "media_type": null },
+      "valid": false
+    },
+    {
+      "description": "Data flow without a grain rate",
+      "base": "../../lib/tests/data/data_flow.json",
+      "merge_patch": { "grain_rate": null },
+      "valid": false
+    }
+  ]
+}

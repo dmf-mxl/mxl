@@ -373,6 +373,9 @@ endfunction()
 
 
 add_subdirectory(lib)
+if (BUILD_TESTS)
+    add_subdirectory(schemas/tests)
+endif()
 if (BUILD_UTILS)
     add_subdirectory(utils)
 endif()
