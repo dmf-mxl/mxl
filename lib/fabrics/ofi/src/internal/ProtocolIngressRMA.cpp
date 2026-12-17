@@ -5,6 +5,7 @@
 #include "ProtocolIngressRMA.hpp"
 #include "mxl-internal/Logging.hpp"
 #include "AudioBounceBuffer.hpp"
+#include "AudioSampleRange.hpp"
 #include "DataLayout.hpp"
 #include "Exception.hpp"
 #include "ImmData.hpp"
@@ -186,9 +187,8 @@ namespace mxl::lib::fabrics::ofi
 
     AudioBounceBuffer RMASampleIngressProtocol::makeAudioBounceBuffer(DataLayout::Continuous const& layout, std::uint32_t maxSyncBatchSize)
     {
-        auto const oneSampleSize = layout.sampleSize * layout.channelCount;
-        auto const entrySize = oneSampleSize * maxSyncBatchSize;
-        auto const historySize = layout.bufferLength * oneSampleSize;
+        auto const entrySize = sampleBytes(layout, maxSyncBatchSize);
+        auto const historySize = sampleBytes(layout, layout.bufferLength);
 
         auto const entryCount = (historySize + entrySize - 1U) / entrySize; // ceil(historySize / entrySize)
 
