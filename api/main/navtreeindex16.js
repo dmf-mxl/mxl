@@ -1,5 +1,13 @@
 var NAVTREEINDEX16 =
 {
+"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RemoteRegion.html#a35b8d4210d00993ec3e55fcec5948043":[4,0,1,0,1,0,50,1],
+"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RemoteRegion.html#a47465625ed3f2d8b30e2b63e91cb6731":[3,0,1,0,1,0,50,4],
+"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RemoteRegion.html#a47465625ed3f2d8b30e2b63e91cb6731":[4,0,1,0,1,0,50,4],
+"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RemoteRegion.html#ac27544067e9bc9affe20154f2603199f":[3,0,1,0,1,0,50,3],
+"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1RemoteRegion.html#ac27544067e9bc9affe20154f2603199f":[4,0,1,0,1,0,50,3],
+"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetInfo.html":[3,0,1,0,1,0,60],
+"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetInfo.html":[4,0,1,0,1,0,60],
+"structmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetInfo.html#a0dff3f0617c6c991bae299cbabd9a7a5":[3,0,1,0,1,0,60,8],
 "structmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetInfo.html#a0dff3f0617c6c991bae299cbabd9a7a5":[4,0,1,0,1,0,60,8],
 "structmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetInfo.html#a6686d98aed52659d3870da6e39f1ecd5":[3,0,1,0,1,0,60,9],
 "structmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetInfo.html#a6686d98aed52659d3870da6e39f1ecd5":[4,0,1,0,1,0,60,9],
@@ -241,13 +249,5 @@ var NAVTREEINDEX16 =
 "test__flows_8cpp.html#aab936c23edf73a19b18866b7bc287f4a":[5,0,0,4,6,28],
 "test__flows_8cpp.html#ab0ea54fc9a31977710ab14b70bbff61e":[5,0,0,4,6,26],
 "test__flows_8cpp.html#ab521c2c3a0e0004467a645a8946301df":[5,0,0,4,6,65],
-"test__flows_8cpp.html#ab54e439bd3399d5b0a9bf5a315b1e2d0":[5,0,0,4,6,12],
-"test__flows_8cpp.html#ab7bfdf63ecd32f49ab3549bffdcc2ed9":[5,0,0,4,6,48],
-"test__flows_8cpp.html#ab9e4088bfd9809d5ae2f17546c5f4d04":[5,0,0,4,6,23],
-"test__flows_8cpp.html#aba614983923c4704d055c0ca58ca9c91":[5,0,0,4,6,15],
-"test__flows_8cpp.html#abae999c04b6e4a44ef73412d860f73f2":[5,0,0,4,6,34],
-"test__flows_8cpp.html#abd52d9e6f8814ccf320464962acfd761":[5,0,0,4,6,24],
-"test__flows_8cpp.html#abf6b7ccfeccc0902041e1a6dee9f1830":[5,0,0,4,6,53],
-"test__flows_8cpp.html#ac0291800199287b03da511b582d4dd88":[5,0,0,4,6,56],
-"test__flows_8cpp.html#ac0e676ced6e49071bcbe84030643ca45":[5,0,0,4,6,41]
+"test__flows_8cpp.html#ab54e439bd3399d5b0a9bf5a315b1e2d0":[5,0,0,4,6,12]
 };

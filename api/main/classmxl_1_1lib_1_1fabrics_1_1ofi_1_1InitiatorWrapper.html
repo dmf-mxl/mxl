@@ -147,7 +147,7 @@ Private Attributes</h2></td></tr>
 <div class="textblock"><p>A wrapper around <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Initiator.html" title="Abstract base class for Initiator implementations.">Initiator</a> implementations. </p>
 <p>This wrapper creates an unspecified initiator that can be configured for a specific type by calling the <a class="el" href="#a4770be6e6380c6121b8ea55138385100" title="Set up the initiator with the specified configuration.">setup()</a> method. </p>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8hpp_source.html#l00120">120</a> of file <a class="el" href="Initiator_8hpp_source.html">Initiator.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Initiator_8hpp_source.html#l00119">119</a> of file <a class="el" href="Initiator_8hpp_source.html">Initiator.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a4739e7e2a25f3b7a80ee02b8d61b6092" name="a4739e7e2a25f3b7a80ee02b8d61b6092"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4739e7e2a25f3b7a80ee02b8d61b6092">&#9670;&#160;</a></span>~InitiatorWrapper()</h2>
@@ -166,11 +166,11 @@ Private Attributes</h2></td></tr>
 
 <p>Shut down the underlying initiator before it is destroyed. </p>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00017">17</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   18</span>    {</div>
-<div class="line"><span class="lineno">   19</span>        <a class="code hl_function" href="#ae2246cff75ee57239d384b74688eae93">destroyInner</a>();</div>
-<div class="line"><span class="lineno">   20</span>    }</div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1InitiatorWrapper_html_ae2246cff75ee57239d384b74688eae93"><div class="ttname"><a href="#ae2246cff75ee57239d384b74688eae93">mxl::lib::fabrics::ofi::InitiatorWrapper::destroyInner</a></div><div class="ttdeci">void destroyInner() noexcept</div><div class="ttdoc">Shut down and destroy the underlying initiator. Errors are logged, because this runs in the destructo...</div><div class="ttdef"><b>Definition</b> <a href="Initiator_8cpp_source.html#l00022">Initiator.cpp:22</a></div></div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00068">68</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   69</span>    {</div>
+<div class="line"><span class="lineno">   70</span>        <a class="code hl_function" href="#ae2246cff75ee57239d384b74688eae93">destroyInner</a>();</div>
+<div class="line"><span class="lineno">   71</span>    }</div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1InitiatorWrapper_html_ae2246cff75ee57239d384b74688eae93"><div class="ttname"><a href="#ae2246cff75ee57239d384b74688eae93">mxl::lib::fabrics::ofi::InitiatorWrapper::destroyInner</a></div><div class="ttdeci">void destroyInner() noexcept</div><div class="ttdoc">Shut down and destroy the underlying initiator. Errors are logged, because this runs in the destructo...</div><div class="ttdef"><b>Definition</b> <a href="Initiator_8cpp_source.html#l00073">Initiator.cpp:73</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -193,17 +193,17 @@ Private Attributes</h2></td></tr>
 <p>Add a target to the initiator.    </p>
 <p>The is a non-blocking operation. The local endpoint for this target will only actively start connecting to its remote counterpart when control is passed to <a class="el" href="#acb28fe766e20c95e180d0d0362411260" title="Attempts to progress execution, including connection management and data operations.">makeProgress()</a> or <a class="el" href="#a030aaa2d45ff005eab2cddb8145237ad" title="Attempts to progress execution, including connection management and data operations.">makeProgressBlocking()</a>. The local endpoint for this target will only accept write requests after the progress functions return false.    </p>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00064">64</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   65</span>    {</div>
-<div class="line"><span class="lineno">   66</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
-<div class="line"><span class="lineno">   67</span>        {</div>
-<div class="line"><span class="lineno">   68</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
-<div class="line"><span class="lineno">   69</span>        }</div>
-<div class="line"><span class="lineno">   70</span> </div>
-<div class="line"><span class="lineno">   71</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;addTarget(targetInfo);</div>
-<div class="line"><span class="lineno">   72</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00115">115</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  116</span>    {</div>
+<div class="line"><span class="lineno">  117</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
+<div class="line"><span class="lineno">  118</span>        {</div>
+<div class="line"><span class="lineno">  119</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
+<div class="line"><span class="lineno">  120</span>        }</div>
+<div class="line"><span class="lineno">  121</span> </div>
+<div class="line"><span class="lineno">  122</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;addTarget(targetInfo);</div>
+<div class="line"><span class="lineno">  123</span>    }</div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception_html_ae25fba4f94c98ae0be85ca0c2d49eb34"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">mxl::lib::fabrics::ofi::Exception::invalidState</a></div><div class="ttdeci">static Exception invalidState(fmt::format_string&lt; T... &gt; fmt, T &amp;&amp;... args)</div><div class="ttdoc">Make an MXL_ERR_INVALID_STATE exception.</div><div class="ttdef"><b>Definition</b> <a href="Exception_8hpp_source.html#l00059">Exception.hpp:59</a></div></div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1InitiatorWrapper_html_af06cdf36c6f834d3b7325e526ffd0da0"><div class="ttname"><a href="#af06cdf36c6f834d3b7325e526ffd0da0">mxl::lib::fabrics::ofi::InitiatorWrapper::_inner</a></div><div class="ttdeci">std::unique_ptr&lt; Initiator &gt; _inner</div><div class="ttdef"><b>Definition</b> <a href="Initiator_8hpp_source.html#l00186">Initiator.hpp:186</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1InitiatorWrapper_html_af06cdf36c6f834d3b7325e526ffd0da0"><div class="ttname"><a href="#af06cdf36c6f834d3b7325e526ffd0da0">mxl::lib::fabrics::ofi::InitiatorWrapper::_inner</a></div><div class="ttdeci">std::unique_ptr&lt; Initiator &gt; _inner</div><div class="ttdef"><b>Definition</b> <a href="Initiator_8hpp_source.html#l00185">Initiator.hpp:185</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -232,24 +232,24 @@ Private Attributes</h2></td></tr>
 
 <p>Shut down and destroy the underlying initiator. Errors are logged, because this runs in the destructor. </p>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00022">22</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   23</span>    {</div>
-<div class="line"><span class="lineno">   24</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
-<div class="line"><span class="lineno">   25</span>        {</div>
-<div class="line"><span class="lineno">   26</span>            <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">   27</span>        }</div>
-<div class="line"><span class="lineno">   28</span> </div>
-<div class="line"><span class="lineno">   29</span>        <span class="keywordflow">try</span></div>
-<div class="line"><span class="lineno">   30</span>        {</div>
-<div class="line"><span class="lineno">   31</span>            <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;shutdown();</div>
-<div class="line"><span class="lineno">   32</span>        }</div>
-<div class="line"><span class="lineno">   33</span>        <span class="keywordflow">catch</span> (std::exception <span class="keyword">const</span>&amp; e)</div>
-<div class="line"><span class="lineno">   34</span>        {</div>
-<div class="line"><span class="lineno">   35</span>            <a class="code hl_define" href="Logging_8hpp.html#ac235c0b6be0299ec9671f7bd4551b0ad">MXL_ERROR</a>(<span class="stringliteral">&quot;Failed to shut down the initiator: {}&quot;</span>, e.what());</div>
-<div class="line"><span class="lineno">   36</span>        }</div>
-<div class="line"><span class="lineno">   37</span> </div>
-<div class="line"><span class="lineno">   38</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>.reset();</div>
-<div class="line"><span class="lineno">   39</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00073">73</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   74</span>    {</div>
+<div class="line"><span class="lineno">   75</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
+<div class="line"><span class="lineno">   76</span>        {</div>
+<div class="line"><span class="lineno">   77</span>            <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">   78</span>        }</div>
+<div class="line"><span class="lineno">   79</span> </div>
+<div class="line"><span class="lineno">   80</span>        <span class="keywordflow">try</span></div>
+<div class="line"><span class="lineno">   81</span>        {</div>
+<div class="line"><span class="lineno">   82</span>            <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;shutdown();</div>
+<div class="line"><span class="lineno">   83</span>        }</div>
+<div class="line"><span class="lineno">   84</span>        <span class="keywordflow">catch</span> (std::exception <span class="keyword">const</span>&amp; e)</div>
+<div class="line"><span class="lineno">   85</span>        {</div>
+<div class="line"><span class="lineno">   86</span>            <a class="code hl_define" href="Logging_8hpp.html#ac235c0b6be0299ec9671f7bd4551b0ad">MXL_ERROR</a>(<span class="stringliteral">&quot;Failed to shut down the initiator: {}&quot;</span>, e.what());</div>
+<div class="line"><span class="lineno">   87</span>        }</div>
+<div class="line"><span class="lineno">   88</span> </div>
+<div class="line"><span class="lineno">   89</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>.reset();</div>
+<div class="line"><span class="lineno">   90</span>    }</div>
 <div class="ttc" id="aLogging_8hpp_html_ac235c0b6be0299ec9671f7bd4551b0ad"><div class="ttname"><a href="Logging_8hpp.html#ac235c0b6be0299ec9671f7bd4551b0ad">MXL_ERROR</a></div><div class="ttdeci">#define MXL_ERROR(...)</div><div class="ttdef"><b>Definition</b> <a href="Logging_8hpp_source.html#l00067">Logging.hpp:67</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -286,10 +286,10 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1InitiatorWrapper.html" title="A wrapper around Initiator implementations.">InitiatorWrapper</a> underlying the given <a class="el" href="fabrics_8h.html#ab38bc4c19ad258ed483a612710b13d50">mxlFabricsInitiator</a>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00041">41</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   42</span>    {</div>
-<div class="line"><span class="lineno">   43</span>        <span class="keywordflow">return</span> <span class="keyword">reinterpret_cast&lt;</span>InitiatorWrapper*<span class="keyword">&gt;</span>(api);</div>
-<div class="line"><span class="lineno">   44</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00092">92</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   93</span>    {</div>
+<div class="line"><span class="lineno">   94</span>        <span class="keywordflow">return</span> <span class="keyword">reinterpret_cast&lt;</span>InitiatorWrapper*<span class="keyword">&gt;</span>(api);</div>
+<div class="line"><span class="lineno">   95</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -311,15 +311,15 @@ Private Attributes</h2></td></tr>
 <p>Attempts to progress execution, including connection management and data operations.    </p>
 <p>This is the non-blocking version of the progress function.    </p>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00115">115</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  116</span>    {</div>
-<div class="line"><span class="lineno">  117</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
-<div class="line"><span class="lineno">  118</span>        {</div>
-<div class="line"><span class="lineno">  119</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
-<div class="line"><span class="lineno">  120</span>        }</div>
-<div class="line"><span class="lineno">  121</span> </div>
-<div class="line"><span class="lineno">  122</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;makeProgress();</div>
-<div class="line"><span class="lineno">  123</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00166">166</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  167</span>    {</div>
+<div class="line"><span class="lineno">  168</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
+<div class="line"><span class="lineno">  169</span>        {</div>
+<div class="line"><span class="lineno">  170</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
+<div class="line"><span class="lineno">  171</span>        }</div>
+<div class="line"><span class="lineno">  172</span> </div>
+<div class="line"><span class="lineno">  173</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;makeProgress();</div>
+<div class="line"><span class="lineno">  174</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -341,15 +341,15 @@ Private Attributes</h2></td></tr>
 <p>Attempts to progress execution, including connection management and data operations.    </p>
 <p>This is the blocking version of the progress function.    </p>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00125">125</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  126</span>    {</div>
-<div class="line"><span class="lineno">  127</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
-<div class="line"><span class="lineno">  128</span>        {</div>
-<div class="line"><span class="lineno">  129</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
-<div class="line"><span class="lineno">  130</span>        }</div>
-<div class="line"><span class="lineno">  131</span> </div>
-<div class="line"><span class="lineno">  132</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;makeProgressBlocking(timeout);</div>
-<div class="line"><span class="lineno">  133</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00176">176</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  177</span>    {</div>
+<div class="line"><span class="lineno">  178</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
+<div class="line"><span class="lineno">  179</span>        {</div>
+<div class="line"><span class="lineno">  180</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
+<div class="line"><span class="lineno">  181</span>        }</div>
+<div class="line"><span class="lineno">  182</span> </div>
+<div class="line"><span class="lineno">  183</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;makeProgressBlocking(timeout);</div>
+<div class="line"><span class="lineno">  184</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -371,15 +371,15 @@ Private Attributes</h2></td></tr>
 <p>Remove a target from the initiator.    </p>
 <p>This is a non-blocking operation. The target is only removed after <a class="el" href="#acb28fe766e20c95e180d0d0362411260" title="Attempts to progress execution, including connection management and data operations.">makeProgress()</a> or <a class="el" href="#a030aaa2d45ff005eab2cddb8145237ad" title="Attempts to progress execution, including connection management and data operations.">makeProgressBlocking()</a> returns false.    </p>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00074">74</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   75</span>    {</div>
-<div class="line"><span class="lineno">   76</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
-<div class="line"><span class="lineno">   77</span>        {</div>
-<div class="line"><span class="lineno">   78</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
-<div class="line"><span class="lineno">   79</span>        }</div>
-<div class="line"><span class="lineno">   80</span> </div>
-<div class="line"><span class="lineno">   81</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;removeTarget(targetInfo);</div>
-<div class="line"><span class="lineno">   82</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00125">125</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  126</span>    {</div>
+<div class="line"><span class="lineno">  127</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
+<div class="line"><span class="lineno">  128</span>        {</div>
+<div class="line"><span class="lineno">  129</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
+<div class="line"><span class="lineno">  130</span>        }</div>
+<div class="line"><span class="lineno">  131</span> </div>
+<div class="line"><span class="lineno">  132</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;removeTarget(targetInfo);</div>
+<div class="line"><span class="lineno">  133</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -412,21 +412,20 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00051">51</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   52</span>    {</div>
-<div class="line"><span class="lineno">   53</span>        <a class="code hl_function" href="#ae2246cff75ee57239d384b74688eae93">destroyInner</a>();</div>
-<div class="line"><span class="lineno">   54</span> </div>
-<div class="line"><span class="lineno">   55</span>        <span class="keyword">auto</span> <span class="keyword">const</span> [info, provierConfig] = <a class="code hl_function" href="namespacemxl_1_1lib_1_1fabrics_1_1ofi.html#a518e53ff7801d8b30edbab91f8a9f779">selectSourceInterface</a>(config.interface, <span class="comment">/* target */</span> <span class="keyword">false</span>);</div>
-<div class="line"><span class="lineno">   56</span>        <span class="keywordflow">switch</span> (info.view().endpointType())</div>
-<div class="line"><span class="lineno">   57</span>        {</div>
-<div class="line"><span class="lineno">   58</span>            <span class="keywordflow">case</span> FI_EP_MSG: <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a> = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RCInitiator.html#abd2de61fc2a71eb175b012e089a16be2">RCInitiator::setup</a>(config, info.view(), options); <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">   59</span>            <span class="keywordflow">case</span> FI_EP_RDM: <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a> = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiator.html#a6a46b00c551738a0f8462ede338cb7bf">RDMInitiator::setup</a>(config, info.view(), options); <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">   60</span>            <span class="keywordflow">default</span>:        <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;unsupported endpoint type&quot;</span>);</div>
-<div class="line"><span class="lineno">   61</span>        }</div>
-<div class="line"><span class="lineno">   62</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00102">102</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  103</span>    {</div>
+<div class="line"><span class="lineno">  104</span>        <a class="code hl_function" href="#ae2246cff75ee57239d384b74688eae93">destroyInner</a>();</div>
+<div class="line"><span class="lineno">  105</span> </div>
+<div class="line"><span class="lineno">  106</span>        <span class="keyword">auto</span> <span class="keyword">const</span> [info, providerConfig] = selectInitiatorSourceInterface(config);</div>
+<div class="line"><span class="lineno">  107</span>        <span class="keywordflow">switch</span> (info.view().endpointType())</div>
+<div class="line"><span class="lineno">  108</span>        {</div>
+<div class="line"><span class="lineno">  109</span>            <span class="keywordflow">case</span> FI_EP_MSG: <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a> = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RCInitiator.html#abd2de61fc2a71eb175b012e089a16be2">RCInitiator::setup</a>(config, info.view(), options); <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  110</span>            <span class="keywordflow">case</span> FI_EP_RDM: <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a> = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiator.html#a6a46b00c551738a0f8462ede338cb7bf">RDMInitiator::setup</a>(config, info.view(), options); <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  111</span>            <span class="keywordflow">default</span>:        <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;unsupported endpoint type&quot;</span>);</div>
+<div class="line"><span class="lineno">  112</span>        }</div>
+<div class="line"><span class="lineno">  113</span>    }</div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1RCInitiator_html_abd2de61fc2a71eb175b012e089a16be2"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RCInitiator.html#abd2de61fc2a71eb175b012e089a16be2">mxl::lib::fabrics::ofi::RCInitiator::setup</a></div><div class="ttdeci">static std::unique_ptr&lt; RCInitiator &gt; setup(mxlFabricsInitiatorConfig const &amp;config, FabricInfoView info, InitiatorSetupOptions const &amp;options={})</div><div class="ttdoc">Set up a fresh initiator without any targets assigned to it.</div><div class="ttdef"><b>Definition</b> <a href="RCInitiator_8cpp_source.html#l00316">RCInitiator.cpp:316</a></div></div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiator_html_a6a46b00c551738a0f8462ede338cb7bf"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RDMInitiator.html#a6a46b00c551738a0f8462ede338cb7bf">mxl::lib::fabrics::ofi::RDMInitiator::setup</a></div><div class="ttdeci">static std::unique_ptr&lt; RDMInitiator &gt; setup(mxlFabricsInitiatorConfig const &amp;config, FabricInfoView info, InitiatorSetupOptions const &amp;options={})</div><div class="ttdoc">Set up a new RDMInitiator.</div><div class="ttdef"><b>Definition</b> <a href="RDMInitiator_8cpp_source.html#l00163">RDMInitiator.cpp:163</a></div></div>
-<div class="ttc" id="anamespacemxl_1_1lib_1_1fabrics_1_1ofi_html_a518e53ff7801d8b30edbab91f8a9f779"><div class="ttname"><a href="namespacemxl_1_1lib_1_1fabrics_1_1ofi.html#a518e53ff7801d8b30edbab91f8a9f779">mxl::lib::fabrics::ofi::selectSourceInterface</a></div><div class="ttdeci">std::pair&lt; FabricInfo, ProviderConfig &gt; selectSourceInterface(::mxlFabricsInterfaceConfig const &amp;interfaceConfig, bool isTarget)</div><div class="ttdef"><b>Definition</b> <a href="FabricInterfaceProbe_8cpp_source.html#l00164">FabricInterfaceProbe.cpp:164</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -456,10 +455,10 @@ Private Attributes</h2></td></tr>
 <p>Convert this <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1InitiatorWrapper.html" title="A wrapper around Initiator implementations.">InitiatorWrapper</a> to its API representation. </p>
 <dl class="section return"><dt>Returns</dt><dd>The <a class="el" href="fabrics_8h.html#ab38bc4c19ad258ed483a612710b13d50">mxlFabricsInitiator</a> representing this <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1InitiatorWrapper.html" title="A wrapper around Initiator implementations.">InitiatorWrapper</a>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00046">46</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   47</span>    {</div>
-<div class="line"><span class="lineno">   48</span>        <span class="keywordflow">return</span> <span class="keyword">reinterpret_cast&lt;</span><a class="code hl_typedef" href="fabrics_8h.html#ab38bc4c19ad258ed483a612710b13d50">mxlFabricsInitiator</a><span class="keyword">&gt;</span>(<span class="keyword">this</span>);</div>
-<div class="line"><span class="lineno">   49</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00097">97</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   98</span>    {</div>
+<div class="line"><span class="lineno">   99</span>        <span class="keywordflow">return</span> <span class="keyword">reinterpret_cast&lt;</span><a class="code hl_typedef" href="fabrics_8h.html#ab38bc4c19ad258ed483a612710b13d50">mxlFabricsInitiator</a><span class="keyword">&gt;</span>(<span class="keyword">this</span>);</div>
+<div class="line"><span class="lineno">  100</span>    }</div>
 <div class="ttc" id="afabrics_8h_html_ab38bc4c19ad258ed483a612710b13d50"><div class="ttname"><a href="fabrics_8h.html#ab38bc4c19ad258ed483a612710b13d50">mxlFabricsInitiator</a></div><div class="ttdeci">struct mxlFabricsInitiator_t * mxlFabricsInitiator</div><div class="ttdef"><b>Definition</b> <a href="fabrics_8h_source.html#l00044">fabrics.h:44</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -499,15 +498,15 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00084">84</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   85</span>    {</div>
-<div class="line"><span class="lineno">   86</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
-<div class="line"><span class="lineno">   87</span>        {</div>
-<div class="line"><span class="lineno">   88</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
-<div class="line"><span class="lineno">   89</span>        }</div>
-<div class="line"><span class="lineno">   90</span> </div>
-<div class="line"><span class="lineno">   91</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;transferGrain(grainIndex, startSlice, endSlice);</div>
-<div class="line"><span class="lineno">   92</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00135">135</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  136</span>    {</div>
+<div class="line"><span class="lineno">  137</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
+<div class="line"><span class="lineno">  138</span>        {</div>
+<div class="line"><span class="lineno">  139</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
+<div class="line"><span class="lineno">  140</span>        }</div>
+<div class="line"><span class="lineno">  141</span> </div>
+<div class="line"><span class="lineno">  142</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;transferGrain(grainIndex, startSlice, endSlice);</div>
+<div class="line"><span class="lineno">  143</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -564,15 +563,15 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00094">94</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   96</span>    {</div>
-<div class="line"><span class="lineno">   97</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
-<div class="line"><span class="lineno">   98</span>        {</div>
-<div class="line"><span class="lineno">   99</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
-<div class="line"><span class="lineno">  100</span>        }</div>
-<div class="line"><span class="lineno">  101</span> </div>
-<div class="line"><span class="lineno">  102</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;transferGrainToTarget(targetId, localIndex, remoteIndex, payloadOffset, startSlice, endSlice);</div>
-<div class="line"><span class="lineno">  103</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00145">145</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  147</span>    {</div>
+<div class="line"><span class="lineno">  148</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
+<div class="line"><span class="lineno">  149</span>        {</div>
+<div class="line"><span class="lineno">  150</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
+<div class="line"><span class="lineno">  151</span>        }</div>
+<div class="line"><span class="lineno">  152</span> </div>
+<div class="line"><span class="lineno">  153</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;transferGrainToTarget(targetId, localIndex, remoteIndex, payloadOffset, startSlice, endSlice);</div>
+<div class="line"><span class="lineno">  154</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -605,15 +604,15 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00105">105</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  106</span>    {</div>
-<div class="line"><span class="lineno">  107</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
-<div class="line"><span class="lineno">  108</span>        {</div>
-<div class="line"><span class="lineno">  109</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
-<div class="line"><span class="lineno">  110</span>        }</div>
-<div class="line"><span class="lineno">  111</span> </div>
-<div class="line"><span class="lineno">  112</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;transferSamples(headIndex, <a class="code hl_function" href="namespacemxl_1_1lib.html#aa42bed8868185bee11bb32f99396c3f7">count</a>);</div>
-<div class="line"><span class="lineno">  113</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Initiator_8cpp_source.html#l00156">156</a> of file <a class="el" href="Initiator_8cpp_source.html">Initiator.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  157</span>    {</div>
+<div class="line"><span class="lineno">  158</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>)</div>
+<div class="line"><span class="lineno">  159</span>        {</div>
+<div class="line"><span class="lineno">  160</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">Exception::invalidState</a>(<span class="stringliteral">&quot;Initiator is not set up&quot;</span>);</div>
+<div class="line"><span class="lineno">  161</span>        }</div>
+<div class="line"><span class="lineno">  162</span> </div>
+<div class="line"><span class="lineno">  163</span>        <a class="code hl_variable" href="#af06cdf36c6f834d3b7325e526ffd0da0">_inner</a>-&gt;transferSamples(headIndex, <a class="code hl_function" href="namespacemxl_1_1lib.html#aa42bed8868185bee11bb32f99396c3f7">count</a>);</div>
+<div class="line"><span class="lineno">  164</span>    }</div>
 <div class="ttc" id="anamespacemxl_1_1lib_html_aa42bed8868185bee11bb32f99396c3f7"><div class="ttname"><a href="namespacemxl_1_1lib.html#aa42bed8868185bee11bb32f99396c3f7">mxl::lib::count</a></div><div class="ttdeci">std::size_t count(uuids::uuid id) const noexcept</div><div class="ttdoc">Returns the number of writers registered for flow id &#39;id&#39;.</div></div>
 </div><!-- fragment -->
 </div>
@@ -640,7 +639,7 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>The underlying initiator implementation. </p>
 
-<p class="definition">Definition at line <a class="el" href="Initiator_8hpp_source.html#l00186">186</a> of file <a class="el" href="Initiator_8hpp_source.html">Initiator.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="Initiator_8hpp_source.html#l00185">185</a> of file <a class="el" href="Initiator_8hpp_source.html">Initiator.hpp</a>.</p>
 
 </div>
 </div>

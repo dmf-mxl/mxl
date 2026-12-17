@@ -1,5 +1,11 @@
 var NAVTREEINDEX6 =
 {
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a1e5ef2e82bf5f3226a4be193f42199b2":[4,0,1,0,1,0,11,32],
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a26b612579bc8827b78540829b897452b":[3,0,1,0,1,0,11,23],
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a26b612579bc8827b78540829b897452b":[4,0,1,0,1,0,11,23],
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a28d56b72bcbc08028bcd6a3de687f317":[3,0,1,0,1,0,11,45],
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a28d56b72bcbc08028bcd6a3de687f317":[4,0,1,0,1,0,11,45],
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a34a2fa78cb53cb024fc870e64ffb2c31":[3,0,1,0,1,0,11,18],
 "classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a34a2fa78cb53cb024fc870e64ffb2c31":[4,0,1,0,1,0,11,18],
 "classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a36419592f232a43e5096210fcf7eab82":[3,0,1,0,1,0,11,5],
 "classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Endpoint.html#a36419592f232a43e5096210fcf7eab82":[4,0,1,0,1,0,11,5],
@@ -243,11 +249,5 @@ var NAVTREEINDEX6 =
 "classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#ac75d0bfc781b700630971278836c1d65":[4,0,1,0,1,0,15,9],
 "classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#ae4216e810278ca24f0964d849a653e12":[3,0,1,0,1,0,15,7],
 "classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#ae4216e810278ca24f0964d849a653e12":[4,0,1,0,1,0,15,7],
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#aeac292b7d7e1b70796c08768dffbea3b":[3,0,1,0,1,0,15,2],
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#aeac292b7d7e1b70796c08768dffbea3b":[4,0,1,0,1,0,15,2],
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#af0fb73674eb1b1c0616a64d5e14d0028":[3,0,1,0,1,0,15,0],
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#af0fb73674eb1b1c0616a64d5e14d0028":[4,0,1,0,1,0,15,0],
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricAddress.html":[3,0,1,0,1,0,16],
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricAddress.html":[4,0,1,0,1,0,16],
-"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricAddress.html#a0400200a271c0b36758e66d726ba1535":[3,0,1,0,1,0,16,10]
+"classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#aeac292b7d7e1b70796c08768dffbea3b":[3,0,1,0,1,0,15,2]
 };

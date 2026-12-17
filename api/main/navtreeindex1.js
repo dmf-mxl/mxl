@@ -108,6 +108,12 @@ var NAVTREEINDEX1 =
 "Utils_8hpp_source.html":[5,0,0,4,11],
 "VariantUtils_8hpp.html":[5,0,0,0,1,0,0,86],
 "VariantUtils_8hpp_source.html":[5,0,0,0,1,0,0,86],
+"VerbsDeviceStub_8cpp.html":[5,0,0,0,1,0,0,89],
+"VerbsDeviceStub_8cpp_source.html":[5,0,0,0,1,0,0,89],
+"VerbsDevice_8cpp.html":[5,0,0,0,1,0,0,87],
+"VerbsDevice_8cpp_source.html":[5,0,0,0,1,0,0,87],
+"VerbsDevice_8hpp.html":[5,0,0,0,1,0,0,88],
+"VerbsDevice_8hpp_source.html":[5,0,0,0,1,0,0,88],
 "all__headers_8c.html":[5,0,0,4,1],
 "all__headers_8c.html#a840291bc02cba5474a4cb46a9b9566fe":[5,0,0,4,1,0],
 "all__headers_8c_source.html":[5,0,0,4,1],
@@ -243,11 +249,5 @@ var NAVTREEINDEX1 =
 "classmxl_1_1lib_1_1EventFlowData.html":[4,0,1,0,12],
 "classmxl_1_1lib_1_1EventFlowData.html#a3f29950258d5746e7a172139b0ade7cd":[3,0,1,0,13,2],
 "classmxl_1_1lib_1_1EventFlowData.html#a3f29950258d5746e7a172139b0ade7cd":[4,0,1,0,12,2],
-"classmxl_1_1lib_1_1EventFlowData.html#a4244aef2ca7deac354da77d53ea8c9fe":[3,0,1,0,13,7],
-"classmxl_1_1lib_1_1EventFlowData.html#a4244aef2ca7deac354da77d53ea8c9fe":[4,0,1,0,12,7],
-"classmxl_1_1lib_1_1EventFlowData.html#a4b72a2cc8e7bd6a3c513b8b11889ca29":[3,0,1,0,13,6],
-"classmxl_1_1lib_1_1EventFlowData.html#a4b72a2cc8e7bd6a3c513b8b11889ca29":[4,0,1,0,12,6],
-"classmxl_1_1lib_1_1EventFlowData.html#a6d9495083a02eb9e2ad8952fc9985dfb":[3,0,1,0,13,0],
-"classmxl_1_1lib_1_1EventFlowData.html#a6d9495083a02eb9e2ad8952fc9985dfb":[4,0,1,0,12,0],
-"classmxl_1_1lib_1_1EventFlowData.html#a97191b1967cd0de7a8acd3779b1e905e":[3,0,1,0,13,5]
+"classmxl_1_1lib_1_1EventFlowData.html#a4244aef2ca7deac354da77d53ea8c9fe":[3,0,1,0,13,7]
 };

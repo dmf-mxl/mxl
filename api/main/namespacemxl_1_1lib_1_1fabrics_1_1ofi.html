@@ -293,6 +293,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a2d405498d17ddd8c3c5322af6e3436fa" id="r_a2d405498d17ddd8c3c5322af6e3436fa"><td class="memItemLeft" align="right" valign="top">std::pair&lt; <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1MxlRegions.html">MxlRegions</a>, <a class="el" href="#a8624a44dd7bc7063688da652483dae6b">InnerRegions</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d405498d17ddd8c3c5322af6e3436fa">getHostRegionGroups</a> ()</td></tr>
 <tr class="memitem:a5469b9f8e014afd69a44e962f6af315d" id="r_a5469b9f8e014afd69a44e962f6af315d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1MxlRegions.html">MxlRegions</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5469b9f8e014afd69a44e962f6af315d">getMxlRegions</a> (std::vector&lt; std::vector&lt; std::uint8_t &gt; &gt; const &amp;innerRegions, <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1DataLayout.html">DataLayout</a> dataLayout=<a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1DataLayout.html#ad49b1dcc5075a8800c157248e42ae0a6">DataLayout::fromDiscrete</a>({8, 0, 0, 0}, 1))</td></tr>
 <tr class="memitem:a6c02f837b8e11f287edd2a8f09a1dbd1" id="r_a6c02f837b8e11f287edd2a8f09a1dbd1"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c02f837b8e11f287edd2a8f09a1dbd1">interfaceCapsString</a> (std::uint64_t caps)</td></tr>
+<tr class="memitem:af45d64d9ea6897036bbe072d8208c308" id="r_af45d64d9ea6897036bbe072d8208c308"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af45d64d9ea6897036bbe072d8208c308">maxSampleTransferIovCount</a> (<a class="el" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1DataLayout_1_1Continuous.html">DataLayout::Continuous</a> const  &amp;layout) noexcept</td></tr>
+<tr class="memdesc:af45d64d9ea6897036bbe072d8208c308"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the largest scatter-gather list that <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMASampleEgressProtocol.html#a4bff15f5b28f8cf4456ae7222f67ac02" title="Transfer samples to a remote target.">RMASampleEgressProtocol::transferSamples()</a> builds for a layout.  <br /></td></tr>
 <tr class="memitem:afe438651e7e6c34c84ed45220fdadf73" id="r_afe438651e7e6c34c84ed45220fdadf73"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a392e550a79c8db4726aeebe65da5dc9e">FabricAddressFormat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe438651e7e6c34c84ed45220fdadf73">mustConvertAddressFormat</a> (std::uint32_t fiAddrFormat)</td></tr>
 <tr class="memdesc:afe438651e7e6c34c84ed45220fdadf73"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert from libfabric address format value to <a class="el" href="#a392e550a79c8db4726aeebe65da5dc9e">FabricAddressFormat</a> Never returns <a class="el" href="#a392e550a79c8db4726aeebe65da5dc9ea6bce6a0aeb20df3992a0e73d1e28c479">FabricAddressFormat::Unspec</a>, and throws InvalidArgument instead.  <br /></td></tr>
 <tr class="memitem:aa1252d750dfc283633baffee8cf46d0d" id="r_aa1252d750dfc283633baffee8cf46d0d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1MxlRegions.html">MxlRegions</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1252d750dfc283633baffee8cf46d0d">mxlFabricsRegionsFromFlow</a> (<a class="el" href="classmxl_1_1lib_1_1FlowData.html">FlowData</a> const  &amp;flow)</td></tr>
@@ -316,6 +318,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:aad4aae43cc2f7818e0986173e85b1cd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a provider name string, and return the enum value.  <br /></td></tr>
 <tr class="memitem:af8c499cdc80aa460d8334bec4182fa2b" id="r_af8c499cdc80aa460d8334bec4182fa2b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="fabrics_8h.html#a45cf22d775c9e5bed8f3748b0278b011">mxlFabricsProvider</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8c499cdc80aa460d8334bec4182fa2b">providerToAPI</a> (<a class="el" href="#af4c65c9e8976cf4c6c059bd14589c579">Provider</a> provider) noexcept</td></tr>
 <tr class="memdesc:af8c499cdc80aa460d8334bec4182fa2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert between external and internal versions of this type.  <br /></td></tr>
+<tr class="memitem:af65fe6eb448a9c0e8ea943a8d7f3c2db" id="r_af65fe6eb448a9c0e8ea943a8d7f3c2db"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af65fe6eb448a9c0e8ea943a8d7f3c2db">queryVerbsMaxSge</a> (std::string const  &amp;deviceName)</td></tr>
+<tr class="memdesc:af65fe6eb448a9c0e8ea943a8d7f3c2db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query libibverbs for the maximum number of scatter-gather entries per work request of a device.  <br /></td></tr>
 <tr class="memitem:a5c6ba942359a4b2c0235d76df87bf402" id="r_a5c6ba942359a4b2c0235d76df87bf402"><td class="memItemLeft" align="right" valign="top">::fi_info *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c6ba942359a4b2c0235d76df87bf402">raw</a> () noexcept</td></tr>
 <tr class="memdesc:a5c6ba942359a4b2c0235d76df87bf402"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the raw ::fi_info object managed by this FabricInfo instance.  <br /></td></tr>
 <tr class="memitem:af41975e725ddc3b08cf9df23493bb45d" id="r_af41975e725ddc3b08cf9df23493bb45d"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#a188f54b5d1a88b7ea4a3283314184239">QueueReadMode</a> qrm&gt; </td></tr>
@@ -332,7 +336,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:ad2dd03922dd2810783f7abc29ffc369c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select an appropriate egress protocol based on the data layout.  <br /></td></tr>
 <tr class="memitem:acaf41e0e0b9579f9f197543e66df1eef" id="r_acaf41e0e0b9579f9f197543e66df1eef"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1IngressProtocol.html">IngressProtocol</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acaf41e0e0b9579f9f197543e66df1eef">selectIngressProtocol</a> (<a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1DataLayout.html">DataLayout</a> const  &amp;layout, std::vector&lt; <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Region.html">Region</a> &gt; regions, std::uint32_t maxSyncBatchSize)</td></tr>
 <tr class="memdesc:acaf41e0e0b9579f9f197543e66df1eef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select an appropriate ingress protocol based on the data layout.  <br /></td></tr>
-<tr class="memitem:a518e53ff7801d8b30edbab91f8a9f779" id="r_a518e53ff7801d8b30edbab91f8a9f779"><td class="memItemLeft" align="right" valign="top">std::pair&lt; <a class="el" href="#a1e9ed43cf940eb0bba9fb2dab526b8b7">FabricInfo</a>, <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderConfig.html">ProviderConfig</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a518e53ff7801d8b30edbab91f8a9f779">selectSourceInterface</a> (<a class="el" href="fabrics_8h.html#aeff42164f04f0eb511ec56c06fd0ad1c">::mxlFabricsInterfaceConfig</a> const &amp;interfaceConfig, bool isTarget)</td></tr>
+<tr class="memitem:a6e09a0bc282e902ad873bd60f7ef3b6b" id="r_a6e09a0bc282e902ad873bd60f7ef3b6b"><td class="memItemLeft" align="right" valign="top">std::pair&lt; <a class="el" href="#a1e9ed43cf940eb0bba9fb2dab526b8b7">FabricInfo</a>, <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderConfig.html">ProviderConfig</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e09a0bc282e902ad873bd60f7ef3b6b">selectSourceInterface</a> (<a class="el" href="fabrics_8h.html#aeff42164f04f0eb511ec56c06fd0ad1c">::mxlFabricsInterfaceConfig</a> const &amp;interfaceConfig, bool isTarget, std::optional&lt; std::size_t &gt; txIovLimit)</td></tr>
 <tr class="memitem:a0570ab32e149571fae537a3196d37bca" id="r_a0570ab32e149571fae537a3196d37bca"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0570ab32e149571fae537a3196d37bca">setDeviceId</a> (::fi_mr_attr &amp;attr, <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Region_1_1Location.html">Region::Location</a> loc)</td></tr>
 <tr class="memitem:aae42d185105d39e78a018468faf69258" id="r_aae42d185105d39e78a018468faf69258"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae42d185105d39e78a018468faf69258">setValidSlicesForGrain</a> (std::vector&lt; <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Region.html">Region</a> &gt; const &amp;regions, std::uint16_t slot, std::uint16_t validSlices)</td></tr>
 <tr class="memitem:a11b506ea58fb392f8285d03c8ed27b4c" id="r_a11b506ea58fb392f8285d03c8ed27b4c"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1LocalRegion.html">LocalRegion</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11b506ea58fb392f8285d03c8ed27b4c">toLocal</a> (std::vector&lt; <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RegisteredRegion.html">RegisteredRegion</a> &gt; const &amp;groups) noexcept</td></tr>
@@ -1085,7 +1089,7 @@ template&lt;typename F, typename... T&gt; </div>
 <div class="line"><span class="lineno">   48</span>        <span class="keyword">auto</span> providerConfig = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderConfig.html#a7e769e042877004085cc807889f77cdc">ProviderConfig::tcp</a>(<span class="keyword">false</span>, std::nullopt);</div>
 <div class="line"><span class="lineno">   49</span>        <span class="keyword">auto</span> fabricAddress = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricAddress.html#a0400200a271c0b36758e66d726ba1535">FabricAddress::parse</a>(<a class="code hl_enumvalue" href="#af4c65c9e8976cf4c6c059bd14589c579ab136ef5f6a01d816991fe3cf7a6ac763">Provider::TCP</a>, <span class="stringliteral">&quot;127.0.0.1&quot;</span>, <span class="stringliteral">&quot;1111&quot;</span>);</div>
 <div class="line"><span class="lineno">   50</span> </div>
-<div class="line"><span class="lineno">   51</span>        <span class="keyword">auto</span> infoList = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoList.html#a9ca435125acc2503a209ecabe5bab190">FabricInfoList::getSourceInterfaces</a>(providerConfig, fabricAddress);</div>
+<div class="line"><span class="lineno">   51</span>        <span class="keyword">auto</span> infoList = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoList.html#ae5de53e916d03393496ad26268de1a1d">FabricInfoList::getSourceInterfaces</a>(providerConfig, fabricAddress);</div>
 <div class="line"><span class="lineno">   52</span>        <span class="keyword">auto</span> info = *infoList.begin();</div>
 <div class="line"><span class="lineno">   53</span> </div>
 <div class="line"><span class="lineno">   54</span>        <span class="keyword">auto</span> fabric = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#a4d50284f919c7d58a82a67a1593e9527">Fabric::open</a>(info);</div>
@@ -1113,7 +1117,7 @@ template&lt;typename F, typename... T&gt; </div>
 <div class="line"><span class="lineno">   76</span>    }</div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1Domain_html_a739923db80d5ef0e024caa762df34ea1"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Domain.html#a739923db80d5ef0e024caa762df34ea1">mxl::lib::fabrics::ofi::Domain::open</a></div><div class="ttdeci">static std::shared_ptr&lt; Domain &gt; open(std::shared_ptr&lt; Fabric &gt; fabric)</div><div class="ttdoc">Open a new domain associated with the specified fabric.</div><div class="ttdef"><b>Definition</b> <a href="Domain_8cpp_source.html#l00030">Domain.cpp:30</a></div></div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricAddress_html_a0400200a271c0b36758e66d726ba1535"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricAddress.html#a0400200a271c0b36758e66d726ba1535">mxl::lib::fabrics::ofi::FabricAddress::parse</a></div><div class="ttdeci">static FabricAddress parse(Provider provider, std::optional&lt; std::string &gt; node, std::optional&lt; std::string &gt; service)</div><div class="ttdoc">Parse a node/service pair into a typed address for the given provider.</div><div class="ttdef"><b>Definition</b> <a href="FabricAddress_8cpp_source.html#l00394">FabricAddress.cpp:394</a></div></div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoList_html_a9ca435125acc2503a209ecabe5bab190"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoList.html#a9ca435125acc2503a209ecabe5bab190">mxl::lib::fabrics::ofi::FabricInfoList::getSourceInterfaces</a></div><div class="ttdeci">static FabricInfoList getSourceInterfaces(ProviderConfig const &amp;providerConfig, std::optional&lt; FabricAddress &gt; const &amp;sourceAddress)</div><div class="ttdoc">Calls fi_getinfo with FI_SOURCE to get source interface information. Uses hints derived from the prov...</div><div class="ttdef"><b>Definition</b> <a href="FabricInfo_8cpp_source.html#l00180">FabricInfo.cpp:180</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoList_html_ae5de53e916d03393496ad26268de1a1d"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoList.html#ae5de53e916d03393496ad26268de1a1d">mxl::lib::fabrics::ofi::FabricInfoList::getSourceInterfaces</a></div><div class="ttdeci">static FabricInfoList getSourceInterfaces(ProviderConfig const &amp;providerConfig, std::optional&lt; FabricAddress &gt; const &amp;sourceAddress, std::optional&lt; std::size_t &gt; txIovLimit=std::nullopt)</div><div class="ttdoc">Calls fi_getinfo with FI_SOURCE to get source interface information. Uses hints derived from the prov...</div><div class="ttdef"><b>Definition</b> <a href="FabricInfo_8cpp_source.html#l00180">FabricInfo.cpp:180</a></div></div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric_html_a4d50284f919c7d58a82a67a1593e9527"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Fabric.html#a4d50284f919c7d58a82a67a1593e9527">mxl::lib::fabrics::ofi::Fabric::open</a></div><div class="ttdeci">static std::shared_ptr&lt; Fabric &gt; open(FabricInfoView info)</div><div class="ttdoc">Open a fabric object based on the provided FabricInfoView.</div><div class="ttdef"><b>Definition</b> <a href="Fabric_8cpp_source.html#l00015">Fabric.cpp:15</a></div></div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderConfig_html_a7e769e042877004085cc807889f77cdc"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderConfig.html#a7e769e042877004085cc807889f77cdc">mxl::lib::fabrics::ofi::ProviderConfig::tcp</a></div><div class="ttdeci">static ProviderConfig tcp(bool isTarget, std::optional&lt; ProviderCapabilities &gt; capabilities)</div><div class="ttdef"><b>Definition</b> <a href="ProviderConfig_8cpp_source.html#l00070">ProviderConfig.cpp:70</a></div></div>
 </div><!-- fragment -->
@@ -1321,6 +1325,38 @@ template&lt;typename F, typename... T&gt; </div>
 <div class="ttc" id="afabrics_8h_html_a5522ee3c58b0ba511646ddf062b7b90ba38e4ca9e01ff428de484d43c9afaf42d"><div class="ttname"><a href="fabrics_8h.html#a5522ee3c58b0ba511646ddf062b7b90ba38e4ca9e01ff428de484d43c9afaf42d">MXL_FABRICS_IFACE_CAP_SEND_RECEIVE</a></div><div class="ttdeci">@ MXL_FABRICS_IFACE_CAP_SEND_RECEIVE</div><div class="ttdef"><b>Definition</b> <a href="fabrics_8h_source.html#l00080">fabrics.h:80</a></div></div>
 <div class="ttc" id="afabrics_8h_html_a5522ee3c58b0ba511646ddf062b7b90ba5a14bf1a24d136f535d2da1d312ef40b"><div class="ttname"><a href="fabrics_8h.html#a5522ee3c58b0ba511646ddf062b7b90ba5a14bf1a24d136f535d2da1d312ef40b">MXL_FABRICS_IFACE_CAP_BLOCKING_OPERATIONS</a></div><div class="ttdeci">@ MXL_FABRICS_IFACE_CAP_BLOCKING_OPERATIONS</div><div class="ttdef"><b>Definition</b> <a href="fabrics_8h_source.html#l00078">fabrics.h:78</a></div></div>
 <div class="ttc" id="afabrics_8h_html_a5522ee3c58b0ba511646ddf062b7b90baa503a3fb2c56f8a17819aac9e2fb002c"><div class="ttname"><a href="fabrics_8h.html#a5522ee3c58b0ba511646ddf062b7b90baa503a3fb2c56f8a17819aac9e2fb002c">MXL_FABRICS_IFACE_CAP_REMOTE_WRITE</a></div><div class="ttdeci">@ MXL_FABRICS_IFACE_CAP_REMOTE_WRITE</div><div class="ttdef"><b>Definition</b> <a href="fabrics_8h_source.html#l00079">fabrics.h:79</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="af45d64d9ea6897036bbe072d8208c308" name="af45d64d9ea6897036bbe072d8208c308"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af45d64d9ea6897036bbe072d8208c308">&#9670;&#160;</a></span>maxSampleTransferIovCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t mxl::lib::fabrics::ofi::maxSampleTransferIovCount </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structmxl_1_1lib_1_1fabrics_1_1ofi_1_1DataLayout_1_1Continuous.html">DataLayout::Continuous</a> const &amp;</td>          <td class="paramname"><span class="paramname"><em>layout</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return the largest scatter-gather list that <a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMASampleEgressProtocol.html#a4bff15f5b28f8cf4456ae7222f67ac02" title="Transfer samples to a remote target.">RMASampleEgressProtocol::transferSamples()</a> builds for a layout. </p>
+
+<p class="definition">Definition at line <a class="el" href="ProtocolEgressRMA_8cpp_source.html#l00136">136</a> of file <a class="el" href="ProtocolEgressRMA_8cpp_source.html">ProtocolEgressRMA.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  137</span>    {</div>
+<div class="line"><span class="lineno">  138</span>        <span class="keywordflow">return</span> 1 + (2 * layout.channelCount);</div>
+<div class="line"><span class="lineno">  139</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1928,6 +1964,83 @@ template&lt;typename F, typename... T&gt; </div>
 </div><!-- fragment -->
 </div>
 </div>
+<a id="af65fe6eb448a9c0e8ea943a8d7f3c2db" name="af65fe6eb448a9c0e8ea943a8d7f3c2db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af65fe6eb448a9c0e8ea943a8d7f3c2db">&#9670;&#160;</a></span>queryVerbsMaxSge()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t mxl::lib::fabrics::ofi::queryVerbsMaxSge </td>
+          <td>(</td>
+          <td class="paramtype">std::string const &amp;</td>          <td class="paramname"><span class="paramname"><em>deviceName</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Query libibverbs for the maximum number of scatter-gather entries per work request of a device. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">deviceName</td><td>The ibverbs device name. For the verbs provider this is fi_info::domain_attr::name. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html" title="Custom exception type used in the fabrics library.">Exception</a></td><td>when the device is not found or cannot be queried, or when libibverbs support is not built in. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="VerbsDevice_8cpp_source.html#l00036">36</a> of file <a class="el" href="VerbsDevice_8cpp_source.html">VerbsDevice.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   37</span>    {</div>
+<div class="line"><span class="lineno">   38</span>        <span class="keyword">auto</span> deviceCount = 0;</div>
+<div class="line"><span class="lineno">   39</span>        <span class="keyword">auto</span> <span class="keyword">const</span> deviceList = std::unique_ptr&lt;::ibv_device*, DeviceListDeleter&gt;{::ibv_get_device_list(&amp;deviceCount)};</div>
+<div class="line"><span class="lineno">   40</span>        <span class="keywordflow">if</span> (!deviceList)</div>
+<div class="line"><span class="lineno">   41</span>        {</div>
+<div class="line"><span class="lineno">   42</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a75b320ec3dbba29ee0b79bca18ebf9c1">Exception::internal</a>(<span class="stringliteral">&quot;Failed to get the ibverbs device list: {}&quot;</span>, std::strerror(errno));</div>
+<div class="line"><span class="lineno">   43</span>        }</div>
+<div class="line"><span class="lineno">   44</span> </div>
+<div class="line"><span class="lineno">   45</span>        <span class="keyword">auto</span> <span class="keyword">const</span> devices = std::span{deviceList.get(), <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(deviceCount)};</div>
+<div class="line"><span class="lineno">   46</span>        <span class="keyword">auto</span> <span class="keyword">const</span> device = std::ranges::find_if(devices, [&amp;](::ibv_device* dev) { <span class="keywordflow">return</span> deviceName == ::ibv_get_device_name(dev); });</div>
+<div class="line"><span class="lineno">   47</span>        <span class="keywordflow">if</span> (device == devices.end())</div>
+<div class="line"><span class="lineno">   48</span>        {</div>
+<div class="line"><span class="lineno">   49</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#aa2cdb44583c03fabb645d75061fc26a8">Exception::notFound</a>(<span class="stringliteral">&quot;ibverbs device &#39;{}&#39; not found&quot;</span>, deviceName);</div>
+<div class="line"><span class="lineno">   50</span>        }</div>
+<div class="line"><span class="lineno">   51</span> </div>
+<div class="line"><span class="lineno">   52</span>        <span class="keyword">auto</span> <span class="keyword">const</span> context = std::unique_ptr&lt;::ibv_context, ContextDeleter&gt;{::ibv_open_device(*device)};</div>
+<div class="line"><span class="lineno">   53</span>        <span class="keywordflow">if</span> (!context)</div>
+<div class="line"><span class="lineno">   54</span>        {</div>
+<div class="line"><span class="lineno">   55</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a75b320ec3dbba29ee0b79bca18ebf9c1">Exception::internal</a>(<span class="stringliteral">&quot;Failed to open ibverbs device &#39;{}&#39;: {}&quot;</span>, deviceName, std::strerror(errno));</div>
+<div class="line"><span class="lineno">   56</span>        }</div>
+<div class="line"><span class="lineno">   57</span> </div>
+<div class="line"><span class="lineno">   58</span>        <span class="keyword">auto</span> attr = ::ibv_device_attr{};</div>
+<div class="line"><span class="lineno">   59</span>        <span class="keywordflow">if</span> (<span class="keyword">auto</span> <span class="keyword">const</span> ret = ::ibv_query_device(context.get(), &amp;attr); ret != 0)</div>
+<div class="line"><span class="lineno">   60</span>        {</div>
+<div class="line"><span class="lineno">   61</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a75b320ec3dbba29ee0b79bca18ebf9c1">Exception::internal</a>(<span class="stringliteral">&quot;Failed to query ibverbs device &#39;{}&#39;: {}&quot;</span>, deviceName, std::strerror(ret));</div>
+<div class="line"><span class="lineno">   62</span>        }</div>
+<div class="line"><span class="lineno">   63</span> </div>
+<div class="line"><span class="lineno">   64</span>        <span class="keywordflow">if</span> (attr.max_sge &lt;= 0)</div>
+<div class="line"><span class="lineno">   65</span>        {</div>
+<div class="line"><span class="lineno">   66</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a75b320ec3dbba29ee0b79bca18ebf9c1">Exception::internal</a>(<span class="stringliteral">&quot;ibverbs device &#39;{}&#39; reports an invalid max_sge of {}&quot;</span>, deviceName, attr.max_sge);</div>
+<div class="line"><span class="lineno">   67</span>        }</div>
+<div class="line"><span class="lineno">   68</span> </div>
+<div class="line"><span class="lineno">   69</span>        <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(attr.max_sge);</div>
+<div class="line"><span class="lineno">   70</span>    }</div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception_html_a75b320ec3dbba29ee0b79bca18ebf9c1"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a75b320ec3dbba29ee0b79bca18ebf9c1">mxl::lib::fabrics::ofi::Exception::internal</a></div><div class="ttdeci">static Exception internal(fmt::format_string&lt; T... &gt; fmt, T &amp;&amp;... args)</div><div class="ttdoc">Make an MXL_ERR_INTERNAL exception.</div><div class="ttdef"><b>Definition</b> <a href="Exception_8hpp_source.html#l00051">Exception.hpp:51</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception_html_aa2cdb44583c03fabb645d75061fc26a8"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#aa2cdb44583c03fabb645d75061fc26a8">mxl::lib::fabrics::ofi::Exception::notFound</a></div><div class="ttdeci">static Exception notFound(fmt::format_string&lt; T... &gt; fmt, T &amp;&amp;... args)</div><div class="ttdoc">Make an MXL_ERR_NOT_FOUND exception.</div><div class="ttdef"><b>Definition</b> <a href="Exception_8hpp_source.html#l00075">Exception.hpp:75</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="a5c6ba942359a4b2c0235d76df87bf402" name="a5c6ba942359a4b2c0235d76df87bf402"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5c6ba942359a4b2c0235d76df87bf402">&#9670;&#160;</a></span>raw()</h2>
 
@@ -2292,8 +2405,8 @@ template&lt;<a class="el" href="#a188f54b5d1a88b7ea4a3283314184239">QueueReadMod
 </div><!-- fragment -->
 </div>
 </div>
-<a id="a518e53ff7801d8b30edbab91f8a9f779" name="a518e53ff7801d8b30edbab91f8a9f779"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a518e53ff7801d8b30edbab91f8a9f779">&#9670;&#160;</a></span>selectSourceInterface()</h2>
+<a id="a6e09a0bc282e902ad873bd60f7ef3b6b" name="a6e09a0bc282e902ad873bd60f7ef3b6b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e09a0bc282e902ad873bd60f7ef3b6b">&#9670;&#160;</a></span>selectSourceInterface()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2309,7 +2422,12 @@ template&lt;<a class="el" href="#a188f54b5d1a88b7ea4a3283314184239">QueueReadMod
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>isTarget</em></span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>isTarget</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::optional&lt; std::size_t &gt;</td>          <td class="paramname"><span class="paramname"><em>txIovLimit</em></span><span class="paramdefsep"> = </span><span class="paramdefval">std::nullopt</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -2321,9 +2439,11 @@ template&lt;<a class="el" href="#a188f54b5d1a88b7ea4a3283314184239">QueueReadMod
 <p>Setup path: select a single source interface for target or initiator setup. Capabilities from <code class="param">interfaceConfig</code> are treated as requirements if no transfer capability (REMOTE_WRITE or SEND_RECEIVE) is set, REMOTE_WRITE is applied with a warning. Returns the matched fabric info and its resolved provider configuration. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">isTarget</td><td>true for target (FI_REMOTE_WRITE), false for initiator (FI_WRITE). </td></tr>
+    <tr><td class="paramname">txIovLimit</td><td>When set, requested as tx_attr-&gt;iov_limit. </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoList.html#ae5de53e916d03393496ad26268de1a1d" title="Calls fi_getinfo with FI_SOURCE to get source interface information. Uses hints derived from the prov...">FabricInfoList::getSourceInterfaces()</a> </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname"><a class="el" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a914f1612959009bf5993906b1677b6a7">Exception::noFabric</a></td><td>if no matching interface is found or capabilities are unsupported. </td></tr>
@@ -2332,40 +2452,40 @@ template&lt;<a class="el" href="#a188f54b5d1a88b7ea4a3283314184239">QueueReadMod
 </dl>
 
 <p class="definition">Definition at line <a class="el" href="FabricInterfaceProbe_8cpp_source.html#l00164">164</a> of file <a class="el" href="FabricInterfaceProbe_8cpp_source.html">FabricInterfaceProbe.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  165</span>    {</div>
-<div class="line"><span class="lineno">  166</span>        <span class="keyword">auto</span> provider = <a class="code hl_function" href="#abe76a7c765fd1831121b6f9b78db049f">providerFromAPI</a>(interfaceConfig.provider);</div>
-<div class="line"><span class="lineno">  167</span>        <span class="keywordflow">if</span> (!provider)</div>
-<div class="line"><span class="lineno">  168</span>        {</div>
-<div class="line"><span class="lineno">  169</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a0302e7afea5ec6982664237acc8559f4">Exception::invalidArgument</a>(<span class="stringliteral">&quot;invalid provider&quot;</span>);</div>
-<div class="line"><span class="lineno">  170</span>        }</div>
-<div class="line"><span class="lineno">  171</span> </div>
-<div class="line"><span class="lineno">  172</span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> transferCapsMask = std::uint64_t{<a class="code hl_enumvalue" href="fabrics_8h.html#a5522ee3c58b0ba511646ddf062b7b90baa503a3fb2c56f8a17819aac9e2fb002c">MXL_FABRICS_IFACE_CAP_REMOTE_WRITE</a> | <a class="code hl_enumvalue" href="fabrics_8h.html#a5522ee3c58b0ba511646ddf062b7b90ba38e4ca9e01ff428de484d43c9afaf42d">MXL_FABRICS_IFACE_CAP_SEND_RECEIVE</a>};</div>
-<div class="line"><span class="lineno">  173</span>        <span class="keyword">auto</span> caps = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderCapabilities.html#abe6f61b6d19d5b2f8b87d603e15281d9">ProviderCapabilities::fromAPI</a>(interfaceConfig.caps);</div>
-<div class="line"><span class="lineno">  174</span>        <span class="keywordflow">if</span> ((caps.interfaceCaps &amp; transferCapsMask) == 0)</div>
-<div class="line"><span class="lineno">  175</span>        {</div>
-<div class="line"><span class="lineno">  176</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a0302e7afea5ec6982664237acc8559f4">Exception::invalidArgument</a>(</div>
-<div class="line"><span class="lineno">  177</span>                <span class="stringliteral">&quot;Unsupported provider constraints: Missing transfer capability. Need either SEND_RECEIVE or REMOTE_WRITE&quot;</span>);</div>
-<div class="line"><span class="lineno">  178</span>        }</div>
-<div class="line"><span class="lineno">  179</span>        <span class="keywordflow">else</span> <span class="keywordflow">if</span> ((caps.interfaceCaps &amp; <a class="code hl_enumvalue" href="fabrics_8h.html#a5522ee3c58b0ba511646ddf062b7b90baa503a3fb2c56f8a17819aac9e2fb002c">MXL_FABRICS_IFACE_CAP_REMOTE_WRITE</a>) == 0)</div>
-<div class="line"><span class="lineno">  180</span>        {</div>
-<div class="line"><span class="lineno">  181</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a914f1612959009bf5993906b1677b6a7">Exception::noFabric</a>(<span class="stringliteral">&quot;Unsupported provider constraints: Only REMOTE_WRITE supported at this time.&quot;</span>);</div>
-<div class="line"><span class="lineno">  182</span>        }</div>
-<div class="line"><span class="lineno">  183</span>        <span class="keywordflow">if</span> (caps.maxMessageSize == 0)</div>
-<div class="line"><span class="lineno">  184</span>        {</div>
-<div class="line"><span class="lineno">  185</span>            <a class="code hl_define" href="Logging_8hpp.html#ac5601472e8ef54d952b767d574a32427">MXL_WARN</a>(<span class="stringliteral">&quot;maxMessageSize is not set. This field will be required in a future version.&quot;</span>);</div>
-<div class="line"><span class="lineno">  186</span>        }</div>
-<div class="line"><span class="lineno">  187</span>        <span class="keyword">auto</span> providerConfig = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderConfig.html#a139a74c84b2a4c3aae50ac2ad19f332a">ProviderConfig::create</a>(*provider, isTarget, caps);</div>
-<div class="line"><span class="lineno">  188</span>        <span class="keyword">auto</span> fabricAddress = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricAddress.html#a0400200a271c0b36758e66d726ba1535">FabricAddress::parse</a>(</div>
-<div class="line"><span class="lineno">  189</span>            *provider, optStringFromCStr(interfaceConfig.address.node), optStringFromCStr(interfaceConfig.address.service));</div>
-<div class="line"><span class="lineno">  190</span> </div>
-<div class="line"><span class="lineno">  191</span>        <span class="keyword">auto</span> sourceInterfaces = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoList.html#a9ca435125acc2503a209ecabe5bab190">FabricInfoList::getSourceInterfaces</a>(providerConfig, fabricAddress);</div>
-<div class="line"><span class="lineno">  192</span>        <span class="keywordflow">if</span> (std::ranges::distance(sourceInterfaces) == 0)</div>
-<div class="line"><span class="lineno">  193</span>        {</div>
-<div class="line"><span class="lineno">  194</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a914f1612959009bf5993906b1677b6a7">Exception::noFabric</a>(<span class="stringliteral">&quot;no supported interfaces found&quot;</span>);</div>
-<div class="line"><span class="lineno">  195</span>        }</div>
-<div class="line"><span class="lineno">  196</span> </div>
-<div class="line"><span class="lineno">  197</span>        <span class="keywordflow">return</span> {*sourceInterfaces.begin(), std::move(providerConfig)};</div>
-<div class="line"><span class="lineno">  198</span>    }</div>
+<div class="fragment"><div class="line"><span class="lineno">  166</span>    {</div>
+<div class="line"><span class="lineno">  167</span>        <span class="keyword">auto</span> provider = <a class="code hl_function" href="#abe76a7c765fd1831121b6f9b78db049f">providerFromAPI</a>(interfaceConfig.provider);</div>
+<div class="line"><span class="lineno">  168</span>        <span class="keywordflow">if</span> (!provider)</div>
+<div class="line"><span class="lineno">  169</span>        {</div>
+<div class="line"><span class="lineno">  170</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a0302e7afea5ec6982664237acc8559f4">Exception::invalidArgument</a>(<span class="stringliteral">&quot;invalid provider&quot;</span>);</div>
+<div class="line"><span class="lineno">  171</span>        }</div>
+<div class="line"><span class="lineno">  172</span> </div>
+<div class="line"><span class="lineno">  173</span>        <span class="keyword">constexpr</span> <span class="keyword">auto</span> transferCapsMask = std::uint64_t{<a class="code hl_enumvalue" href="fabrics_8h.html#a5522ee3c58b0ba511646ddf062b7b90baa503a3fb2c56f8a17819aac9e2fb002c">MXL_FABRICS_IFACE_CAP_REMOTE_WRITE</a> | <a class="code hl_enumvalue" href="fabrics_8h.html#a5522ee3c58b0ba511646ddf062b7b90ba38e4ca9e01ff428de484d43c9afaf42d">MXL_FABRICS_IFACE_CAP_SEND_RECEIVE</a>};</div>
+<div class="line"><span class="lineno">  174</span>        <span class="keyword">auto</span> caps = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderCapabilities.html#abe6f61b6d19d5b2f8b87d603e15281d9">ProviderCapabilities::fromAPI</a>(interfaceConfig.caps);</div>
+<div class="line"><span class="lineno">  175</span>        <span class="keywordflow">if</span> ((caps.interfaceCaps &amp; transferCapsMask) == 0)</div>
+<div class="line"><span class="lineno">  176</span>        {</div>
+<div class="line"><span class="lineno">  177</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a0302e7afea5ec6982664237acc8559f4">Exception::invalidArgument</a>(</div>
+<div class="line"><span class="lineno">  178</span>                <span class="stringliteral">&quot;Unsupported provider constraints: Missing transfer capability. Need either SEND_RECEIVE or REMOTE_WRITE&quot;</span>);</div>
+<div class="line"><span class="lineno">  179</span>        }</div>
+<div class="line"><span class="lineno">  180</span>        <span class="keywordflow">else</span> <span class="keywordflow">if</span> ((caps.interfaceCaps &amp; <a class="code hl_enumvalue" href="fabrics_8h.html#a5522ee3c58b0ba511646ddf062b7b90baa503a3fb2c56f8a17819aac9e2fb002c">MXL_FABRICS_IFACE_CAP_REMOTE_WRITE</a>) == 0)</div>
+<div class="line"><span class="lineno">  181</span>        {</div>
+<div class="line"><span class="lineno">  182</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a914f1612959009bf5993906b1677b6a7">Exception::noFabric</a>(<span class="stringliteral">&quot;Unsupported provider constraints: Only REMOTE_WRITE supported at this time.&quot;</span>);</div>
+<div class="line"><span class="lineno">  183</span>        }</div>
+<div class="line"><span class="lineno">  184</span>        <span class="keywordflow">if</span> (caps.maxMessageSize == 0)</div>
+<div class="line"><span class="lineno">  185</span>        {</div>
+<div class="line"><span class="lineno">  186</span>            <a class="code hl_define" href="Logging_8hpp.html#ac5601472e8ef54d952b767d574a32427">MXL_WARN</a>(<span class="stringliteral">&quot;maxMessageSize is not set. This field will be required in a future version.&quot;</span>);</div>
+<div class="line"><span class="lineno">  187</span>        }</div>
+<div class="line"><span class="lineno">  188</span>        <span class="keyword">auto</span> providerConfig = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderConfig.html#a139a74c84b2a4c3aae50ac2ad19f332a">ProviderConfig::create</a>(*provider, isTarget, caps);</div>
+<div class="line"><span class="lineno">  189</span>        <span class="keyword">auto</span> fabricAddress = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricAddress.html#a0400200a271c0b36758e66d726ba1535">FabricAddress::parse</a>(</div>
+<div class="line"><span class="lineno">  190</span>            *provider, optStringFromCStr(interfaceConfig.address.node), optStringFromCStr(interfaceConfig.address.service));</div>
+<div class="line"><span class="lineno">  191</span> </div>
+<div class="line"><span class="lineno">  192</span>        <span class="keyword">auto</span> sourceInterfaces = <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoList.html#ae5de53e916d03393496ad26268de1a1d">FabricInfoList::getSourceInterfaces</a>(providerConfig, fabricAddress, txIovLimit);</div>
+<div class="line"><span class="lineno">  193</span>        <span class="keywordflow">if</span> (std::ranges::distance(sourceInterfaces) == 0)</div>
+<div class="line"><span class="lineno">  194</span>        {</div>
+<div class="line"><span class="lineno">  195</span>            <span class="keywordflow">throw</span> <a class="code hl_function" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a914f1612959009bf5993906b1677b6a7">Exception::noFabric</a>(<span class="stringliteral">&quot;no supported interfaces found&quot;</span>);</div>
+<div class="line"><span class="lineno">  196</span>        }</div>
+<div class="line"><span class="lineno">  197</span> </div>
+<div class="line"><span class="lineno">  198</span>        <span class="keywordflow">return</span> {*sourceInterfaces.begin(), std::move(providerConfig)};</div>
+<div class="line"><span class="lineno">  199</span>    }</div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception_html_a914f1612959009bf5993906b1677b6a7"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#a914f1612959009bf5993906b1677b6a7">mxl::lib::fabrics::ofi::Exception::noFabric</a></div><div class="ttdeci">static Exception noFabric(fmt::format_string&lt; T... &gt; fmt, T &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> <a href="Exception_8hpp_source.html#l00095">Exception.hpp:95</a></div></div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderCapabilities_html_abe6f61b6d19d5b2f8b87d603e15281d9"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1ProviderCapabilities.html#abe6f61b6d19d5b2f8b87d603e15281d9">mxl::lib::fabrics::ofi::ProviderCapabilities::fromAPI</a></div><div class="ttdeci">static ProviderCapabilities fromAPI(::mxlFabricsInterfaceCaps)</div><div class="ttdef"><b>Definition</b> <a href="ProviderConfig_8cpp_source.html#l00050">ProviderConfig.cpp:50</a></div></div>
 </div><!-- fragment -->
@@ -2557,8 +2677,8 @@ template&lt;<a class="el" href="#a188f54b5d1a88b7ea4a3283314184239">QueueReadMod
 <div class="fragment"><div class="line"><span class="lineno">  106</span>    {</div>
 <div class="line"><span class="lineno">  107</span>        <span class="keywordflow">return</span> <a class="code hl_class" href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoView.html">FabricInfoView</a>{<a class="code hl_variable" href="#a5daebd53602425fc3ce172433bfae4bc">_raw</a>};</div>
 <div class="line"><span class="lineno">  108</span>    }</div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoView_html"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoView.html">mxl::lib::fabrics::ofi::FabricInfoView</a></div><div class="ttdoc">Non-owning view of a FabricInfo. Returned when iterating over a FabricInfoList.</div><div class="ttdef"><b>Definition</b> <a href="FabricInfo_8hpp_source.html#l00105">FabricInfo.hpp:106</a></div></div>
-<div class="ttc" id="anamespacemxl_1_1lib_1_1fabrics_1_1ofi_html_a5daebd53602425fc3ce172433bfae4bc"><div class="ttname"><a href="#a5daebd53602425fc3ce172433bfae4bc">mxl::lib::fabrics::ofi::_raw</a></div><div class="ttdeci">::fi_info * _raw</div><div class="ttdef"><b>Definition</b> <a href="FabricInfo_8hpp_source.html#l00100">FabricInfo.hpp:100</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoView_html"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1FabricInfoView.html">mxl::lib::fabrics::ofi::FabricInfoView</a></div><div class="ttdoc">Non-owning view of a FabricInfo. Returned when iterating over a FabricInfoList.</div><div class="ttdef"><b>Definition</b> <a href="FabricInfo_8hpp_source.html#l00106">FabricInfo.hpp:107</a></div></div>
+<div class="ttc" id="anamespacemxl_1_1lib_1_1fabrics_1_1ofi_html_a5daebd53602425fc3ce172433bfae4bc"><div class="ttname"><a href="#a5daebd53602425fc3ce172433bfae4bc">mxl::lib::fabrics::ofi::_raw</a></div><div class="ttdeci">::fi_info * _raw</div><div class="ttdef"><b>Definition</b> <a href="FabricInfo_8hpp_source.html#l00101">FabricInfo.hpp:101</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2614,7 +2734,7 @@ template&lt;<a class="el" href="#a188f54b5d1a88b7ea4a3283314184239">QueueReadMod
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FabricInfo_8hpp_source.html#l00100">100</a> of file <a class="el" href="FabricInfo_8hpp_source.html">FabricInfo.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FabricInfo_8hpp_source.html#l00101">101</a> of file <a class="el" href="FabricInfo_8hpp_source.html">FabricInfo.hpp</a>.</p>
 
 </div>
 </div>

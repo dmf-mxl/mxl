@@ -405,7 +405,7 @@ template&lt;typename TargetT&gt; </div>
 <div class="fragment"><div class="line"><span class="lineno">   94</span>    {</div>
 <div class="line"><span class="lineno">   95</span>        <a class="code hl_function" href="#a9e33ff000d72c24b2aac61b965c00234">destroyInner</a>();</div>
 <div class="line"><span class="lineno">   96</span> </div>
-<div class="line"><span class="lineno">   97</span>        <span class="keyword">auto</span> [info, providerConfig] = <a class="code hl_function" href="namespacemxl_1_1lib_1_1fabrics_1_1ofi.html#a518e53ff7801d8b30edbab91f8a9f779">selectSourceInterface</a>(config.interface, <span class="comment">/* target */</span> <span class="keyword">true</span>);</div>
+<div class="line"><span class="lineno">   97</span>        <span class="keyword">auto</span> [info, providerConfig] = <a class="code hl_function" href="namespacemxl_1_1lib_1_1fabrics_1_1ofi.html#a6e09a0bc282e902ad873bd60f7ef3b6b">selectSourceInterface</a>(config.interface, <span class="comment">/* target */</span> <span class="keyword">true</span>);</div>
 <div class="line"><span class="lineno">   98</span>        <span class="keywordflow">switch</span> (info-&gt;ep_attr-&gt;type)</div>
 <div class="line"><span class="lineno">   99</span>        {</div>
 <div class="line"><span class="lineno">  100</span>            <span class="keywordflow">case</span> FI_EP_MSG: <span class="keywordflow">return</span> <a class="code hl_function" href="#ae46dabf46098f27692ccc7c2cf9d094f">setup&lt;RCTarget&gt;</a>(config, info.view(), options);</div>
@@ -414,7 +414,7 @@ template&lt;typename TargetT&gt; </div>
 <div class="line"><span class="lineno">  103</span>        }</div>
 <div class="line"><span class="lineno">  104</span>    }</div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1TargetWrapper_html_ae46dabf46098f27692ccc7c2cf9d094f"><div class="ttname"><a href="#ae46dabf46098f27692ccc7c2cf9d094f">mxl::lib::fabrics::ofi::TargetWrapper::setup</a></div><div class="ttdeci">std::unique_ptr&lt; TargetInfo &gt; setup(mxlFabricsTargetConfig const &amp;config, TargetSetupOptions const &amp;options={})</div><div class="ttdoc">Set up the target with the specified configuration.</div><div class="ttdef"><b>Definition</b> <a href="Target_8cpp_source.html#l00093">Target.cpp:93</a></div></div>
-<div class="ttc" id="anamespacemxl_1_1lib_1_1fabrics_1_1ofi_html_a518e53ff7801d8b30edbab91f8a9f779"><div class="ttname"><a href="namespacemxl_1_1lib_1_1fabrics_1_1ofi.html#a518e53ff7801d8b30edbab91f8a9f779">mxl::lib::fabrics::ofi::selectSourceInterface</a></div><div class="ttdeci">std::pair&lt; FabricInfo, ProviderConfig &gt; selectSourceInterface(::mxlFabricsInterfaceConfig const &amp;interfaceConfig, bool isTarget)</div><div class="ttdef"><b>Definition</b> <a href="FabricInterfaceProbe_8cpp_source.html#l00164">FabricInterfaceProbe.cpp:164</a></div></div>
+<div class="ttc" id="anamespacemxl_1_1lib_1_1fabrics_1_1ofi_html_a6e09a0bc282e902ad873bd60f7ef3b6b"><div class="ttname"><a href="namespacemxl_1_1lib_1_1fabrics_1_1ofi.html#a6e09a0bc282e902ad873bd60f7ef3b6b">mxl::lib::fabrics::ofi::selectSourceInterface</a></div><div class="ttdeci">std::pair&lt; FabricInfo, ProviderConfig &gt; selectSourceInterface(::mxlFabricsInterfaceConfig const &amp;interfaceConfig, bool isTarget, std::optional&lt; std::size_t &gt; txIovLimit)</div><div class="ttdef"><b>Definition</b> <a href="FabricInterfaceProbe_8cpp_source.html#l00164">FabricInterfaceProbe.cpp:164</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>

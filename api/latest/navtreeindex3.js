@@ -1,5 +1,11 @@
 var NAVTREEINDEX3 =
 {
+"classmxl_1_1lib_1_1FlowSynchronizationGroup.html#a808370fdd0316c634574b436e58dc3dd":[4,0,1,0,27,7],
+"classmxl_1_1lib_1_1FlowSynchronizationGroup.html#a8f1b7e1482fec13ef85456ecdb3a0287":[3,0,1,0,28,4],
+"classmxl_1_1lib_1_1FlowSynchronizationGroup.html#a8f1b7e1482fec13ef85456ecdb3a0287":[4,0,1,0,27,4],
+"classmxl_1_1lib_1_1FlowSynchronizationGroup.html#a95b63c735aa2a082dbcbf5bd278bf702":[3,0,1,0,28,5],
+"classmxl_1_1lib_1_1FlowSynchronizationGroup.html#a95b63c735aa2a082dbcbf5bd278bf702":[4,0,1,0,27,5],
+"classmxl_1_1lib_1_1FlowSynchronizationGroup.html#aa55b17b66a33e5747b742a9d7031ed61":[3,0,1,0,28,3],
 "classmxl_1_1lib_1_1FlowSynchronizationGroup.html#aa55b17b66a33e5747b742a9d7031ed61":[4,0,1,0,27,3],
 "classmxl_1_1lib_1_1FlowSynchronizationGroup.html#ad977db98444e5f9e022ff9c60207e8ad":[3,0,1,0,28,2],
 "classmxl_1_1lib_1_1FlowSynchronizationGroup.html#ad977db98444e5f9e022ff9c60207e8ad":[4,0,1,0,27,2],
@@ -243,11 +249,5 @@ var NAVTREEINDEX3 =
 "classmxl_1_1lib_1_1PosixContinuousFlowWriter.html#ae9f0adae55d0834f76fc9e9bc57ed1fb":[4,0,1,0,37,20],
 "classmxl_1_1lib_1_1PosixContinuousFlowWriter.html#aef54ac065086a4523650d9e9e6d17028":[3,0,1,0,38,3],
 "classmxl_1_1lib_1_1PosixContinuousFlowWriter.html#aef54ac065086a4523650d9e9e6d17028":[4,0,1,0,37,3],
-"classmxl_1_1lib_1_1PosixContinuousFlowWriter.html#af8b56886cd536bac1f51fe81627d1a4f":[3,0,1,0,38,7],
-"classmxl_1_1lib_1_1PosixContinuousFlowWriter.html#af8b56886cd536bac1f51fe81627d1a4f":[4,0,1,0,37,7],
-"classmxl_1_1lib_1_1PosixDiscreteFlowReader.html":[3,0,1,0,39],
-"classmxl_1_1lib_1_1PosixDiscreteFlowReader.html":[4,0,1,0,38],
-"classmxl_1_1lib_1_1PosixDiscreteFlowReader.html#a09e9a1f13a901d3f22be8b6c45e6b026":[3,0,1,0,39,4],
-"classmxl_1_1lib_1_1PosixDiscreteFlowReader.html#a09e9a1f13a901d3f22be8b6c45e6b026":[4,0,1,0,38,4],
-"classmxl_1_1lib_1_1PosixDiscreteFlowReader.html#a32cbca0323ed241420cd115184edd3b9":[3,0,1,0,39,0]
+"classmxl_1_1lib_1_1PosixContinuousFlowWriter.html#af8b56886cd536bac1f51fe81627d1a4f":[3,0,1,0,38,7]
 };

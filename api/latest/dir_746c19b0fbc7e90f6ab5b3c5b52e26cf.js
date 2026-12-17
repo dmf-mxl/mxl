@@ -57,7 +57,7 @@ var dir_746c19b0fbc7e90f6ab5b3c5b52e26cf =
     [ "PassiveEndpoint.hpp", "PassiveEndpoint_8hpp.html", "PassiveEndpoint_8hpp" ],
     [ "Protocol.cpp", "Protocol_8cpp.html", "Protocol_8cpp" ],
     [ "Protocol.hpp", "Protocol_8hpp.html", "Protocol_8hpp" ],
-    [ "ProtocolEgressRMA.cpp", "ProtocolEgressRMA_8cpp.html", null ],
+    [ "ProtocolEgressRMA.cpp", "ProtocolEgressRMA_8cpp.html", "ProtocolEgressRMA_8cpp" ],
     [ "ProtocolEgressRMA.hpp", "ProtocolEgressRMA_8hpp.html", "ProtocolEgressRMA_8hpp" ],
     [ "ProtocolIngressRMA.cpp", "ProtocolIngressRMA_8cpp.html", null ],
     [ "ProtocolIngressRMA.hpp", "ProtocolIngressRMA_8hpp.html", "ProtocolIngressRMA_8hpp" ],
@@ -86,5 +86,8 @@ var dir_746c19b0fbc7e90f6ab5b3c5b52e26cf =
     [ "Target.hpp", "Target_8hpp.html", "Target_8hpp" ],
     [ "TargetInfo.cpp", "TargetInfo_8cpp.html", null ],
     [ "TargetInfo.hpp", "TargetInfo_8hpp.html", "TargetInfo_8hpp" ],
-    [ "VariantUtils.hpp", "VariantUtils_8hpp.html", "VariantUtils_8hpp" ]
+    [ "VariantUtils.hpp", "VariantUtils_8hpp.html", "VariantUtils_8hpp" ],
+    [ "VerbsDevice.cpp", "VerbsDevice_8cpp.html", "VerbsDevice_8cpp" ],
+    [ "VerbsDevice.hpp", "VerbsDevice_8hpp.html", "VerbsDevice_8hpp" ],
+    [ "VerbsDeviceStub.cpp", "VerbsDeviceStub_8cpp.html", "VerbsDeviceStub_8cpp" ]
 ];

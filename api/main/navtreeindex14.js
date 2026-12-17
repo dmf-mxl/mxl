@@ -1,5 +1,13 @@
 var NAVTREEINDEX14 =
 {
+"structMockWriter.html#a7d93690b8f09061af11a5c64e1868354":[4,0,5,4],
+"structMockWriter.html#a8c5dbc6c0939d40976549b81e570df66":[4,0,5,10],
+"structMockWriter.html#a8e187394694413a14eb12e06f0ae35f6":[4,0,5,15],
+"structMockWriter.html#a9e7adffd375402562160e35e26ee1773":[4,0,5,5],
+"structMockWriter.html#aa935dc09aef541f1af230b1e345ac3e8":[4,0,5,0],
+"structMockWriter.html#aaa4c33c880a440fc3de27c4a28770786":[4,0,5,12],
+"structMockWriter.html#ab5c1248414a20fa8f1a626e479f8f26c":[4,0,5,2],
+"structMockWriter.html#adbb266964600bc5a1a110d1c3e195c70":[4,0,5,19],
 "structMockWriter.html#ae50aa7ff7c54ffb5c63c07fce99e17cb":[4,0,5,7],
 "structfmt_1_1formatter_3_01mxlFabricsProvider_01_4.html":[4,0,0,0],
 "structfmt_1_1formatter_3_01mxlFabricsProvider_01_4.html#a52e929e4fda268f2792a4c2d04651b35":[4,0,0,0,1],
@@ -241,13 +249,5 @@ var NAVTREEINDEX14 =
 "structmxl_1_1lib_1_1PosixFlowIoFactory.html#ab89202b6a01726002fb796ef01dd94f4":[4,0,1,0,42,0],
 "structmxl_1_1lib_1_1PosixFlowIoFactory.html#ac145c74513cceb103d6d6840cb69082a":[3,0,1,0,43,5],
 "structmxl_1_1lib_1_1PosixFlowIoFactory.html#ac145c74513cceb103d6d6840cb69082a":[4,0,1,0,42,5],
-"structmxl_1_1lib_1_1PosixFlowIoFactory.html#aeff5af58df01e7cffec13acd27b88f9d":[3,0,1,0,43,8],
-"structmxl_1_1lib_1_1PosixFlowIoFactory.html#aeff5af58df01e7cffec13acd27b88f9d":[4,0,1,0,42,8],
-"structmxl_1_1lib_1_1SharedMemoryInstance.html":[3,0,1,0,45],
-"structmxl_1_1lib_1_1SharedMemoryInstance.html":[4,0,1,0,44],
-"structmxl_1_1lib_1_1SharedMemoryInstance.html#a1614f23d3db7878b1c041e61840f5749":[3,0,1,0,45,5],
-"structmxl_1_1lib_1_1SharedMemoryInstance.html#a1614f23d3db7878b1c041e61840f5749":[4,0,1,0,44,5],
-"structmxl_1_1lib_1_1SharedMemoryInstance.html#a18fe0878906ef6d3c7addd6654915c17":[3,0,1,0,45,7],
-"structmxl_1_1lib_1_1SharedMemoryInstance.html#a18fe0878906ef6d3c7addd6654915c17":[4,0,1,0,44,7],
-"structmxl_1_1lib_1_1SharedMemoryInstance.html#a1c436b93551d29cbd0bc541c3fc5a953":[3,0,1,0,45,8]
+"structmxl_1_1lib_1_1PosixFlowIoFactory.html#aeff5af58df01e7cffec13acd27b88f9d":[3,0,1,0,43,8]
 };

@@ -147,7 +147,7 @@ Private Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Template for creating an Egress protocol for RMA writer endpoint to handle transferring grains to remote targets using remote write operations. </p>
 
-<p class="definition">Definition at line <a class="el" href="ProtocolEgressRMA_8hpp_source.html#l00063">63</a> of file <a class="el" href="ProtocolEgressRMA_8hpp_source.html">ProtocolEgressRMA.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ProtocolEgressRMA_8hpp_source.html#l00062">62</a> of file <a class="el" href="ProtocolEgressRMA_8hpp_source.html">ProtocolEgressRMA.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a9dfde5ce5114f03089ce045b78896319" name="a9dfde5ce5114f03089ce045b78896319"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9dfde5ce5114f03089ce045b78896319">&#9670;&#160;</a></span>RMAGrainEgressProtocolTemplate()</h2>
@@ -172,8 +172,8 @@ Private Attributes</h2></td></tr>
 <div class="fragment"><div class="line"><span class="lineno">  104</span>        : <a class="code hl_variable" href="#afc32f5eb26887e5caee396a854465727">_layout</a>{layout}</div>
 <div class="line"><span class="lineno">  105</span>        , <a class="code hl_variable" href="#af14cb67100dd73b605a81b118ef5213f">_regions</a>{std::move(regions)}</div>
 <div class="line"><span class="lineno">  106</span>    {}</div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMAGrainEgressProtocolTemplate_html_af14cb67100dd73b605a81b118ef5213f"><div class="ttname"><a href="#af14cb67100dd73b605a81b118ef5213f">mxl::lib::fabrics::ofi::RMAGrainEgressProtocolTemplate::_regions</a></div><div class="ttdeci">std::vector&lt; Region &gt; _regions</div><div class="ttdef"><b>Definition</b> <a href="ProtocolEgressRMA_8hpp_source.html#l00073">ProtocolEgressRMA.hpp:73</a></div></div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMAGrainEgressProtocolTemplate_html_afc32f5eb26887e5caee396a854465727"><div class="ttname"><a href="#afc32f5eb26887e5caee396a854465727">mxl::lib::fabrics::ofi::RMAGrainEgressProtocolTemplate::_layout</a></div><div class="ttdeci">DataLayout::Discrete _layout</div><div class="ttdef"><b>Definition</b> <a href="ProtocolEgressRMA_8hpp_source.html#l00072">ProtocolEgressRMA.hpp:72</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMAGrainEgressProtocolTemplate_html_af14cb67100dd73b605a81b118ef5213f"><div class="ttname"><a href="#af14cb67100dd73b605a81b118ef5213f">mxl::lib::fabrics::ofi::RMAGrainEgressProtocolTemplate::_regions</a></div><div class="ttdeci">std::vector&lt; Region &gt; _regions</div><div class="ttdef"><b>Definition</b> <a href="ProtocolEgressRMA_8hpp_source.html#l00072">ProtocolEgressRMA.hpp:72</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMAGrainEgressProtocolTemplate_html_afc32f5eb26887e5caee396a854465727"><div class="ttname"><a href="#afc32f5eb26887e5caee396a854465727">mxl::lib::fabrics::ofi::RMAGrainEgressProtocolTemplate::_layout</a></div><div class="ttdeci">DataLayout::Discrete _layout</div><div class="ttdef"><b>Definition</b> <a href="ProtocolEgressRMA_8hpp_source.html#l00071">ProtocolEgressRMA.hpp:71</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -226,7 +226,7 @@ Private Attributes</h2></td></tr>
 <div class="line"><span class="lineno">  133</span>        <span class="keywordflow">return</span> std::make_unique&lt;MakeUniqueEnabler&gt;(token, std::move(remoteInfo), <a class="code hl_variable" href="#afc32f5eb26887e5caee396a854465727">_layout</a>, *<a class="code hl_variable" href="#a82a387cfba2c04cbd4759e743c187c30">_localRegions</a>);</div>
 <div class="line"><span class="lineno">  134</span>    }</div>
 <div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception_html_ae25fba4f94c98ae0be85ca0c2d49eb34"><div class="ttname"><a href="classmxl_1_1lib_1_1fabrics_1_1ofi_1_1Exception.html#ae25fba4f94c98ae0be85ca0c2d49eb34">mxl::lib::fabrics::ofi::Exception::invalidState</a></div><div class="ttdeci">static Exception invalidState(fmt::format_string&lt; T... &gt; fmt, T &amp;&amp;... args)</div><div class="ttdoc">Make an MXL_ERR_INVALID_STATE exception.</div><div class="ttdef"><b>Definition</b> <a href="Exception_8hpp_source.html#l00059">Exception.hpp:59</a></div></div>
-<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMAGrainEgressProtocolTemplate_html_a82a387cfba2c04cbd4759e743c187c30"><div class="ttname"><a href="#a82a387cfba2c04cbd4759e743c187c30">mxl::lib::fabrics::ofi::RMAGrainEgressProtocolTemplate::_localRegions</a></div><div class="ttdeci">std::optional&lt; std::vector&lt; LocalRegion &gt; &gt; _localRegions</div><div class="ttdef"><b>Definition</b> <a href="ProtocolEgressRMA_8hpp_source.html#l00074">ProtocolEgressRMA.hpp:74</a></div></div>
+<div class="ttc" id="aclassmxl_1_1lib_1_1fabrics_1_1ofi_1_1RMAGrainEgressProtocolTemplate_html_a82a387cfba2c04cbd4759e743c187c30"><div class="ttname"><a href="#a82a387cfba2c04cbd4759e743c187c30">mxl::lib::fabrics::ofi::RMAGrainEgressProtocolTemplate::_localRegions</a></div><div class="ttdeci">std::optional&lt; std::vector&lt; LocalRegion &gt; &gt; _localRegions</div><div class="ttdef"><b>Definition</b> <a href="ProtocolEgressRMA_8hpp_source.html#l00073">ProtocolEgressRMA.hpp:73</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -291,7 +291,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ProtocolEgressRMA_8hpp_source.html#l00072">72</a> of file <a class="el" href="ProtocolEgressRMA_8hpp_source.html">ProtocolEgressRMA.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ProtocolEgressRMA_8hpp_source.html#l00071">71</a> of file <a class="el" href="ProtocolEgressRMA_8hpp_source.html">ProtocolEgressRMA.hpp</a>.</p>
 
 </div>
 </div>
@@ -315,8 +315,8 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ProtocolEgressRMA_8hpp_source.html#l00074">74</a> of file <a class="el" href="ProtocolEgressRMA_8hpp_source.html">ProtocolEgressRMA.hpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   74</span>{};</div>
+<p class="definition">Definition at line <a class="el" href="ProtocolEgressRMA_8hpp_source.html#l00073">73</a> of file <a class="el" href="ProtocolEgressRMA_8hpp_source.html">ProtocolEgressRMA.hpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   73</span>{};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -340,7 +340,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ProtocolEgressRMA_8hpp_source.html#l00073">73</a> of file <a class="el" href="ProtocolEgressRMA_8hpp_source.html">ProtocolEgressRMA.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ProtocolEgressRMA_8hpp_source.html#l00072">72</a> of file <a class="el" href="ProtocolEgressRMA_8hpp_source.html">ProtocolEgressRMA.hpp</a>.</p>
 
 </div>
 </div>
