@@ -331,7 +331,7 @@ namespace mxl::lib::fabrics::ofi
         auto cq = CompletionQueue::open(domain, cqAttr);
 
         auto regions = MxlRegions::forReader(config.reader);
-        auto proto = selectEgressProtocol(regions.dataLayout(), regions.regions());
+        auto proto = selectEgressProtocol(regions.dataLayout(), regions.regions(), selectWriteOrdering(info, options));
         proto->registerMemory(domain);
 
         struct MakeUniqueEnabler : RCInitiator

@@ -35,6 +35,7 @@ target_sources(mxl-fabrics-objects
             src/internal/Address.cpp
             src/internal/AddressVector.cpp
             src/internal/AudioBounceBuffer.cpp
+            src/internal/AudioSampleRange.cpp
             src/internal/Completion.cpp
             src/internal/CompletionQueue.cpp
             src/internal/DataLayout.cpp
@@ -60,7 +61,8 @@ target_sources(mxl-fabrics-objects
             src/internal/MemoryRegion.cpp
             src/internal/PassiveEndpoint.cpp
             src/internal/Protocol.cpp
-            src/internal/ProtocolEgressRMA.cpp
+            src/internal/ProtocolEgressRMAGrain.cpp
+            src/internal/ProtocolEgressRMASample.cpp
             src/internal/ProtocolIngressRMA.cpp
             src/internal/Provider.cpp
             src/internal/ProviderConfig.cpp
@@ -70,9 +72,13 @@ target_sources(mxl-fabrics-objects
             src/internal/RDMTarget.cpp
             src/internal/Region.cpp
             src/internal/RegisteredRegion.cpp
+            src/internal/RegisteredRing.cpp
             src/internal/RemoteRegion.cpp
             src/internal/SliceRange.cpp
+            src/internal/StagedTransferWriter.cpp
             src/internal/Target.cpp
+            src/internal/TransferSizing.cpp
+            src/internal/TransferWriter.cpp
             src/internal/TargetInfo.cpp
             ${MXL_FABRICS_IBVERBS_QUERY_SOURCE}
     )

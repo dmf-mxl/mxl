@@ -3,7 +3,10 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <vector>
+#include "DataLayout.hpp"
 #include "Region.hpp"
 
 namespace mxl::lib::fabrics::ofi
@@ -16,6 +19,14 @@ namespace mxl::lib::fabrics::ofi
         std::uint64_t headIndex;
         std::size_t count;
     };
+
+    /** \brief Return the size of a bounce buffer entry, header included, that holds count samples of every channel. */
+    [[nodiscard]]
+    std::size_t audioEntrySize(DataLayout::Continuous const& layout, std::size_t count) noexcept;
+
+    /** \brief Return how many samples of every channel fit in a bounce buffer entry of entrySize bytes, header included. */
+    [[nodiscard]]
+    std::size_t maxCountPerEntry(DataLayout::Continuous const& layout, std::size_t entrySize) noexcept;
 
     /**\brief An audio bounce buffer entry is backed by a collection of samples
      * The layout is:  AudioEntryHeader, followed by samples.
@@ -81,12 +92,9 @@ namespace mxl::lib::fabrics::ofi
 
         /** \brief Copy the samples from the bounce buffer entry to the provided output region, and return the header of the entry.
          *
-         * Internally the header will be used to correctly map the bounce buffer entry slices to the output region slices.
+         * The header gives the sample range, and the samples are copied in the order of AudioSampleRange::forEachFragment().
          */
         AudioEntryHeader const& unpack(std::size_t entryIndex, Region const& outRegion) const;
-
-        static void getMutableMultiBufferSlices(std::uint64_t index, std::size_t count, std::size_t bufferLength, std::size_t sampleWordSize,
-            std::size_t channelCount, std::uint8_t* baseBufferPtr, mxlMutableWrappedMultiBufferSlice& slice) noexcept;
 
     private:
         std::vector<AudioBounceBufferEntry> _entries;

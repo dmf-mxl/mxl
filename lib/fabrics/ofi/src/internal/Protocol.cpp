@@ -5,7 +5,8 @@
 #include "Protocol.hpp"
 #include <cassert>
 #include "Exception.hpp"
-#include "ProtocolEgressRMA.hpp"
+#include "ProtocolEgressRMAGrain.hpp"
+#include "ProtocolEgressRMASample.hpp"
 #include "ProtocolIngressRMA.hpp"
 
 namespace mxl::lib::fabrics::ofi
@@ -30,11 +31,11 @@ namespace mxl::lib::fabrics::ofi
         }
     }
 
-    std::unique_ptr<EgressProtocolTemplate> selectEgressProtocol(DataLayout const& layout, std::vector<Region> regions)
+    std::unique_ptr<EgressProtocolTemplate> selectEgressProtocol(DataLayout const& layout, std::vector<Region> regions, WriteOrdering writeOrdering)
     {
         if (layout.isDiscrete())
         {
-            return std::make_unique<RMAGrainEgressProtocolTemplate>(layout.asDiscrete(), std::move(regions));
+            return std::make_unique<RMAGrainEgressProtocolTemplate>(layout.asDiscrete(), std::move(regions), writeOrdering);
         }
         else if (layout.isContinuous())
         {
@@ -42,7 +43,7 @@ namespace mxl::lib::fabrics::ofi
             {
                 throw Exception::invalidArgument("Expected exactly 1 region for sample protocol.");
             }
-            return std::make_unique<RMASampleEgressProtocolTemplate>(layout.asContinuous(), regions.front());
+            return std::make_unique<RMASampleEgressProtocolTemplate>(layout.asContinuous(), regions.front(), writeOrdering);
         }
         else
         {

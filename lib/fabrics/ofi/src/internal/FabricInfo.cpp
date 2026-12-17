@@ -160,6 +160,11 @@ namespace mxl::lib::fabrics::ofi
         return _raw->tx_attr->iov_limit;
     }
 
+    bool FabricInfoView::hasWriteAfterWriteOrdering() const noexcept
+    {
+        return ((_raw->tx_attr->msg_order & FI_ORDER_WAW) != 0) && ((_raw->rx_attr->msg_order & FI_ORDER_WAW) != 0);
+    }
+
     std::size_t FabricInfoView::txSize() const noexcept
     {
         return _raw->tx_attr->size;
