@@ -102,6 +102,11 @@ namespace mxl::lib::fabrics::ofi
         _writer->onCompletion();
     }
 
+    void RMAGrainEgressProtocol::progress(Endpoint const& ep)
+    {
+        _writer->postDeferred(ep);
+    }
+
     bool RMAGrainEgressProtocol::hasPendingWork() const
     {
         return _writer->hasPendingWork();
@@ -144,6 +149,7 @@ namespace mxl::lib::fabrics::ofi
             {}
         };
 
-        return std::make_unique<MakeUniqueEnabler>(std::move(remoteInfo), _layout, *_localRegions, std::make_unique<DirectTransferWriter>(token));
+        auto writer = std::make_unique<DirectTransferWriter>(token, deferredWriteCapacity(_layout, _writeOrdering));
+        return std::make_unique<MakeUniqueEnabler>(std::move(remoteInfo), _layout, *_localRegions, std::move(writer));
     }
 }

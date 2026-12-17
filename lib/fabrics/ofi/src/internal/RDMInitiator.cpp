@@ -299,10 +299,23 @@ namespace mxl::lib::fabrics::ofi
     }
 
     // makeProgress
+    void RDMInitiatorTarget::progress(Endpoint const& ep)
+    {
+        std::visit(
+            overloaded{
+                [](Idle const&) {},
+                [&](Activated const&) { _proto->progress(ep); },
+                [&](Removing const&) { _proto->progress(ep); },
+                [](Done const&) {},
+            },
+            _state);
+    }
+
     Initiator::MakeProgressResult RDMInitiator::makeProgress()
     {
         activateIdleEndpoints();
         drainCQ();
+        progressTargets();
         drainEventQueue(*_endpoint.eventQueue());
         evictRemovedTargets();
         return afterProgressResult();
@@ -399,6 +412,7 @@ namespace mxl::lib::fabrics::ofi
         {
             processCompletion(*completion);
             drainCQ();
+            progressTargets();
         }
     }
 
@@ -433,6 +447,11 @@ namespace mxl::lib::fabrics::ofi
         {
             std::rethrow_exception(failure);
         }
+    }
+
+    void RDMInitiator::progressTargets()
+    {
+        forEachTarget([&](RDMInitiatorTarget& target) { target.progress(_endpoint); });
     }
 
     void RDMInitiator::activateIdleEndpoints()

@@ -34,6 +34,7 @@ target_sources(mxl-fabrics-ofi-tests
             test_SliceRange.cpp
             test_TransferSizing.cpp
             test_TransferWriter.cpp
+            test_WriteQueue.cpp
     )
 
 target_link_libraries(mxl-fabrics-ofi-tests

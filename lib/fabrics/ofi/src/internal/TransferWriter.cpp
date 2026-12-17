@@ -33,12 +33,51 @@ namespace mxl::lib::fabrics::ofi
         return byteSize;
     }
 
-    TransferWriter::TransferWriter(Completion::Token token) noexcept
+    TransferWriter::TransferWriter(Completion::Token token, std::size_t immQueueCapacity)
         : _token{token}
-    {}
+    {
+        if (immQueueCapacity > 0)
+        {
+            _queue.emplace(immQueueCapacity);
+        }
+    }
 
     void TransferWriter::registerMemory(std::shared_ptr<Domain>)
     {}
+
+    void TransferWriter::postDeferred(Endpoint const& ep)
+    {
+        if (!_queue)
+        {
+            return;
+        }
+
+        while (!_queue->empty())
+        {
+            auto const& chunk = _queue->front();
+            if (chunk.immData && (_pending > 0))
+            {
+                return;
+            }
+
+            try
+            {
+                postChunk(ep, chunk.local, chunk.remote, chunk.destAddr, chunk.immData);
+            }
+            catch (Exception const& e)
+            {
+                if (e.status() == MXL_ERR_NOT_READY)
+                {
+                    return;
+                }
+
+                _queue->pop();
+                throw;
+            }
+
+            _queue->pop();
+        }
+    }
 
     void TransferWriter::onCompletion() noexcept
     {
@@ -50,12 +89,58 @@ namespace mxl::lib::fabrics::ofi
 
     bool TransferWriter::hasPendingWork() const noexcept
     {
-        return _pending > 0;
+        return (_pending > 0) || (_queue && !_queue->empty());
     }
 
     std::size_t TransferWriter::reset() noexcept
     {
+        if (_queue)
+        {
+            _queue->clear();
+        }
         return std::exchange(_pending, 0);
+    }
+
+    void TransferWriter::requireQueueRoom(std::size_t chunkCount) const
+    {
+        if (_queue && (chunkCount > _queue->available()))
+        {
+            throw Exception::make(MXL_ERR_NOT_READY,
+                "A transfer of {} writes does not fit in the queue, {} of {} writes are queued.",
+                chunkCount,
+                _queue->size(),
+                _queue->capacity());
+        }
+    }
+
+    void TransferWriter::submitChunk(Endpoint const& ep, std::span<LocalRegion const> local, RemoteRegion const& remote, ::fi_addr_t destAddr,
+        std::optional<std::uint32_t> immData)
+    {
+        if (!_queue)
+        {
+            postChunk(ep, local, remote, destAddr, immData);
+            return;
+        }
+
+        if (!_queue->empty() || (immData && (_pending > 0)))
+        {
+            _queue->push(local, remote, destAddr, immData);
+            return;
+        }
+
+        try
+        {
+            postChunk(ep, local, remote, destAddr, immData);
+        }
+        catch (Exception const& e)
+        {
+            if (e.status() != MXL_ERR_NOT_READY)
+            {
+                throw;
+            }
+
+            _queue->push(local, remote, destAddr, immData);
+        }
     }
 
     void TransferWriter::postChunk(Endpoint const& ep, std::span<LocalRegion const> local, RemoteRegion const& remote, ::fi_addr_t destAddr,
@@ -81,6 +166,14 @@ namespace mxl::lib::fabrics::ofi
         }
 
         auto const iovLimit = ep.info().txIovLimit();
+        auto chunkCount = std::size_t{0};
+        for (auto const& write : transfer.writes)
+        {
+            validateWrite(write, iovLimit);
+            chunkCount += (write.local.size() + iovLimit - 1) / iovLimit;
+        }
+        requireQueueRoom(chunkCount);
+
         for (auto const& write : transfer.writes)
         {
             auto const isLastWrite = (&write == &transfer.writes.back());
@@ -89,7 +182,7 @@ namespace mxl::lib::fabrics::ofi
                 [&](std::span<LocalRegion const> local, RemoteRegion const& remote, bool isLastChunk)
                 {
                     auto const immData = (isLastWrite && isLastChunk) ? std::make_optional(transfer.immData) : std::nullopt;
-                    postChunk(ep, local, remote, destAddr, immData);
+                    submitChunk(ep, local, remote, destAddr, immData);
                 });
         }
     }

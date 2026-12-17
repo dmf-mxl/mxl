@@ -84,6 +84,10 @@ namespace mxl::lib::fabrics::ofi
          */
         void handleCompletion(Endpoint& ep, Completion completion);
 
+        /** \brief Let the protocol do its pending work. Does nothing unless activated or removing. \see EgressProtocol::progress()
+         */
+        void progress(Endpoint const& ep);
+
     private:
         /** \brief The idle state.
          *
@@ -214,6 +218,11 @@ namespace mxl::lib::fabrics::ofi
         /** \brief Process completions until the completion queue is empty.
          */
         void drainCQ();
+
+        /** \brief Call progress() on all targets.
+         * \throws Exception The first one thrown by a target, after all targets were processed.
+         */
+        void progressTargets();
 
         /** \brief Offer a transfer to every target.
          *

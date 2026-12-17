@@ -101,6 +101,10 @@ namespace mxl::lib::fabrics::ofi
          */
         virtual void processCompletion(Completion const& completion) = 0;
 
+        /** \brief Do the work that the protocol could not do when a transfer was posted.
+         * The initiator calls it on every progress call, after it processed the completions. It must not block. It may throw an Exception. */
+        virtual void progress(Endpoint const& ep) = 0;
+
         /** \brief Check if there is uncompleted requests.
          */
         [[nodiscard]]

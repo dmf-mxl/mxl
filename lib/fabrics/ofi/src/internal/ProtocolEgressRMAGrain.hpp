@@ -37,6 +37,11 @@ namespace mxl::lib::fabrics::ofi
          */
         virtual void processCompletion(Completion const&) final;
 
+        /** \copydoc EgressProtocol::progress()
+         * \note This posts any deferred writes that the TransferWriter still has queued, if any.
+         */
+        virtual void progress(Endpoint const& ep) final;
+
         /** \copydoc EgressProtocol::hasPendingWork()
          */
         [[nodiscard]]

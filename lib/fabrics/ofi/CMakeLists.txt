@@ -79,6 +79,7 @@ target_sources(mxl-fabrics-objects
             src/internal/Target.cpp
             src/internal/TransferSizing.cpp
             src/internal/TransferWriter.cpp
+            src/internal/WriteQueue.cpp
             src/internal/TargetInfo.cpp
             ${MXL_FABRICS_IBVERBS_QUERY_SOURCE}
     )

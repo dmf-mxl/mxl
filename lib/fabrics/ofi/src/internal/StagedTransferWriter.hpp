@@ -14,20 +14,14 @@ namespace mxl::lib::fabrics::ofi
 {
     /** \brief Transfer writer for providers without write ordering, for transfers that consist of a single write.
      *
-     * When the write has more local regions than the tx iov_limit, it would be split into several writes, and the target could see the
-     * last one before the others. Such a write is copied into a staging buffer and posted as one write instead. Writes that fit are
-     * posted without a copy.
-     *
-     * The staging buffer has entryCount entries of entrySize bytes, which are used in turn. An entry is reused after entryCount staged
-     * transfers. This assumes that the write from its previous use has completed by then. The completions carry no per-write id and can
-     * arrive out of order, so this is not checked. The target bounce buffer makes the same assumption for its entries.
-     *
+     * When the write has more local regions than the tx iov_limit, it would be split into several writes, and the target could observe the
+     * last one before the others. Such a write is copied into a staging buffer and posted as one write instead.
      * The local regions must be host memory.
      */
     class StagedTransferWriter final : public TransferWriter
     {
     public:
-        StagedTransferWriter(Completion::Token token, std::size_t entryCount, std::size_t entrySize);
+        StagedTransferWriter(Completion::Token token, std::size_t entryCount, std::size_t entrySize, std::size_t immQueueCapacity = 0);
 
         /** \brief Register the staging buffer. */
         void registerMemory(std::shared_ptr<Domain> domain) override;

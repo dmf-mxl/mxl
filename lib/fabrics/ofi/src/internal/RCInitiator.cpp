@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cstdint>
 #include <algorithm>
+#include <exception>
 #include <ranges>
 #include <thread>
 #include <uuid.h>
@@ -291,6 +292,14 @@ namespace mxl::lib::fabrics::ofi
             _state);
     }
 
+    void RCInitiatorEndpoint::progress()
+    {
+        if (auto const state = std::get_if<Connected>(&_state); state != nullptr)
+        {
+            _proto->progress(state->ep);
+        }
+    }
+
     void RCInitiatorEndpoint::transferGrain(std::uint64_t localIndex, std::uint64_t remoteIndex, std::uint64_t remotePayloadOffset,
         SliceRange const& sliceRange)
     {
@@ -491,6 +500,7 @@ namespace mxl::lib::fabrics::ofi
                 }
 
                 ep->second.consume(*completion);
+                ep->second.progress();
 
                 return afterProgressResult();
             }
@@ -526,6 +536,29 @@ namespace mxl::lib::fabrics::ofi
             }
 
             ep->second.consume(*completion);
+        }
+    }
+
+    void RCInitiator::progressTargets()
+    {
+        auto failure = std::exception_ptr{};
+        for (auto& [_, target] : _targets)
+        {
+            try
+            {
+                target.progress();
+            }
+            catch (Exception const&)
+            {
+                if (!failure)
+                {
+                    failure = std::current_exception();
+                }
+            }
+        }
+        if (failure)
+        {
+            std::rethrow_exception(failure);
         }
     }
 
@@ -565,6 +598,9 @@ namespace mxl::lib::fabrics::ofi
         // Poll the completion and event queue once and process pending events.
         pollCQ();
         pollEQ();
+
+        // Let the targets do work that waited for the completions that were just processed.
+        progressTargets();
 
         // Complete the shutdown of endpoints that have received all outstanding completions and the shutdown event.
         finishFlushingEndpoints();

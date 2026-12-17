@@ -31,4 +31,17 @@ namespace mxl::lib::fabrics::ofi
      */
     [[nodiscard]]
     bool needsStaging(DataLayout::Continuous const& layout, std::size_t txIovLimit, WriteOrdering ordering) noexcept;
+
+    /** \brief The number of grain transfers to one target that can wait in the queue of a TransferWriter. */
+    constexpr inline auto maxDeferredGrainTransfers = std::size_t{64};
+
+    /** \brief Return the queue capacity in writes of a grain TransferWriter: 0 with ordered writes, otherwise maxDeferredGrainTransfers
+     * transfers of one write per active plane. */
+    [[nodiscard]]
+    std::size_t deferredWriteCapacity(DataLayout::Discrete const& layout, WriteOrdering ordering) noexcept;
+
+    /** \brief Return the queue capacity in writes of a sample TransferWriter: 0 with ordered writes, otherwise one less than the number of
+     * target bounce buffer entries, at least 1. */
+    [[nodiscard]]
+    std::size_t deferredWriteCapacity(DataLayout::Continuous const& layout, std::size_t bounceBufferEntryCount, WriteOrdering ordering) noexcept;
 }

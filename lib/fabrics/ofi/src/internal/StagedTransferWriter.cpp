@@ -8,8 +8,8 @@
 
 namespace mxl::lib::fabrics::ofi
 {
-    StagedTransferWriter::StagedTransferWriter(Completion::Token token, std::size_t entryCount, std::size_t entrySize)
-        : TransferWriter{token}
+    StagedTransferWriter::StagedTransferWriter(Completion::Token token, std::size_t entryCount, std::size_t entrySize, std::size_t immQueueCapacity)
+        : TransferWriter{token, immQueueCapacity}
         , _ring{entryCount, entrySize}
     {}
 
@@ -27,14 +27,15 @@ namespace mxl::lib::fabrics::ofi
 
         auto const& write = transfer.writes.front();
         auto const byteSize = validateWrite(write, write.local.size());
+        requireQueueRoom(1);
         if (write.local.size() <= ep.info().txIovLimit())
         {
-            postChunk(ep, write.local, write.remote.sub(0, byteSize), destAddr, transfer.immData);
+            submitChunk(ep, write.local, write.remote.sub(0, byteSize), destAddr, transfer.immData);
             return;
         }
 
         auto const staged = stage(write);
-        postChunk(ep, std::span{&staged, 1}, write.remote.sub(0, staged.len), destAddr, transfer.immData);
+        submitChunk(ep, std::span{&staged, 1}, write.remote.sub(0, staged.len), destAddr, transfer.immData);
     }
 
     LocalRegion StagedTransferWriter::stage(RmaWrite const& write)
