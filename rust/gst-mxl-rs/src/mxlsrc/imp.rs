@@ -627,28 +627,39 @@ impl PushSrcImpl for MxlSrc {
 
 impl MxlSrc {
     fn set_flow_caps(&self) -> Result<(), gst::LoggableError> {
-        let settings = self
-            .settings
-            .lock()
-            .map_err(|e| gst::loggable_error!(CAT, "Failed to lock settings mutex {}", e))?;
-        let context = self
-            .context
-            .lock()
-            .map_err(|e| gst::loggable_error!(CAT, "Failed to lock context mutex {}", e))?;
-        let state = context
-            .state
-            .as_ref()
-            .ok_or(gst::loggable_error!(CAT, "Failed to get state"))?;
-        let video_format = match &state.flow_state {
-            Some(FlowState::Discrete(discrete)) => match discrete.format {
-                DiscreteFormat::VideoAlpha(_) => video::GST_A422_10LE,
-                DiscreteFormat::Video | DiscreteFormat::Data => video::GST_V210,
-            },
-            _ => video::GST_V210,
+        // Read what the caps need while holding the locks, and release them before
+        // `set_json_caps()`. Setting the caps pushes a CAPS event downstream and
+        // does not return until every element behind this one has handled it. An
+        // element that holds the event until the pipeline is PLAYING makes the
+        // PAUSED -> PLAYING transition send this element a latency query, and
+        // `live_latency()` needs the `context` lock: held here, that is a deadlock.
+        let (flow_description, video_format) = {
+            let settings = self
+                .settings
+                .lock()
+                .map_err(|e| gst::loggable_error!(CAT, "Failed to lock settings mutex {}", e))?;
+            let context = self
+                .context
+                .lock()
+                .map_err(|e| gst::loggable_error!(CAT, "Failed to lock context mutex {}", e))?;
+            let state = context
+                .state
+                .as_ref()
+                .ok_or(gst::loggable_error!(CAT, "Failed to get state"))?;
+            let video_format = match &state.flow_state {
+                Some(FlowState::Discrete(discrete)) => match discrete.format {
+                    DiscreteFormat::VideoAlpha(_) => video::GST_A422_10LE,
+                    DiscreteFormat::Video | DiscreteFormat::Data => video::GST_V210,
+                },
+                _ => video::GST_V210,
+            };
+            let flow_id = mxl_helper::get_flow_type_id(&settings)?;
+            let json_flow_description = mxl_helper::get_mxl_flow_json(&state.instance, flow_id)?;
+            (
+                mxl_helper::get_flow_def(self, json_flow_description)?,
+                video_format,
+            )
         };
-        let flow_id = mxl_helper::get_flow_type_id(&settings)?;
-        let json_flow_description = mxl_helper::get_mxl_flow_json(&state.instance, flow_id)?;
-        let flow_description = mxl_helper::get_flow_def(self, json_flow_description)?;
         mxl_helper::set_json_caps(self, flow_description, video_format)
     }
 
