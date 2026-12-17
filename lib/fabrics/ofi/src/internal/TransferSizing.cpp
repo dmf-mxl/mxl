@@ -18,6 +18,28 @@ namespace mxl::lib::fabrics::ofi
         return (ordering == WriteOrdering::Unordered) && (maxIovsPerTransfer(layout) > txIovLimit);
     }
 
+    std::size_t maxWritesPerTransfer(DataLayout const& layout, std::size_t txIovLimit, WriteOrdering ordering)
+    {
+        if (layout.isDiscrete())
+        {
+            return std::max(layout.asDiscrete().activePlaneCount(), std::size_t{1});
+        }
+
+        auto const& continuous = layout.asContinuous();
+        if (needsStaging(continuous, txIovLimit, ordering))
+        {
+            return 1;
+        }
+
+        auto const iovLimit = std::max(txIovLimit, std::size_t{1});
+        return (maxIovsPerTransfer(continuous) + iovLimit - 1) / iovLimit;
+    }
+
+    std::size_t initiatorCqDepth(DataLayout const& layout, std::size_t txSize, std::size_t txIovLimit, WriteOrdering ordering)
+    {
+        return std::max(txSize, defaultTransfersPerProgress * maxWritesPerTransfer(layout, txIovLimit, ordering));
+    }
+
     std::size_t deferredWriteCapacity(DataLayout::Discrete const& layout, WriteOrdering ordering) noexcept
     {
         if (ordering == WriteOrdering::Ordered)

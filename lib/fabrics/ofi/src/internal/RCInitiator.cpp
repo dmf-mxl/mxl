@@ -21,6 +21,7 @@
 #include "Protocol.hpp"
 #include "Region.hpp"
 #include "SliceRange.hpp"
+#include "TransferSizing.hpp"
 #include "VariantUtils.hpp"
 
 namespace mxl::lib::fabrics::ofi
@@ -331,16 +332,18 @@ namespace mxl::lib::fabrics::ofi
         auto fabric = Fabric::open(info);
         auto domain = Domain::open(fabric);
 
+        auto regions = MxlRegions::forReader(config.reader);
+        auto const writeOrdering = selectWriteOrdering(info, options);
+
+        // Size the CQ to hold a completion for every operation the transmit queue of one endpoint can hold. All targets share this CQ, but they are
+        // added after it is created, so the default depth does not depend on their number.
         auto eq = EventQueue::open(fabric);
         auto cqAttr = CompletionQueue::Attributes::defaults();
-        if (options.cqDepth)
-        {
-            cqAttr.size = *options.cqDepth;
-        }
+        cqAttr.size = options.cqDepth.value_or(initiatorCqDepth(regions.dataLayout(), info.txSize(), info.txIovLimit(), writeOrdering));
+        MXL_DEBUG("Initiator completion queue depth is {}.", cqAttr.size);
         auto cq = CompletionQueue::open(domain, cqAttr);
 
-        auto regions = MxlRegions::forReader(config.reader);
-        auto proto = selectEgressProtocol(regions.dataLayout(), regions.regions(), selectWriteOrdering(info, options));
+        auto proto = selectEgressProtocol(regions.dataLayout(), regions.regions(), writeOrdering);
         proto->registerMemory(domain);
 
         struct MakeUniqueEnabler : RCInitiator

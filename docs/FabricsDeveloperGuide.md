@@ -188,7 +188,7 @@ The `in_options` parameter accepts a JSON string. Currently the following option
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `cqDepth` | number >= 1 | Depth of the initiator's completion queue. Each posted write produces one completion, so increase this when many writes are in flight at once, for example with many targets or many slices per grain. |
+| `cqDepth` | number >= 1 | Depth of the initiator's completion queue. See [Completion queue depth](#completion-queue-depth). |
 
 Select an interface from `mxlFabricsGetInterfaces()` that is compatible with the target's interface (same provider, matching capabilities).
 
@@ -396,6 +396,12 @@ When the provider does not report ordered writes, the initiator changes how it p
 - The queue has room for 64 grain transfers per target, and for one transfer less than the target's bounce buffer has entries for samples. When it is full, a transfer is refused with `MXL_ERR_NOT_READY`, see [Initiator progress](#initiator-progress).
 
 These changes are made at setup and need no application code, so this should mostly not matter for implementors. It can lead to subtle differences in performance, cpu usage and latency. 
+
+## Completion queue depth
+
+Each posted write produces one completion entry in the initiator's completion queue (after it has completed). It is read during the next call to `mxlFabricsInitiatorMakeProgress*()`. All targets share the same queue. A full grain takes one write, a slice range *one write per plane*, and a sample transfer one write (because of the staging buffer). On providers that delivers writes in-order, a sample transfer takes more than one write when it has more parts than the provider's iov limit. This is due to how the sample data is layed-out in the memory from where it is transferred without an extra copy.
+
+When the `cqDepth` option is not set, the queue will be configured to have enough space to hold the write completions required for 8 transfers of whatever media the initiator was set up with, and is at least the reported transmit queue size the provider reports for one endpoint. A connection-oriented initiator has one endpoint *per target*, and the default covers the transmit queue of *one* of them. Applications that post more transfers between progress calls should set `cqDepth` to at least the writes per transfer, times the transfers between progress calls, times the number of targets. On providers that do not order writes, the writes of at most one transfer per target are in flight, and the default is usually enough.
 
 ## Demo application
 

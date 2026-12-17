@@ -32,6 +32,22 @@ namespace mxl::lib::fabrics::ofi
     [[nodiscard]]
     bool needsStaging(DataLayout::Continuous const& layout, std::size_t txIovLimit, WriteOrdering ordering) noexcept;
 
+    /** \brief Return the largest number of writes or completions, that a transfer will post. */
+    [[nodiscard]]
+    std::size_t maxWritesPerTransfer(DataLayout const& layout, std::size_t txIovLimit, WriteOrdering ordering);
+
+    /** \brief The number of transfers between two progress calls that the default initiator completion queue depth has room for. */
+    constexpr inline auto defaultTransfersPerProgress = std::size_t{8};
+
+    /** \brief Return the completion queue depth an initiator uses when the application did not set one.
+     *
+     * Every write posts one completion, which stays in the queue until the next progress call reads it. The depth has room for the writes
+     * of defaultTransfersPerProgress transfers. It is at least txSize, the transmit queue size of one endpoint, which counts writes, so
+     * that the completion queue does not limit the writes in flight more than the transmit queue does.
+     */
+    [[nodiscard]]
+    std::size_t initiatorCqDepth(DataLayout const& layout, std::size_t txSize, std::size_t txIovLimit, WriteOrdering ordering);
+
     /** \brief The number of grain transfers to one target that can wait in the queue of a TransferWriter. */
     constexpr inline auto maxDeferredGrainTransfers = std::size_t{64};
 

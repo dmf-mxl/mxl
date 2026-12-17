@@ -281,8 +281,9 @@ extern "C"
      * corresponds to the one that will be shared with targets.
      * \param in_options An optional json-formatted string with options. May be NULL or empty. Recognized fields:
      *  - "cqDepth" (number >= 1): the depth of the initiator's completion queue. The queue receives one completion per posted
-     *    write, so increase this when many writes are in flight at once (many targets, many slices per grain). When omitted,
-     *    an implementation default is used.
+     *    write, and all targets share it. A full grain takes one write, a slice range one write per plane, and a sample transfer
+     *    one write, or more on providers that order writes and have a small iov limit. When omitted, the depth has room for the
+     *    writes of 8 transfers, and is at least the transmit queue size the provider reports for one endpoint.
      * \return The result code. \see mxlStatus
      */
     MXL_EXPORT

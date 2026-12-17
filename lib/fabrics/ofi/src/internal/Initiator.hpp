@@ -20,8 +20,7 @@ namespace mxl::lib::fabrics::ofi
     {
         /** \brief Desired completion-queue depth.
          *
-         * When left empty the implementation default
-         * (CompletionQueue::Attributes::DEFAULT_SIZE) is used.
+         * When left empty, initiatorCqDepth() is used.
          */
         std::optional<std::size_t> cqDepth;
 
