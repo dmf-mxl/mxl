@@ -145,6 +145,13 @@ namespace mxl::lib::fabrics::ofi
         [[nodiscard]]
         std::size_t txSize() const noexcept;
 
+        /** \brief Return the receive queue size of the endpoint.
+         *
+         * \return The number of receives that can be posted to the endpoint at the same time.
+         */
+        [[nodiscard]]
+        std::size_t rxSize() const noexcept;
+
         [[nodiscard]]
         ::fi_ep_type endpointType() const noexcept;
 

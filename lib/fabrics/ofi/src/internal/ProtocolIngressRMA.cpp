@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "ProtocolIngressRMA.hpp"
+#include <algorithm>
 #include "mxl-internal/Logging.hpp"
 #include "AudioBounceBuffer.hpp"
 #include "DataLayout.hpp"
@@ -12,10 +13,35 @@
 
 namespace mxl::lib::fabrics::ofi
 {
+    namespace
+    {
+        /// Limit the number of posted receives to the number of ring entries minus 2, with a minimum of 1. read() posts a new receive before it
+        /// processes the entry of the completion it was given, so that entry and up to recvCount newly written entries can be unread at once. One
+        /// more entry is left for the write in progress. A writer that respects the ring therefore never overwrites an entry whose completion
+        /// has not been read.
+        std::size_t boundRecvCount(std::size_t maxRecvCount, std::size_t entryCount)
+        {
+            if (maxRecvCount == 0)
+            {
+                throw Exception::invalidArgument("At least one receive must be posted.");
+            }
+            return std::min(maxRecvCount, std::max<std::size_t>(entryCount, 3U) - 2U);
+        }
+
+        void postImmDataReceives(Endpoint const& endpoint, LocalRegion const& region, std::size_t recvCount)
+        {
+            for (auto i = std::size_t{0}; i < recvCount; ++i)
+            {
+                endpoint.recv(region);
+            }
+        }
+    }
+
     //
     // RMAGrainIngressProtocol implementations below
-    RMAGrainIngressProtocol::RMAGrainIngressProtocol(std::vector<Region> regions)
+    RMAGrainIngressProtocol::RMAGrainIngressProtocol(std::vector<Region> regions, std::size_t maxRecvCount)
         : _regions{std::move(regions)}
+        , _recvCount{boundRecvCount(maxRecvCount, _regions.size())}
     {}
 
     std::vector<RemoteRegion> RMAGrainIngressProtocol::registerMemory(std::shared_ptr<Domain> domain)
@@ -40,7 +66,7 @@ namespace mxl::lib::fabrics::ofi
     {
         if (endpoint.domain()->usingRecvBufForCqData())
         {
-            endpoint.recv(immDataRegion());
+            postImmDataReceives(endpoint, immDataRegion(), _recvCount);
         }
     }
 
@@ -100,9 +126,11 @@ namespace mxl::lib::fabrics::ofi
 
     //
     // RMASampleIngressProtocol implementations below
-    RMASampleIngressProtocol::RMASampleIngressProtocol(Region region, DataLayout::Continuous const& layout, std::uint32_t maxSyncBatchSize)
+    RMASampleIngressProtocol::RMASampleIngressProtocol(Region region, DataLayout::Continuous const& layout, std::uint32_t maxSyncBatchSize,
+        std::size_t maxRecvCount)
         : _bounceBuffer{makeAudioBounceBuffer(layout, maxSyncBatchSize)}
         , _region{region}
+        , _recvCount{boundRecvCount(maxRecvCount, _bounceBuffer.entryCount())}
     {}
 
     std::vector<RemoteRegion> RMASampleIngressProtocol::registerMemory(std::shared_ptr<Domain> domain)
@@ -130,7 +158,7 @@ namespace mxl::lib::fabrics::ofi
     {
         if (endpoint.domain()->usingRecvBufForCqData())
         {
-            endpoint.recv(immDataRegion());
+            postImmDataReceives(endpoint, immDataRegion(), _recvCount);
         }
     }
 

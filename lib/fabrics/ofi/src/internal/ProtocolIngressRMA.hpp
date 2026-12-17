@@ -17,7 +17,9 @@ namespace mxl::lib::fabrics::ofi
     class RMAGrainIngressProtocol final : public IngressProtocol
     {
     public:
-        RMAGrainIngressProtocol(std::vector<Region> regions);
+        /** \param maxRecvCount See selectIngressProtocol().
+         */
+        RMAGrainIngressProtocol(std::vector<Region> regions, std::size_t maxRecvCount);
 
         /** \copydoc IngressProtocol::registerMemory()
          */
@@ -58,6 +60,7 @@ namespace mxl::lib::fabrics::ofi
 
     private:
         std::vector<Region> _regions;
+        std::size_t _recvCount;
         bool _isMemoryRegistered{false};
         std::optional<Target::ImmediateDataLocation> _immDataBuffer{};
     };
@@ -70,8 +73,9 @@ namespace mxl::lib::fabrics::ofi
         /** Construct an RMASampleIngressProtocol with the given region and data layout.
          * \param region The memory region containing audio. The audio samples will be first received in one of the bounce buffer entry and will then
          * be copied to this region.
+         * \param maxRecvCount See selectIngressProtocol().
          */
-        RMASampleIngressProtocol(Region region, DataLayout::Continuous const& dataLayout, std::uint32_t maxSyncBatchSize);
+        RMASampleIngressProtocol(Region region, DataLayout::Continuous const& dataLayout, std::uint32_t maxSyncBatchSize, std::size_t maxRecvCount);
 
         /** \copydoc IngressProtocol::registerMemory()
          * \note This actually registers the memory of the internal bounce buffer, not the region passed in the constructor.
@@ -117,6 +121,7 @@ namespace mxl::lib::fabrics::ofi
     private:
         AudioBounceBuffer _bounceBuffer;
         Region _region;
+        std::size_t _recvCount;
         bool _isMemoryRegistered = false;
         std::optional<Target::ImmediateDataLocation> _immDataBuffer{};
     };

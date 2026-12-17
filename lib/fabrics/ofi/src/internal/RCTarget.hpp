@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <variant>
 #include "mxl/fabrics.h"
@@ -128,6 +129,11 @@ namespace mxl::lib::fabrics::ofi
          * are rejected when the target goes back to waiting for a connection request.
          */
         void rejectPendingConnectionRequests();
+
+        /** \brief The depth of the completion queue that is created for each accepted connection.
+         */
+        [[nodiscard]]
+        static std::size_t cqDepth(TargetSetupOptions const& options) noexcept;
 
     private:
         /** The passive endpoint lives as long as the target. Its address and id are published in the TargetInfo, so

@@ -379,11 +379,21 @@ while (running) {
 }
 ```
 
-When the CQ overflows, the underlying provider reports an error completion. On
-connection-oriented providers (e.g. `verbs`) this surfaces as a fatal error on
-the queue pair, which tears the connection down — the transfer stops and the
-target must be re-established. On other providers the exact symptom differs, but
-in all cases completions are lost.
+On providers other than connected `verbs`, the CQ can overflow. The provider
+then reports an error completion and completions are lost.
+
+Connected `verbs` endpoints need a posted receive to receive a write with
+immediate data (the provider sets the `FI_RX_CQ_DATA` mode). The target posts
+these receives when the connection is established and posts a new one each time
+it reads a completion. The number of posted receives is the smallest of the CQ
+depth, the endpoint's receive queue size, and the number of ring entries (grains,
+or audio bounce buffer entries) minus 2, with a minimum of 1. The ring bound means
+a writer that respects the ring can never overwrite a ring entry whose completion
+the application has not read yet. Once the application has that many completions
+left unread, no receive is posted, and the target NIC rejects further writes with
+an RNR NAK. The initiator's NIC retries them after at least 0.64 ms, the libfabric
+`verbs` default (`FI_VERBS_MIN_RNR_TIMER=12`). Retries are unlimited, so these
+writes are delayed, not lost.
 
 ### 11.2 The pattern: two-phase drain
 

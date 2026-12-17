@@ -10,11 +10,12 @@
 
 namespace mxl::lib::fabrics::ofi
 {
-    std::unique_ptr<IngressProtocol> selectIngressProtocol(DataLayout const& layout, std::vector<Region> regions, std::uint32_t maxSyncBatchSize)
+    std::unique_ptr<IngressProtocol> selectIngressProtocol(DataLayout const& layout, std::vector<Region> regions, std::uint32_t maxSyncBatchSize,
+        std::size_t maxRecvCount)
     {
         if (layout.isDiscrete())
         {
-            return std::make_unique<RMAGrainIngressProtocol>(std::move(regions));
+            return std::make_unique<RMAGrainIngressProtocol>(std::move(regions), maxRecvCount);
         }
         else if (layout.isContinuous())
         {
@@ -22,7 +23,7 @@ namespace mxl::lib::fabrics::ofi
             {
                 throw Exception::invalidArgument("Expected exactly 1 region for sample protocol.");
             }
-            return std::make_unique<RMASampleIngressProtocol>(regions.front(), layout.asContinuous(), maxSyncBatchSize);
+            return std::make_unique<RMASampleIngressProtocol>(regions.front(), layout.asContinuous(), maxSyncBatchSize, maxRecvCount);
         }
         else
         {

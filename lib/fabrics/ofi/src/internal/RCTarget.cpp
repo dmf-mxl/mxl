@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "RCTarget.hpp"
+#include <algorithm>
 #include <mxl-internal/Logging.hpp>
 #include <rdma/fabric.h>
 #include "Exception.hpp"
@@ -40,7 +41,10 @@ namespace mxl::lib::fabrics::ofi
         auto pep = makeListener(fabric);
 
         auto const mxlRegions = MxlRegions::forWriter(config.writer);
-        auto proto = selectIngressProtocol(mxlRegions.dataLayout(), mxlRegions.regions(), mxlRegions.maxSyncBatchSize());
+        // The receives are bounded by the completion queue depth and endpoint receive capacity, so their completions cannot overrun the queue. When
+        // the application is cqDepth transfers behind, further writes wait in the initiator's hardware until it reads again.
+        auto const maxRecvCount = std::min(cqDepth(options), info.rxSize());
+        auto proto = selectIngressProtocol(mxlRegions.dataLayout(), mxlRegions.regions(), mxlRegions.maxSyncBatchSize(), maxRecvCount);
         auto targetInfo = std::make_unique<TargetInfo>(
             pep.id(), pep.localAddress(), *provider, proto->registerMemory(domain), proto->bounceBufferInfo());
 
@@ -124,7 +128,7 @@ namespace mxl::lib::fabrics::ofi
                             MXL_INFO("Accept connection from: {}", remoteAddr.toString());
 
                             auto cqAttr = CompletionQueue::Attributes::defaults();
-                            cqAttr.size = _setupOptions.cqDepth.value_or(CompletionQueue::Attributes::DEFAULT_SIZE);
+                            cqAttr.size = cqDepth(_setupOptions);
                             auto cq = CompletionQueue::open(_domain, cqAttr);
                             auto endpoint = Endpoint::create(_domain, _pep.id(), event->connReq().info());
                             endpoint.bind(cq, FI_RECV);
@@ -252,6 +256,11 @@ namespace mxl::lib::fabrics::ofi
         MXL_INFO("Transitioning to listening to new connection.");
         rejectPendingConnectionRequests();
         return WaitForConnectionRequest{};
+    }
+
+    std::size_t RCTarget::cqDepth(TargetSetupOptions const& options) noexcept
+    {
+        return options.cqDepth.value_or(CompletionQueue::Attributes::DEFAULT_SIZE);
     }
 
     void RCTarget::rejectPendingConnectionRequests()
