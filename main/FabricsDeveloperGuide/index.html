@@ -1708,6 +1708,7 @@
 <div class="highlight"><pre><span></span><code>cmake<span class="w"> </span>--preset<span class="w"> </span>Linux-GCC-Debug<span class="w"> </span>-DMXL_ENABLE_FABRICS_OFI<span class="o">=</span>ON<span class="w"> </span>.
 </code></pre></div>
 <p>This builds <code>libmxl-fabrics.so</code> and the installed CMake configuration will export and additional target: <code>mxl::mxl-fabrics</code>.</p>
+<p>By default the library also links libibverbs (<code>MXL_ENABLE_FABRICS_IBVERBS_QUERY=ON</code>). With the verbs provider, an initiator for a continuous flow uses it to read the device's <code>max_sge</code> and requests a tx <code>iov_limit</code> large enough to send a sample transfer as one write. Without it, the verbs provider uses <code>FI_VERBS_TX_IOV_LIMIT</code>, which defaults to 4, and splits transfers with more channels into several writes. Set <code>-DMXL_ENABLE_FABRICS_IBVERBS_QUERY=OFF</code> to build without libibverbs. The verbs provider is still supported, and the initiator keeps the provider default iov_limit.</p>
 <h2 id="linking">Linking</h2>
 <p>With CMake:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">find_package</span><span class="p">(</span><span class="s">mxl</span><span class="w"> </span><span class="s">REQUIRED</span><span class="w"> </span><span class="s">CONFIG</span><span class="p">)</span>
