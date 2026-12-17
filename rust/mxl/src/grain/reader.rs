@@ -68,8 +68,6 @@ impl GrainReader {
     ) -> Result<GrainData<'a>> {
         let mut grain_info: mxl_sys::GrainInfo = unsafe { std::mem::zeroed() };
         let mut payload_ptr: *mut u8 = std::ptr::null_mut();
-        // One deadline for the whole call: libmxl hands back a partial grain at once, so each retry
-        // gets what is left of `timeout`, not a fresh one.
         let deadline = std::time::Instant::now() + timeout;
         loop {
             let left = deadline.saturating_duration_since(std::time::Instant::now());
