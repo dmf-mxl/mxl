@@ -37,8 +37,6 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
-#include <cuda.h>
-#include <cuda_runtime_api.h>
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -47,9 +45,11 @@
 #include <mxl/dataformat.h>
 #include <mxl/platform.h>
 #include "mxl-internal/PayloadBackendAbi.h"
+#include "CudaDriverApi.hpp"
 
 namespace
 {
+    using namespace mxl::payload::cuda_linear;
     /** Name of this backend. */
     constexpr auto BACKEND_NAME = "cuda-linear";
 
@@ -145,55 +145,8 @@ namespace
     }
 
     /**
-     * Find the index, in this process, of the CUDA device with a given UUID.
-     * \param[in] uuid The device UUID.
-     * \param[out] out_ordinal Receives the device index on success.
-     * \return MXL_STATUS_OK, MXL_ERR_NOT_FOUND if no visible device has that UUID, or MXL_ERR_UNSUPPORTED_OPERATION if
-     *      the CUDA runtime or driver is not usable in this process.
-     */
-    mxlStatus findDevice(Uuid const& uuid, int& out_ordinal) noexcept
-    {
-        auto count = 0;
-        if (::cudaGetDeviceCount(&count) != cudaSuccess)
-        {
-            (void)::cudaGetLastError();
-            return MXL_ERR_UNSUPPORTED_OPERATION;
-        }
-        for (auto ordinal = 0; ordinal < count; ++ordinal)
-        {
-            auto properties = cudaDeviceProp{};
-            if ((::cudaGetDeviceProperties(&properties, ordinal) == cudaSuccess) &&
-                (std::memcmp(properties.uuid.bytes, uuid.data(), uuid.size()) == 0))
-            {
-                out_ordinal = ordinal;
-                return MXL_STATUS_OK;
-            }
-        }
-        return MXL_ERR_NOT_FOUND;
-    }
-
-    /**
-     * Map a CUDA error to an MXL status, and clear it from the runtime.
-     * \param[in] error The CUDA error.
-     * \return The MXL status.
-     */
-    mxlStatus toStatus(cudaError_t error) noexcept
-    {
-        (void)::cudaGetLastError();
-        switch (error)
-        {
-            case cudaSuccess:                 return MXL_STATUS_OK;
-            case cudaErrorNoDevice:           [[fallthrough]];
-            case cudaErrorInsufficientDriver: [[fallthrough]];
-            case cudaErrorNotSupported:       return MXL_ERR_UNSUPPORTED_OPERATION;
-            case cudaErrorInvalidValue:       return MXL_ERR_INVALID_ARG;
-            default:                          return MXL_ERR_UNKNOWN;
-        }
-    }
-
-    /**
-     * Driver-API entry points for virtual memory, loaded from libcuda.so.1.
-     * cudaMalloc memory cannot be exported as a POSIX file descriptor. cuMemCreate memory can.
+     * Driver-API entry points loaded from libcuda.so.1 with dlopen.
+     * cudaMalloc memory cannot be exported as a POSIX file descriptor; cuMemCreate memory can.
      */
     class CudaDriver
     {
@@ -211,6 +164,110 @@ namespace
         {
             static auto driver = CudaDriver{};
             return driver;
+        }
+
+        /**
+         * Find the index, in this process, of the CUDA device with a given UUID.
+         * \param[in] uuid The device UUID.
+         * \param[out] out_ordinal Receives the device index on success.
+         * \return MXL_STATUS_OK, MXL_ERR_NOT_FOUND if no visible device has that UUID, or MXL_ERR_UNSUPPORTED_OPERATION if
+         *      the CUDA driver is not usable in this process.
+         */
+        mxlStatus findDevice(Uuid const& uuid, int& out_ordinal) noexcept
+        {
+            if (!load())
+            {
+                return MXL_ERR_UNSUPPORTED_OPERATION;
+            }
+            auto count = 0;
+            if (_deviceGetCount(&count) != CUDA_SUCCESS)
+            {
+                return MXL_ERR_UNSUPPORTED_OPERATION;
+            }
+            for (auto ordinal = 0; ordinal < count; ++ordinal)
+            {
+                auto device = CUdevice{};
+                auto deviceUuid = CUuuid{};
+                if ((_deviceGet(&device, ordinal) == CUDA_SUCCESS) && (_deviceGetUuid(&deviceUuid, device) == CUDA_SUCCESS) &&
+                    (std::memcmp(deviceUuid.bytes, uuid.data(), uuid.size()) == 0))
+                {
+                    out_ordinal = ordinal;
+                    return MXL_STATUS_OK;
+                }
+            }
+            return MXL_ERR_NOT_FOUND;
+        }
+
+        /**
+         * Enable peer access from localOrdinal to ownerOrdinal when they are different devices.
+         * \param[in] localOrdinal The device that will access the memory.
+         * \param[in] ownerOrdinal The device that holds the memory.
+         * \return MXL_STATUS_OK, or an error code.
+         */
+        mxlStatus enablePeerAccess(int localOrdinal, int ownerOrdinal) noexcept
+        {
+            if (!load())
+            {
+                return MXL_ERR_UNSUPPORTED_OPERATION;
+            }
+            auto localDevice = CUdevice{};
+            auto ownerDevice = CUdevice{};
+            if (auto const result = _deviceGet(&localDevice, localOrdinal); result != CUDA_SUCCESS)
+            {
+                return fromDriver(result);
+            }
+            if (auto const result = _deviceGet(&ownerDevice, ownerOrdinal); result != CUDA_SUCCESS)
+            {
+                return fromDriver(result);
+            }
+            if (localOrdinal != ownerOrdinal)
+            {
+                auto canAccess = 0;
+                if ((_canAccessPeer(&canAccess, localDevice, ownerDevice) != CUDA_SUCCESS) || (canAccess == 0))
+                {
+                    return MXL_ERR_UNSUPPORTED_OPERATION;
+                }
+            }
+            auto localCtx = CUcontext{};
+            if ((_retain(&localCtx, localDevice) != CUDA_SUCCESS) || (_setCurrent(localCtx) != CUDA_SUCCESS))
+            {
+                return MXL_ERR_UNKNOWN;
+            }
+            if (localOrdinal != ownerOrdinal)
+            {
+                auto ownerCtx = CUcontext{};
+                if (_retain(&ownerCtx, ownerDevice) != CUDA_SUCCESS)
+                {
+                    return MXL_ERR_UNKNOWN;
+                }
+                auto const peer = _enablePeerAccess(ownerCtx, 0);
+                if ((peer != CUDA_SUCCESS) && (peer != CUDA_ERROR_PEER_ACCESS_ALREADY_ENABLED))
+                {
+                    return fromDriver(peer);
+                }
+            }
+            return MXL_STATUS_OK;
+        }
+
+        /**
+         * Fill a device allocation with zeros.
+         * \param[in] ordinal The device whose context mapped the address.
+         * \param[in] base The device address.
+         * \param[in] bytes The number of bytes to zero.
+         * \return MXL_STATUS_OK, or an error code.
+         */
+        mxlStatus memsetZero(int ordinal, CUdeviceptr base, std::size_t bytes) noexcept
+        {
+            auto prop = CUmemAllocationProp{};
+            if (auto const status = prepare(ordinal, prop); status != MXL_STATUS_OK)
+            {
+                return status;
+            }
+            if (auto const result = _memsetD8(base, 0, bytes); result != CUDA_SUCCESS)
+            {
+                return fromDriver(result);
+            }
+            return MXL_STATUS_OK;
         }
 
         /**
@@ -320,22 +377,6 @@ namespace
         }
 
     private:
-        using InitFn = CUresult (*)(unsigned int);
-        using DeviceGetFn = CUresult (*)(CUdevice*, int);
-        using AttributeFn = CUresult (*)(int*, CUdevice_attribute, CUdevice);
-        using RetainFn = CUresult (*)(CUcontext*, CUdevice);
-        using SetCurrentFn = CUresult (*)(CUcontext);
-        using GranularityFn = CUresult (*)(std::size_t*, CUmemAllocationProp const*, CUmemAllocationGranularity_flags);
-        using CreateFn = CUresult (*)(CUmemGenericAllocationHandle*, std::size_t, CUmemAllocationProp const*, unsigned long long);
-        using ReserveFn = CUresult (*)(CUdeviceptr*, std::size_t, std::size_t, CUdeviceptr, unsigned long long);
-        using MapFn = CUresult (*)(CUdeviceptr, std::size_t, std::size_t, CUmemGenericAllocationHandle, unsigned long long);
-        using SetAccessFn = CUresult (*)(CUdeviceptr, std::size_t, CUmemAccessDesc const*, std::size_t);
-        using ExportFn = CUresult (*)(void*, CUmemGenericAllocationHandle, CUmemAllocationHandleType, unsigned long long);
-        using ImportFn = CUresult (*)(CUmemGenericAllocationHandle*, void*, CUmemAllocationHandleType);
-        using UnmapFn = CUresult (*)(CUdeviceptr, std::size_t);
-        using AddressFreeFn = CUresult (*)(CUdeviceptr, std::size_t);
-        using ReleaseFn = CUresult (*)(CUmemGenericAllocationHandle);
-
         /** Load libcuda.so.1 once. \return true when every entry point is present. */
         bool load() noexcept
         {
@@ -348,12 +389,14 @@ namespace
             {
                 return false;
             }
-            _ready = bind("cuInit", _init) && bind("cuDeviceGet", _deviceGet) && bind("cuDeviceGetAttribute", _attribute) &&
-                     bind("cuDevicePrimaryCtxRetain", _retain) && bind("cuCtxSetCurrent", _setCurrent) &&
+            _ready = bind("cuInit", _init) && bind("cuDeviceGetCount", _deviceGetCount) && bind("cuDeviceGet", _deviceGet) &&
+                     (bind("cuDeviceGetUuid_v2", _deviceGetUuid) || bind("cuDeviceGetUuid", _deviceGetUuid)) &&
+                     bind("cuDeviceGetAttribute", _attribute) && bind("cuDevicePrimaryCtxRetain", _retain) && bind("cuCtxSetCurrent", _setCurrent) &&
+                     bind("cuDeviceCanAccessPeer", _canAccessPeer) && bind("cuCtxEnablePeerAccess", _enablePeerAccess) &&
                      bind("cuMemGetAllocationGranularity", _granularity) && bind("cuMemCreate", _create) && bind("cuMemAddressReserve", _reserve) &&
                      bind("cuMemMap", _map) && bind("cuMemSetAccess", _setAccess) && bind("cuMemExportToShareableHandle", _export) &&
                      bind("cuMemImportFromShareableHandle", _import) && bind("cuMemUnmap", _unmap) && bind("cuMemAddressFree", _addressFree) &&
-                     bind("cuMemRelease", _release) && (_init(0) == CUDA_SUCCESS);
+                     bind("cuMemRelease", _release) && bind("cuMemsetD8_v2", _memsetD8) && (_init(0) == CUDA_SUCCESS);
             return _ready;
         }
 
@@ -388,10 +431,6 @@ namespace
             if ((_retain(&context, device) != CUDA_SUCCESS) || (_setCurrent(context) != CUDA_SUCCESS))
             {
                 return MXL_ERR_UNKNOWN;
-            }
-            if (auto const error = ::cudaSetDevice(ordinal); error != cudaSuccess)
-            {
-                return toStatus(error);
             }
             out_prop = CUmemAllocationProp{};
             out_prop.type = CU_MEM_ALLOCATION_TYPE_PINNED;
@@ -463,21 +502,26 @@ namespace
 
         void* _library{nullptr};
         bool _ready{false};
-        InitFn _init{nullptr};
-        DeviceGetFn _deviceGet{nullptr};
-        AttributeFn _attribute{nullptr};
-        RetainFn _retain{nullptr};
-        SetCurrentFn _setCurrent{nullptr};
-        GranularityFn _granularity{nullptr};
-        CreateFn _create{nullptr};
-        ReserveFn _reserve{nullptr};
-        MapFn _map{nullptr};
-        SetAccessFn _setAccess{nullptr};
-        ExportFn _export{nullptr};
-        ImportFn _import{nullptr};
-        UnmapFn _unmap{nullptr};
-        AddressFreeFn _addressFree{nullptr};
-        ReleaseFn _release{nullptr};
+        CuInitFn _init{nullptr};
+        CuDeviceGetCountFn _deviceGetCount{nullptr};
+        CuDeviceGetFn _deviceGet{nullptr};
+        CuDeviceGetUuidFn _deviceGetUuid{nullptr};
+        CuDeviceGetAttributeFn _attribute{nullptr};
+        CuDevicePrimaryCtxRetainFn _retain{nullptr};
+        CuCtxSetCurrentFn _setCurrent{nullptr};
+        CuDeviceCanAccessPeerFn _canAccessPeer{nullptr};
+        CuCtxEnablePeerAccessFn _enablePeerAccess{nullptr};
+        CuMemGetAllocationGranularityFn _granularity{nullptr};
+        CuMemCreateFn _create{nullptr};
+        CuMemAddressReserveFn _reserve{nullptr};
+        CuMemMapFn _map{nullptr};
+        CuMemSetAccessFn _setAccess{nullptr};
+        CuMemExportToShareableHandleFn _export{nullptr};
+        CuMemImportFromShareableHandleFn _import{nullptr};
+        CuMemUnmapFn _unmap{nullptr};
+        CuMemAddressFreeFn _addressFree{nullptr};
+        CuMemReleaseFn _release{nullptr};
+        CuMemsetD8Fn _memsetD8{nullptr};
     };
 
     /**
@@ -759,7 +803,7 @@ namespace
                     {
                         // Best effort: without a usable device the index stays -1 until mapping reports why.
                         auto ordinal = -1;
-                        if (findDevice(instance.requestedUuid.value_or(instance.ownerUuid), ordinal) == MXL_STATUS_OK)
+                        if (CudaDriver::instance().findDevice(instance.requestedUuid.value_or(instance.ownerUuid), ordinal) == MXL_STATUS_OK)
                         {
                             instance.localOrdinal = ordinal;
                         }
@@ -806,7 +850,7 @@ namespace
         }
 
         auto ownerOrdinal = -1;
-        if (auto const status = findDevice(instance.ownerUuid, ownerOrdinal); status != MXL_STATUS_OK)
+        if (auto const status = CudaDriver::instance().findDevice(instance.ownerUuid, ownerOrdinal); status != MXL_STATUS_OK)
         {
             // The device that holds the memory is not visible in this process.
             return (status == MXL_ERR_NOT_FOUND) ? MXL_ERR_UNSUPPORTED_OPERATION : status;
@@ -815,7 +859,7 @@ namespace
         auto localOrdinal = ownerOrdinal;
         if (instance.requestedUuid.has_value())
         {
-            if (auto const status = findDevice(*instance.requestedUuid, localOrdinal); status != MXL_STATUS_OK)
+            if (auto const status = CudaDriver::instance().findDevice(*instance.requestedUuid, localOrdinal); status != MXL_STATUS_OK)
             {
                 return (status == MXL_ERR_NOT_FOUND) ? MXL_ERR_INVALID_ARG : status;
             }
@@ -826,28 +870,9 @@ namespace
             return MXL_ERR_INVALID_STATE;
         }
 
-        if (localOrdinal != ownerOrdinal)
+        if (auto const status = CudaDriver::instance().enablePeerAccess(localOrdinal, ownerOrdinal); status != MXL_STATUS_OK)
         {
-            auto canAccess = 0;
-            if ((::cudaDeviceCanAccessPeer(&canAccess, localOrdinal, ownerOrdinal) != cudaSuccess) || (canAccess == 0))
-            {
-                (void)::cudaGetLastError();
-                return MXL_ERR_UNSUPPORTED_OPERATION;
-            }
-        }
-
-        if (auto const error = ::cudaSetDevice(localOrdinal); error != cudaSuccess)
-        {
-            return toStatus(error);
-        }
-        if (localOrdinal != ownerOrdinal)
-        {
-            auto const peer = ::cudaDeviceEnablePeerAccess(ownerOrdinal, 0);
-            if ((peer != cudaSuccess) && (peer != cudaErrorPeerAccessAlreadyEnabled))
-            {
-                return toStatus(peer);
-            }
-            (void)::cudaGetLastError();
+            return status;
         }
 
         auto const fd = instance.importedFd;
@@ -907,7 +932,7 @@ namespace
         }
 
         auto ordinal = -1;
-        if (auto const status = findDevice(*requestedUuid, ordinal); status != MXL_STATUS_OK)
+        if (auto const status = CudaDriver::instance().findDevice(*requestedUuid, ordinal); status != MXL_STATUS_OK)
         {
             return status;
         }
@@ -953,9 +978,9 @@ namespace
         }
 
         // Start from a defined state, so that readers of grains that were never written see zeros.
-        if (auto const error = ::cudaMemset(reinterpret_cast<void*>(mapped.base), 0, mapped.bytes); error != cudaSuccess)
+        if (auto const status = CudaDriver::instance().memsetZero(ordinal, mapped.base, mapped.bytes); status != MXL_STATUS_OK)
         {
-            return toStatus(error);
+            return status;
         }
         if (auto const status = writeDescriptor(*instance, std::filesystem::path{stagingDir} / DESCRIPTOR_FILE_NAME); status != MXL_STATUS_OK)
         {

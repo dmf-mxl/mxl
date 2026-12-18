@@ -2,11 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # The "cuda-linear" payload backend. libmxl loads it by name from its own directory when a flow asks for it, so it is
-# built next to libmxl and installed with it. libmxl itself does not link against CUDA.
-
-if (NOT TARGET CUDA::cudart_static)
-    find_package(CUDAToolkit REQUIRED)
-endif()
+# built next to libmxl and installed with it. libmxl itself does not link against CUDA, and the backend loads
+# libcuda.so.1 with dlopen at run time, so building it does not require the CUDA toolkit.
 
 if (NOT TARGET picojson::picojson)
     find_package(picojson REQUIRED)
@@ -51,6 +48,7 @@ set_target_properties(mxl-payload-cuda-linear
 
 target_sources(mxl-payload-cuda-linear
         PRIVATE
+            CudaDriverApi.hpp
             CudaLinearBackend.cpp
     )
 
@@ -65,12 +63,12 @@ target_include_directories(mxl-payload-cuda-linear
             ${picojson_INCLUDE_DIR}
     )
 
-# The static CUDA runtime keeps the backend's only runtime dependency the NVIDIA driver (libcuda.so).
+# The backend loads libcuda.so.1 with dlopen at run time, so it has no build-time dependency on the CUDA toolkit.
 target_link_libraries(mxl-payload-cuda-linear
         PRIVATE
             mxl-cuda-device-pointer-headers
             picojson::picojson
-            CUDA::cudart_static
+            ${CMAKE_DL_LIBS}
     )
 
 mxl_add_common_target_link_options(mxl-payload-cuda-linear PRIVATE)
@@ -80,7 +78,13 @@ install(TARGETS mxl-payload-cuda-linear
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     )
 
-# The backend's tests, which use only the public API and the header of its storage type.
+# The backend's tests use the CUDA runtime to copy data into and out of device memory, so they are built when the
+# CUDA toolkit is available.
 if (BUILD_TESTS)
-    add_subdirectory(tests)
+    if (NOT TARGET CUDA::cudart_static)
+        find_package(CUDAToolkit QUIET)
+    endif()
+    if (TARGET CUDA::cudart_static)
+        add_subdirectory(tests)
+    endif()
 endif()

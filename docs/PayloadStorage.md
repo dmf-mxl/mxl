@@ -142,7 +142,7 @@ The test-memfd backend of the tests defines `video/x-test-two-plane`, a made-up 
 
 ### The cuda-linear backend
 
-`libmxl-payload-cuda-linear.so` keeps the payload of a video flow in linear CUDA device memory, and refuses flows of other formats. It is built when the CMake option `MXL_ENABLE_CUDA_PAYLOAD` is on, which needs the CUDA toolkit, and is installed next to libmxl. It links the static CUDA runtime, so on an installed system it only needs the NVIDIA driver. libmxl itself does not link against CUDA. It is based on the CUDA work by Thomas True in PR #653.
+`libmxl-payload-cuda-linear.so` keeps the payload of a video flow in linear CUDA device memory, and refuses flows of other formats. It is built when the CMake option `MXL_ENABLE_CUDA_PAYLOAD` is on (default on Linux), and is installed next to libmxl. It loads `libcuda.so.1` with `dlopen` at run time, so building it does not require the CUDA toolkit and an installed system only needs the NVIDIA driver. libmxl itself does not link against CUDA. It is based on the CUDA work by Thomas True in PR #653.
 
 A writer puts a flow's payload on a GPU with:
 

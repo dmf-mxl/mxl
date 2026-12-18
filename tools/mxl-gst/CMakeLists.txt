@@ -121,12 +121,13 @@ if (gstreamer_FOUND)
     set(mxl_gst_tools mxl-gst-sink mxl-gst-testsrc mxl-gst-looping-filesrc)
 
     # These tools copy v210 pictures with cudaMemcpy. They are separate from mxl-gst-testsrc and mxl-gst-sink,
-    # which use the host pointer API.
+    # which use the host pointer API, and are built when the CUDA toolkit is available.
     if (MXL_ENABLE_CUDA_PAYLOAD)
         if (NOT TARGET CUDA::cudart_static)
-            find_package(CUDAToolkit REQUIRED)
+            find_package(CUDAToolkit QUIET)
         endif()
 
+        if (TARGET CUDA::cudart_static)
         add_executable(mxl-gst-cuda-testsrc cuda_testsrc.cpp)
         add_executable(mxl-gst-cuda-sink cuda_sink.cpp)
         foreach(target mxl-gst-cuda-testsrc mxl-gst-cuda-sink)
@@ -157,6 +158,7 @@ if (gstreamer_FOUND)
             add_dependencies(${target} mxl-payload-cuda-linear)
         endforeach()
         list(APPEND mxl_gst_tools mxl-gst-cuda-testsrc mxl-gst-cuda-sink)
+        endif()
     endif()
 
     # Install targets

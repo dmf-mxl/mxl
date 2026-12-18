@@ -92,7 +92,7 @@ libmxl passes a `mxlPayloadBackendFlowInfo`: slot count, grain payload size, acc
 
 ## The cuda-linear backend
 
-`libmxl-payload-cuda-linear.so` is built when `MXL_ENABLE_CUDA_PAYLOAD` is on. It links the static CUDA runtime. libmxl does not link CUDA. The backend stores video flows only. It rejects other formats.
+`libmxl-payload-cuda-linear.so` is built when `MXL_ENABLE_CUDA_PAYLOAD` is on (default on Linux). It loads `libcuda.so.1` with `dlopen` at run time and has no build-time dependency on the CUDA toolkit. libmxl does not link CUDA. The backend stores video flows only. It rejects other formats.
 
 Its storage type is `cuda-device-pointer`. An application includes `mxl/storage/cuda_device_pointer.h`, installed with the backend, which needs MXL's headers and not CUDA's. The header defines what the storage type keeps in the reserved bytes: in the layout, the index in the calling process of the device on which it accesses the payload, and the UUID of the device that holds it, which differ when a reader uses peer access; in each slot description, the slot's device pointer, valid in the calling process. `mxlGetCudaGrainStorageLayout()` and `mxlGetCudaGrainStorage()` copy them out. libmxl's headers know nothing of CUDA.
 
