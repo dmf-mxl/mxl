@@ -43,6 +43,13 @@ project(mxl
     LANGUAGES CXX C
 )
 
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(MXL_ENABLE_CUDA_PAYLOAD_DEFAULT ON)
+else()
+    set(MXL_ENABLE_CUDA_PAYLOAD_DEFAULT OFF)
+endif()
+option(MXL_ENABLE_CUDA_PAYLOAD "Build the cuda-linear payload backend, which keeps grain payloads in CUDA device memory." ${MXL_ENABLE_CUDA_PAYLOAD_DEFAULT})
+
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
 
 
