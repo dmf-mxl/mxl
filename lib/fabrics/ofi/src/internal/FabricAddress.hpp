@@ -5,11 +5,19 @@
 #pragma once
 
 #include <cstdint>
+#include <bit>
 #include <string>
 #include <variant>
 #include <netinet/in.h>
 #include "FabricInfo.hpp"
 #include "Provider.hpp"
+
+// AF_IB is only defined on Linux. libfabric uses the Linux value on other
+// platforms (see its include/ofi_net.h), so FI_SOCKADDR_IB addresses carry 27
+// in their family field there too.
+#ifndef AF_IB
+#   define AF_IB 27
+#endif
 
 namespace mxl::lib::fabrics::ofi
 {
@@ -35,6 +43,27 @@ namespace mxl::lib::fabrics::ofi
      */
     [[nodiscard]]
     FabricAddressFormat mustConvertAddressFormat(std::uint32_t fiAddrFormat);
+
+    /** \brief Convert a 64-bit value from host to big-endian byte order. Same as `htobe64`, but works on all platforms. */
+    [[nodiscard]]
+    constexpr std::uint64_t hostToBigEndian64(std::uint64_t value) noexcept
+    {
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            return __builtin_bswap64(value);
+        }
+        else
+        {
+            return value;
+        }
+    }
+
+    /** \brief Convert a 64-bit value from big-endian to host byte order. Same as `be64toh`, but works on all platforms */
+    [[nodiscard]]
+    constexpr std::uint64_t bigEndianToHost64(std::uint64_t value) noexcept
+    {
+        return hostToBigEndian64(value);
+    }
 
     /** \brief Local declaration of libfabric's internal `struct ofi_sockaddr_ib`.
      *

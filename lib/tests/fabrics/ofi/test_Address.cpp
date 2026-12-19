@@ -8,7 +8,6 @@
 #include <string>
 #include <variant>
 #include <vector>
-#include <endian.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <catch2/catch_test_macros.hpp>
@@ -52,8 +51,8 @@ namespace
         sib.sib_family = AF_IB;
         sib.sib_pkey = htons(pkey);
         REQUIRE(::inet_pton(AF_INET6, gid, sib.sib_addr) == 1);
-        sib.sib_sid = htobe64((static_cast<std::uint64_t>(portSpace) << 16) | port);
-        sib.sib_scope_id = htobe64(scopeId);
+        sib.sib_sid = hostToBigEndian64((static_cast<std::uint64_t>(portSpace) << 16) | port);
+        sib.sib_scope_id = hostToBigEndian64(scopeId);
         return sib;
     }
 
@@ -169,11 +168,11 @@ TEST_CASE("ofi: FabricAddress::decode FI_SOCKADDR_IB", "[ofi][FabricAddress]")
     auto const& sib = std::get<OfiSockaddrIb>(addr.native());
     REQUIRE(sib.sib_family == AF_IB);
     REQUIRE(ntohs(sib.sib_pkey) == 0x1234);
-    REQUIRE(be64toh(sib.sib_scope_id) == 0xff);
+    REQUIRE(bigEndianToHost64(sib.sib_scope_id) == 0xff);
 
     // The service id packs the port space in bits 16..31 and the port in bits 0..15.
-    REQUIRE(((be64toh(sib.sib_sid) >> 16) & 0xfff) == 0x10b);
-    REQUIRE((be64toh(sib.sib_sid) & 0xffff) == 0x1f90);
+    REQUIRE(((bigEndianToHost64(sib.sib_sid) >> 16) & 0xfff) == 0x10b);
+    REQUIRE((bigEndianToHost64(sib.sib_sid) & 0xffff) == 0x1f90);
 
     // ofi_straddr does not emit the port, so the rendering drops it (but keeps the port space).
     REQUIRE(addr.toString() == "fi_sockaddr_ib://[fe80::1]:0x1234:0x10b:0xff");

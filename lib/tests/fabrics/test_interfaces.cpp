@@ -8,6 +8,7 @@
 #include <mxl/flow.h>
 #include <mxl/mxl.h>
 #include "../Utils.hpp"
+#include "ShmProvider.hpp"
 
 namespace
 {
@@ -38,9 +39,9 @@ namespace
     }
 }
 
-TEST_CASE("Fabrics: GetInterfaces unfiltered returns TCP and SHM", "[fabrics][interfaces]")
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics: GetInterfaces unfiltered returns TCP and SHM", "[fabrics][interfaces]")
 {
-    auto* instance = mxlCreateInstance("/dev/shm/", "");
+    auto* instance = mxlCreateInstance(domain.c_str(), "");
     REQUIRE(instance != nullptr);
 
     auto fabrics = mxlFabricsInstance{};
@@ -53,16 +54,23 @@ TEST_CASE("Fabrics: GetInterfaces unfiltered returns TCP and SHM", "[fabrics][in
     auto stats = countInterfaces(list);
     CHECK(stats.total > 0);
     CHECK(stats.tcp > 0);
-    CHECK(stats.shm > 0);
+    if (mxl::tests::isShmProviderAvailable())
+    {
+        CHECK(stats.shm > 0);
+    }
+    else
+    {
+        CHECK(stats.shm == 0);
+    }
 
     REQUIRE(mxlFabricsFreeInterfaceList(list) == MXL_STATUS_OK);
     REQUIRE(mxlFabricsDestroyInstance(fabrics) == MXL_STATUS_OK);
     REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
 }
 
-TEST_CASE("Fabrics: GetInterfaces filters by provider", "[fabrics][interfaces]")
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics: GetInterfaces filters by provider", "[fabrics][interfaces]")
 {
-    auto* instance = mxlCreateInstance("/dev/shm/", "");
+    auto* instance = mxlCreateInstance(domain.c_str(), "");
     REQUIRE(instance != nullptr);
 
     auto fabrics = mxlFabricsInstance{};
@@ -88,6 +96,11 @@ TEST_CASE("Fabrics: GetInterfaces filters by provider", "[fabrics][interfaces]")
 
     SECTION("SHM only")
     {
+        if (!mxl::tests::isShmProviderAvailable())
+        {
+            SKIP("libfabric has no shm provider on this platform");
+        }
+
         auto query = mxlFabricsInterfaceConfig{};
         query.version = MXL_FABRICS_API_VERSION;
         query.provider = MXL_FABRICS_PROVIDER_SHM;
@@ -108,9 +121,9 @@ TEST_CASE("Fabrics: GetInterfaces filters by provider", "[fabrics][interfaces]")
     REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
 }
 
-TEST_CASE("Fabrics: GetInterfaces ignores capability flags in query", "[fabrics][interfaces]")
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics: GetInterfaces ignores capability flags in query", "[fabrics][interfaces]")
 {
-    auto* instance = mxlCreateInstance("/dev/shm/", "");
+    auto* instance = mxlCreateInstance(domain.c_str(), "");
     REQUIRE(instance != nullptr);
 
     auto fabrics = mxlFabricsInstance{};
@@ -139,9 +152,9 @@ TEST_CASE("Fabrics: GetInterfaces ignores capability flags in query", "[fabrics]
     REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
 }
 
-TEST_CASE("Fabrics: GetInterfaces returns populated capability flags", "[fabrics][interfaces]")
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics: GetInterfaces returns populated capability flags", "[fabrics][interfaces]")
 {
-    auto* instance = mxlCreateInstance("/dev/shm/", "");
+    auto* instance = mxlCreateInstance(domain.c_str(), "");
     REQUIRE(instance != nullptr);
 
     auto fabrics = mxlFabricsInstance{};
@@ -162,9 +175,9 @@ TEST_CASE("Fabrics: GetInterfaces returns populated capability flags", "[fabrics
     REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
 }
 
-TEST_CASE("Fabrics: GetInterfaces returns non-zero maxMessageSize", "[fabrics][interfaces]")
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics: GetInterfaces returns non-zero maxMessageSize", "[fabrics][interfaces]")
 {
-    auto* instance = mxlCreateInstance("/dev/shm/", "");
+    auto* instance = mxlCreateInstance(domain.c_str(), "");
     REQUIRE(instance != nullptr);
 
     auto fabrics = mxlFabricsInstance{};
@@ -243,6 +256,11 @@ TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics: Setup with 
 
     SECTION("SHM")
     {
+        if (!mxl::tests::isShmProviderAvailable())
+        {
+            SKIP("libfabric has no shm provider on this platform");
+        }
+
         auto target = mxlFabricsTarget{};
         REQUIRE(mxlFabricsCreateTarget(fabrics, &target) == MXL_STATUS_OK);
 

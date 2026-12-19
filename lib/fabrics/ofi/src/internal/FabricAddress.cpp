@@ -97,10 +97,10 @@ namespace mxl::lib::fabrics::ofi
                 return std::nullopt;
             }
             return fmt::format("fi_sockaddr_ib://[{}]:0x{:x}:0x{:x}:0x{:x}",
-                *gid,                                                             // GID
-                ntohs(sib.sib_pkey),                                              // P_Key
-                static_cast<std::uint16_t>((be64toh(sib.sib_sid) >> 16) & 0xfff), // port space
-                static_cast<std::uint8_t>(be64toh(sib.sib_scope_id) & 0xff));     // Scope ID
+                *gid,                                                                       // GID
+                ntohs(sib.sib_pkey),                                                        // P_Key
+                static_cast<std::uint16_t>((bigEndianToHost64(sib.sib_sid) >> 16) & 0xfff), // port space
+                static_cast<std::uint8_t>(bigEndianToHost64(sib.sib_scope_id) & 0xff));     // Scope ID
         }
 
         /// fi_addr_efa://[%s]:%u:%u  (GID : QPN : QKey)
