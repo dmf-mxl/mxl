@@ -260,7 +260,8 @@ jobs:
         run: |
           cmake -S '${{github.workspace}}/mxl' -B '${{ github.workspace }}/build/${{ matrix.build-type }}' \
             --preset '${{ matrix.build-type }}' \
-            -DMXL_BUILD_NUMBER='${{ github.run_number }}'
+            -DMXL_BUILD_NUMBER='${{ github.run_number }}' \
+            -DMXL_ENABLE_FABRICS_OFI='ON'
 
       - name: Save vcpkg cache
         uses: actions/cache/save@v6
