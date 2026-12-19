@@ -420,7 +420,7 @@ jobs:
 
       - name: Build Rust bindings
         working-directory: mxl/rust
-        run: cargo build --release --all-targets --locked
+        run: cargo build --release --features mxl-fabrics-ofi --all-targets --locked
 
       - name: Test the Rust bindings
         working-directory: mxl/rust
