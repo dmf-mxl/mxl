@@ -246,7 +246,7 @@ jobs:
           restore-keys: vcpkg-macos-${{ matrix.os-version }}-${{ matrix.architecture }}-${{ matrix.build-type }}-
 
       - name: Install build dependencies
-        run: brew install cmake gstreamer ninja pkgconf
+        run: brew install cmake gstreamer ninja pkgconf libfabric
 
       - name: Install vcpkg
         run: |
@@ -395,7 +395,7 @@ jobs:
           restore-keys: vcpkg-macos-${{ matrix.os-version }}-${{ matrix.architecture }}-${{ matrix.build-type }}-
 
       - name: Install build dependencies
-        run: brew install cmake gstreamer ninja pkgconf
+        run: brew install cmake gstreamer ninja pkgconf libfabric
 
       - name: Install Rust
         run: |
