@@ -11,12 +11,12 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
-#include <unistd.h>
 #include <catch2/catch_template_test_macros.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <fmt/base.h>
 #include <mxl/fabrics.h>
 #include "mxl/flow.h"
+#include "../Utils.hpp"
 
 namespace
 {
@@ -90,16 +90,8 @@ namespace
     {
     public:
         TempDomainGuard()
-            : _path()
-        {
-            char path[] = "/dev/shm/mxl-domain-XXXXXX";
-            if (::mkdtemp(path) == nullptr)
-            {
-                throw std::runtime_error{"failed to create temporary domain"};
-            }
-
-            _path = path;
-        }
+            : _path(mxl::tests::makeTempDomain().string())
+        {}
 
         ~TempDomainGuard()
         {

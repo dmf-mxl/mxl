@@ -246,7 +246,7 @@ jobs:
           restore-keys: vcpkg-macos-${{ matrix.os-version }}-${{ matrix.architecture }}-${{ matrix.build-type }}-
 
       - name: Install build dependencies
-        run: brew install cmake gstreamer ninja pkgconf
+        run: brew install cmake gstreamer ninja pkgconf libfabric
 
       - name: Install vcpkg
         run: |
@@ -260,7 +260,8 @@ jobs:
         run: |
           cmake -S '${{github.workspace}}/mxl' -B '${{ github.workspace }}/build/${{ matrix.build-type }}' \
             --preset '${{ matrix.build-type }}' \
-            -DMXL_BUILD_NUMBER='${{ github.run_number }}'
+            -DMXL_BUILD_NUMBER='${{ github.run_number }}' \
+            -DMXL_ENABLE_FABRICS_OFI='ON'
 
       - name: Save vcpkg cache
         uses: actions/cache/save@v6
@@ -394,7 +395,7 @@ jobs:
           restore-keys: vcpkg-macos-${{ matrix.os-version }}-${{ matrix.architecture }}-${{ matrix.build-type }}-
 
       - name: Install build dependencies
-        run: brew install cmake gstreamer ninja pkgconf
+        run: brew install cmake gstreamer ninja pkgconf libfabric
 
       - name: Install Rust
         run: |
@@ -419,7 +420,7 @@ jobs:
 
       - name: Build Rust bindings
         working-directory: mxl/rust
-        run: cargo build --release --all-targets --locked
+        run: cargo build --release --features mxl-fabrics-ofi --all-targets --locked
 
       - name: Test the Rust bindings
         working-directory: mxl/rust

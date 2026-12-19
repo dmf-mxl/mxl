@@ -6,6 +6,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <rdma/fabric.h>
 #include <mxl/fabrics.h>
+#include "../ShmProvider.hpp"
 #include "FabricInfo.hpp"
 #include "Provider.hpp"
 #include "ProviderConfig.hpp"
@@ -38,6 +39,11 @@ TEST_CASE("ofi: ProviderConfig with nullopt caps produces zero libfabric caps", 
 
 TEST_CASE("ofi: ProviderConfig with nullopt caps accepts SHM fi_info entries", "[ofi][ProviderConfig]")
 {
+    if (!mxl::tests::isShmProviderAvailable())
+    {
+        SKIP("libfabric has no shm provider on this platform");
+    }
+
     auto config = ProviderConfig::shm(false, std::nullopt);
 
     auto accepted = false;
@@ -98,6 +104,11 @@ TEST_CASE("ofi: ProviderConfig with REMOTE_WRITE accepts matching fi_info entrie
     }
     SECTION("SHM")
     {
+        if (!mxl::tests::isShmProviderAvailable())
+        {
+            SKIP("libfabric has no shm provider on this platform");
+        }
+
         auto config = ProviderConfig::shm(false, caps);
 
         auto accepted = false;
