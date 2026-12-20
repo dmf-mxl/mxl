@@ -12,6 +12,8 @@
 // open and commit each grain (or range of samples) to make it visible to local readers.
 
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <string>
 #include <fmt/format.h>
@@ -29,7 +31,7 @@ namespace
     constexpr auto readTimeout = std::chrono::milliseconds{200};
 
     /// @c readTimeout in milliseconds, as taken by the fabrics read calls.
-    constexpr auto readTimeoutMs = static_cast<uint16_t>(readTimeout.count());
+    constexpr auto readTimeoutMs = static_cast<std::uint16_t>(readTimeout.count());
 
     /// Handles owned by the target. Each one is NULL until it has been created.
     struct Target
@@ -89,7 +91,7 @@ namespace
         }
 
         // Serialize the target info. The first call returns the required size, including the terminating NUL.
-        auto size = size_t{0};
+        auto size = std::size_t{0};
         if (!check(mxlFabricsTargetInfoToString(t->targetInfo, nullptr, &size), "mxlFabricsTargetInfoToString"))
         {
             return false;
@@ -119,7 +121,7 @@ namespace
         auto counter = Counter{};
         while (g_running)
         {
-            auto index = uint64_t{0};
+            auto index = std::uint64_t{0};
             auto const status =
                 t->blocking ? mxlFabricsTargetReadGrain(t->target, readTimeoutMs, &index) : mxlFabricsTargetReadGrainNonBlocking(t->target, &index);
             if ((status == MXL_ERR_NOT_READY) || (status == MXL_ERR_TIMEOUT) || (status == MXL_ERR_INTERRUPTED))
@@ -133,7 +135,7 @@ namespace
 
             // The initiator has already written the grain info and payload into the ring buffer. We just open the already written grain and commit it.
             auto opened = mxlGrainInfo{};
-            uint8_t* payload = nullptr;
+            std::uint8_t* payload = nullptr;
             if (!check(mxlFlowWriterOpenGrain(t->writer, index, &opened, &payload), "mxlFlowWriterOpenGrain") ||
                 !check(mxlFlowWriterCommitGrain(t->writer, &opened), "mxlFlowWriterCommitGrain"))
             {
@@ -154,8 +156,8 @@ namespace
         auto counter = Counter{};
         while (g_running)
         {
-            auto index = uint64_t{0};
-            auto count = size_t{0};
+            auto index = std::uint64_t{0};
+            auto count = std::size_t{0};
             auto const status = t->blocking ? mxlFabricsTargetReadSamples(t->target, readTimeoutMs, &index, &count)
                                             : mxlFabricsTargetReadSamplesNonBlocking(t->target, &index, &count);
             if ((status == MXL_ERR_NOT_READY) || (status == MXL_ERR_TIMEOUT) || (status == MXL_ERR_INTERRUPTED))

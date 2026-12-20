@@ -79,9 +79,9 @@ namespace mxl::fabrics::demo
     /// Counts transfers and prints a summary about once per second.
     struct Counter
     {
-        uint64_t transfers = 0;   ///< Transfers since the last summary.
-        uint64_t units = 0;       ///< Slices or samples since the last summary.
-        uint64_t lastPrintNs = 0; ///< TAI time of the last summary in nanoseconds.
+        std::uint64_t transfers = 0;   ///< Transfers since the last summary.
+        std::uint64_t units = 0;       ///< Slices or samples since the last summary.
+        std::uint64_t lastPrintNs = 0; ///< TAI time of the last summary in nanoseconds.
     };
 
     /**
@@ -90,5 +90,5 @@ namespace mxl::fabrics::demo
      * @param[in] units Number of slices or samples in this transfer.
      * @param[in] unitName Name of the unit for the summary, for example "slices".
      */
-    void countTransfer(Counter* counter, uint64_t units, char const* unitName);
+    void countTransfer(Counter* counter, std::uint64_t units, char const* unitName);
 }

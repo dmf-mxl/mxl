@@ -211,7 +211,7 @@ namespace mxl::fabrics::demo
         return true;
     }
 
-    void countTransfer(Counter* counter, uint64_t units, char const* unitName)
+    void countTransfer(Counter* counter, std::uint64_t units, char const* unitName)
     {
         counter->transfers += 1;
         counter->units += units;

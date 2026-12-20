@@ -16,6 +16,8 @@
 // mxlFabricsInitiatorMakeProgress*(), so the initiator calls it after each transfer until it returns MXL_STATUS_OK.
 
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <algorithm>
 #include <string>
@@ -35,10 +37,10 @@ namespace
     constexpr auto readTimeout = std::chrono::milliseconds{200};
 
     /// @c readTimeout in nanoseconds, as taken by the flow reader calls.
-    constexpr auto readTimeoutNs = static_cast<uint64_t>(std::chrono::nanoseconds{readTimeout}.count());
+    constexpr auto readTimeoutNs = static_cast<std::uint64_t>(std::chrono::nanoseconds{readTimeout}.count());
 
     /// How often to check whether the writer has committed the first data to the local flow.
-    constexpr auto headPollIntervalNs = uint64_t{10'000'000};
+    constexpr auto headPollIntervalNs = std::uint64_t{10'000'000};
 
     /// Handles owned by the initiator. Each one is NULL until it has been created.
     struct Initiator
@@ -69,7 +71,7 @@ namespace
      * @param[in] timeoutMs Give up after this many milliseconds.
      * @return true if all operations have completed, false on error or timeout.
      */
-    bool waitForCompletion(Initiator* in, uint64_t timeoutMs)
+    bool waitForCompletion(Initiator* in, std::uint64_t timeoutMs)
     {
         auto const deadline = mxlGetTime() + (timeoutMs * 1'000'000ULL);
         while (mxlGetTime() < deadline)
@@ -91,7 +93,7 @@ namespace
      * @param[out] out_index The head index.
      * @return true on success, false on error or if stopped by a signal before the writer committed any data.
      */
-    bool getHeadIndex(Initiator* in, uint64_t* out_index)
+    bool getHeadIndex(Initiator* in, std::uint64_t* out_index)
     {
         auto waiting = false;
         while (g_running)
@@ -179,13 +181,13 @@ namespace
      */
     bool sendGrains(Initiator* in)
     {
-        auto const batchSize = static_cast<uint16_t>(in->flowConfig.common.maxSyncBatchSizeHint);
-        auto index = uint64_t{};
+        auto const batchSize = static_cast<std::uint16_t>(in->flowConfig.common.maxSyncBatchSizeHint);
+        auto index = std::uint64_t{};
         if (!getHeadIndex(in, &index))
         {
             return g_running == 0;
         }
-        auto startSlice = uint16_t{0};
+        auto startSlice = std::uint16_t{0};
         auto endSlice = batchSize;
         auto counter = Counter{};
 
@@ -193,7 +195,7 @@ namespace
         {
             // Wait until at least 'endSlice' slices of the grain are valid.
             auto info = mxlGrainInfo{};
-            uint8_t* payload = nullptr;
+            std::uint8_t* payload = nullptr;
             auto status = mxlFlowReaderGetGrainSlice(in->reader, index, endSlice, readTimeoutNs, &info, &payload);
             if (status == MXL_ERR_OUT_OF_RANGE_TOO_LATE)
             {
@@ -217,8 +219,8 @@ namespace
 
             // For an invalid grain only the grain info is sent, without payload.
             auto const invalid = ((info.flags & MXL_GRAIN_FLAG_INVALID) != 0);
-            auto const firstSlice = invalid ? uint16_t{0} : startSlice;
-            auto const lastSlice = invalid ? uint16_t{0} : info.validSlices;
+            auto const firstSlice = invalid ? std::uint16_t{0} : startSlice;
+            auto const lastSlice = invalid ? std::uint16_t{0} : info.validSlices;
             status = mxlFabricsInitiatorTransferGrain(in->initiator, index, firstSlice, lastSlice);
             if (status == MXL_ERR_NOT_READY)
             {
@@ -236,7 +238,7 @@ namespace
             {
                 // Only a part of the grain was sent. Continue with the next batch of slices of the same grain.
                 startSlice = info.validSlices;
-                endSlice = static_cast<uint16_t>(std::min<uint32_t>(startSlice + batchSize, info.totalSlices));
+                endSlice = static_cast<std::uint16_t>(std::min<std::uint32_t>(startSlice + batchSize, info.totalSlices));
                 continue;
             }
             index += 1;
@@ -253,9 +255,9 @@ namespace
      */
     bool sendSamples(Initiator* in)
     {
-        auto const batchSize = size_t{in->flowConfig.common.maxSyncBatchSizeHint};
+        auto const batchSize = std::size_t{in->flowConfig.common.maxSyncBatchSizeHint};
         // A sample range is identified by the index of its last sample, so the first batch ends at the current head.
-        auto index = uint64_t{};
+        auto index = std::uint64_t{};
         if (!getHeadIndex(in, &index))
         {
             return g_running == 0;
