@@ -31,7 +31,7 @@ namespace mxl::fabrics::demo
          * @param[in] provider The provider to rank.
          * @return The rank, 0 for unknown providers.
          */
-        int getProviderPriority(mxlFabricsProvider provider)
+        constexpr int getProviderPriority(mxlFabricsProvider provider) noexcept
         {
             switch (provider)
             {
@@ -87,14 +87,14 @@ namespace mxl::fabrics::demo
     Options parseOptions(int argc, char** argv, char const* flowHelp, bool acceptUri)
     {
         // std::signal() only fails for invalid signal numbers.
-        static_cast<void>(std::signal(SIGINT, onSignal));
-        static_cast<void>(std::signal(SIGTERM, onSignal));
+        (void)std::signal(SIGINT, onSignal);
+        (void)std::signal(SIGTERM, onSignal);
 
         auto options = Options{};
         auto address = std::string{};
         auto app = CLI::App{"MXL fabrics demo"};
-        auto* domainOpt = app.add_option("-d,--domain", options.domain, "MXL domain directory")->check(CLI::ExistingDirectory);
-        auto* flowOpt = app.add_option("-f,--flow", options.flow, flowHelp);
+        auto const domainOpt = app.add_option("-d,--domain", options.domain, "MXL domain directory")->check(CLI::ExistingDirectory);
+        auto const flowOpt = app.add_option("-f,--flow", options.flow, flowHelp);
         if (acceptUri)
         {
             // -d and -f become optional, because the URI can provide them. Their presence is checked after parsing.
@@ -173,7 +173,7 @@ namespace mxl::fabrics::demo
 
         char providerName[16] = {};
         auto providerNameSize = sizeof(providerName);
-        static_cast<void>(mxlFabricsProviderToString(best->provider, providerName, &providerNameSize));
+        (void)mxlFabricsProviderToString(best->provider, providerName, &providerNameSize);
         fmt::print(stderr,
             "interface: provider {}, node {}, service {}, max message size {}\n",
             providerName,
@@ -183,22 +183,26 @@ namespace mxl::fabrics::demo
         return MXL_STATUS_OK;
     }
 
-    bool readFile(char const* path, std::string& out_content)
+    std::optional<std::string> readFile(char const* path)
     {
         auto file = std::ifstream{path, std::ios::binary};
         if (!file)
         {
-            return false;
+            return std::nullopt;
         }
-        out_content.assign(std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{});
-        return !file.bad();
+        auto content = std::string{std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{}};
+        if (file.bad())
+        {
+            return std::nullopt;
+        }
+        return content;
     }
 
     bool writeFile(char const* path, std::string const& content)
     {
         auto file = std::ofstream{path, std::ios::binary | std::ios::trunc};
         file << content;
-        return file.good();
+        return !file.fail();
     }
 
     bool check(mxlStatus status, char const* what)

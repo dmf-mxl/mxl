@@ -53,8 +53,8 @@ namespace
      */
     bool setup(Target* t, Options const& options)
     {
-        auto flowDef = std::string{};
-        if (!readFile(options.flow.c_str(), flowDef))
+        auto const flowDef = readFile(options.flow.c_str());
+        if (!flowDef)
         {
             fmt::print(stderr, "cannot read flow definition '{}'\n", options.flow);
             return false;
@@ -70,7 +70,7 @@ namespace
         {
             return false;
         }
-        if (!check(mxlCreateFlowWriter(t->instance, flowDef.c_str(), nullptr, &t->writer, &t->flowConfig, nullptr), "mxlCreateFlowWriter"))
+        if (!check(mxlCreateFlowWriter(t->instance, flowDef->c_str(), nullptr, &t->writer, &t->flowConfig, nullptr), "mxlCreateFlowWriter"))
         {
             return false;
         }

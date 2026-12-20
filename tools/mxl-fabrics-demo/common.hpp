@@ -6,6 +6,7 @@
 
 #include <csignal>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <mxl/fabrics.h>
 #include <mxl/mxl.h>
@@ -55,10 +56,9 @@ namespace mxl::fabrics::demo
     /**
      * Read a whole file into a string.
      * @param[in] path Path of the file.
-     * @param[out] out_content The file content.
-     * @return true on success, false if the file could not be read.
+     * @return The file content, or std::nullopt if the file could not be read.
      */
-    bool readFile(char const* path, std::string& out_content);
+    std::optional<std::string> readFile(char const* path);
 
     /**
      * Write a string to a file, replacing any previous content.

@@ -126,8 +126,8 @@ namespace
      */
     bool setup(Initiator* in, Options const& options)
     {
-        auto info = std::string{};
-        if (!readFile(options.info.c_str(), info))
+        auto const info = readFile(options.info.c_str());
+        if (!info)
         {
             fmt::print(stderr, "cannot read target info file '{}'\n", options.info);
             return false;
@@ -162,7 +162,7 @@ namespace
         }
 
         // Adding a target only starts the connection. It is established during the following progress calls.
-        if (!check(mxlFabricsTargetInfoFromString(info.c_str(), &in->targetInfo), "mxlFabricsTargetInfoFromString") ||
+        if (!check(mxlFabricsTargetInfoFromString(info->c_str(), &in->targetInfo), "mxlFabricsTargetInfoFromString") ||
             !check(mxlFabricsInitiatorAddTarget(in->initiator, in->targetInfo), "mxlFabricsInitiatorAddTarget"))
         {
             return false;
@@ -185,7 +185,7 @@ namespace
         auto index = std::uint64_t{};
         if (!getHeadIndex(in, index))
         {
-            return g_running == 0;
+            return (g_running == 0);
         }
         auto startSlice = std::uint16_t{0};
         auto endSlice = batchSize;
@@ -202,7 +202,7 @@ namespace
                 // The grain was overwritten before we read it. Skip ahead to the head of the flow.
                 if (!getHeadIndex(in, index))
                 {
-                    return g_running == 0;
+                    return (g_running == 0);
                 }
                 startSlice = 0;
                 endSlice = batchSize;
@@ -225,7 +225,7 @@ namespace
             if (status == MXL_ERR_NOT_READY)
             {
                 // The target is not connected at the moment. Make progress and retry the same slices.
-                static_cast<void>(makeProgress(in));
+                (void)makeProgress(in);
                 continue;
             }
             if (!check(status, "mxlFabricsInitiatorTransferGrain") || !waitForCompletion(in, 2000))
@@ -260,7 +260,7 @@ namespace
         auto index = std::uint64_t{};
         if (!getHeadIndex(in, index))
         {
-            return g_running == 0;
+            return (g_running == 0);
         }
         auto counter = Counter{};
 
@@ -273,7 +273,7 @@ namespace
                 // The samples were overwritten before we read them. Skip ahead to the current head.
                 if (!getHeadIndex(in, index))
                 {
-                    return g_running == 0;
+                    return (g_running == 0);
                 }
                 continue;
             }
@@ -290,7 +290,7 @@ namespace
             if (status == MXL_ERR_NOT_READY)
             {
                 // The target is not connected at the moment. Make progress and retry the same samples.
-                static_cast<void>(makeProgress(in));
+                (void)makeProgress(in);
                 continue;
             }
             if (!check(status, "mxlFabricsInitiatorTransferSamples") || !waitForCompletion(in, 2000))
@@ -312,7 +312,7 @@ namespace
         if (in->targetAdded && check(mxlFabricsInitiatorRemoveTarget(in->initiator, in->targetInfo), "mxlFabricsInitiatorRemoveTarget"))
         {
             // Let the in-flight transfers and the disconnection complete.
-            static_cast<void>(waitForCompletion(in, 1000));
+            (void)waitForCompletion(in, 1000);
         }
         if (in->targetInfo != nullptr)
         {
