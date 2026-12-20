@@ -58,7 +58,7 @@ namespace mxl::fabrics::demo
      * @param[out] out_content The file content.
      * @return true on success, false if the file could not be read.
      */
-    bool readFile(char const* path, std::string* out_content);
+    bool readFile(char const* path, std::string& out_content);
 
     /**
      * Write a string to a file, replacing any previous content.
@@ -90,5 +90,5 @@ namespace mxl::fabrics::demo
      * @param[in] units Number of slices or samples in this transfer.
      * @param[in] unitName Name of the unit for the summary, for example "slices".
      */
-    void countTransfer(Counter* counter, std::uint64_t units, char const* unitName);
+    void countTransfer(Counter& counter, std::uint64_t units, char const* unitName);
 }

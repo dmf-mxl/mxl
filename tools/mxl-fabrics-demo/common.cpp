@@ -50,7 +50,7 @@ namespace mxl::fabrics::demo
          * @param[in,out] options Receives the domain and the flow id, if the URI has them.
          * @return true on success, false if the URI is invalid. An error is printed on stderr.
          */
-        bool applyUri(std::string const& address, Options* options)
+        bool applyUri(std::string const& address, Options& options)
         {
             auto const uri = ada::parse<ada::url_aggregator>(address);
             if (!uri || (uri->get_protocol() != "mxl:"))
@@ -67,7 +67,7 @@ namespace mxl::fabrics::demo
             auto const path = uri->get_pathname();
             if (!path.empty())
             {
-                options->domain = std::string{path};
+                options.domain = std::string{path};
             }
 
             auto const ids = ada::url_search_params{uri->get_search()}.get_all("id");
@@ -78,7 +78,7 @@ namespace mxl::fabrics::demo
             }
             if (!ids.empty())
             {
-                options->flow = ids.front();
+                options.flow = ids.front();
             }
             return true;
         }
@@ -122,7 +122,7 @@ namespace mxl::fabrics::demo
             std::exit(app.exit(e));
         }
 
-        if (!address.empty() && !applyUri(address, &options))
+        if (!address.empty() && !applyUri(address, options))
         {
             std::exit(EXIT_FAILURE);
         }
@@ -183,14 +183,14 @@ namespace mxl::fabrics::demo
         return MXL_STATUS_OK;
     }
 
-    bool readFile(char const* path, std::string* out_content)
+    bool readFile(char const* path, std::string& out_content)
     {
         auto file = std::ifstream{path, std::ios::binary};
         if (!file)
         {
             return false;
         }
-        out_content->assign(std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{});
+        out_content.assign(std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{});
         return !file.bad();
     }
 
@@ -211,18 +211,18 @@ namespace mxl::fabrics::demo
         return true;
     }
 
-    void countTransfer(Counter* counter, std::uint64_t units, char const* unitName)
+    void countTransfer(Counter& counter, std::uint64_t units, char const* unitName)
     {
-        counter->transfers += 1;
-        counter->units += units;
+        counter.transfers += 1;
+        counter.units += units;
 
         auto const now = mxlGetTime();
-        if ((now - counter->lastPrintNs) >= 1'000'000'000ULL)
+        if ((now - counter.lastPrintNs) >= 1'000'000'000ULL)
         {
-            fmt::print(stderr, "{} transfers, {} {}\n", counter->transfers, counter->units, unitName);
-            counter->transfers = 0;
-            counter->units = 0;
-            counter->lastPrintNs = now;
+            fmt::print(stderr, "{} transfers, {} {}\n", counter.transfers, counter.units, unitName);
+            counter.transfers = 0;
+            counter.units = 0;
+            counter.lastPrintNs = now;
         }
     }
 }

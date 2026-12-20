@@ -54,7 +54,7 @@ namespace
     bool setup(Target* t, Options const& options)
     {
         auto flowDef = std::string{};
-        if (!readFile(options.flow.c_str(), &flowDef))
+        if (!readFile(options.flow.c_str(), flowDef))
         {
             fmt::print(stderr, "cannot read flow definition '{}'\n", options.flow);
             return false;
@@ -141,7 +141,7 @@ namespace
             {
                 return false;
             }
-            countTransfer(&counter, opened.validSlices, "slices");
+            countTransfer(counter, opened.validSlices, "slices");
         }
         return true;
     }
@@ -176,7 +176,7 @@ namespace
             {
                 return false;
             }
-            countTransfer(&counter, count, "samples");
+            countTransfer(counter, count, "samples");
         }
         return true;
     }

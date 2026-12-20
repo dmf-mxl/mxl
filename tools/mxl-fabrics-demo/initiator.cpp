@@ -93,7 +93,7 @@ namespace
      * @param[out] out_index The head index.
      * @return true on success, false on error or if stopped by a signal before the writer committed any data.
      */
-    bool getHeadIndex(Initiator* in, std::uint64_t* out_index)
+    bool getHeadIndex(Initiator* in, std::uint64_t& out_index)
     {
         auto waiting = false;
         while (g_running)
@@ -105,7 +105,7 @@ namespace
             }
             if (runtime.headIndex != MXL_UNDEFINED_INDEX)
             {
-                *out_index = runtime.headIndex;
+                out_index = runtime.headIndex;
                 return true;
             }
             if (!waiting)
@@ -127,7 +127,7 @@ namespace
     bool setup(Initiator* in, Options const& options)
     {
         auto info = std::string{};
-        if (!readFile(options.info.c_str(), &info))
+        if (!readFile(options.info.c_str(), info))
         {
             fmt::print(stderr, "cannot read target info file '{}'\n", options.info);
             return false;
@@ -183,7 +183,7 @@ namespace
     {
         auto const batchSize = static_cast<std::uint16_t>(in->flowConfig.common.maxSyncBatchSizeHint);
         auto index = std::uint64_t{};
-        if (!getHeadIndex(in, &index))
+        if (!getHeadIndex(in, index))
         {
             return g_running == 0;
         }
@@ -200,7 +200,7 @@ namespace
             if (status == MXL_ERR_OUT_OF_RANGE_TOO_LATE)
             {
                 // The grain was overwritten before we read it. Skip ahead to the head of the flow.
-                if (!getHeadIndex(in, &index))
+                if (!getHeadIndex(in, index))
                 {
                     return g_running == 0;
                 }
@@ -232,7 +232,7 @@ namespace
             {
                 return false;
             }
-            countTransfer(&counter, lastSlice - firstSlice, "slices");
+            countTransfer(counter, lastSlice - firstSlice, "slices");
 
             if (!invalid && (info.validSlices < info.totalSlices))
             {
@@ -258,7 +258,7 @@ namespace
         auto const batchSize = std::size_t{in->flowConfig.common.maxSyncBatchSizeHint};
         // A sample range is identified by the index of its last sample, so the first batch ends at the current head.
         auto index = std::uint64_t{};
-        if (!getHeadIndex(in, &index))
+        if (!getHeadIndex(in, index))
         {
             return g_running == 0;
         }
@@ -271,7 +271,7 @@ namespace
             if (status == MXL_ERR_OUT_OF_RANGE_TOO_LATE)
             {
                 // The samples were overwritten before we read them. Skip ahead to the current head.
-                if (!getHeadIndex(in, &index))
+                if (!getHeadIndex(in, index))
                 {
                     return g_running == 0;
                 }
@@ -297,7 +297,7 @@ namespace
             {
                 return false;
             }
-            countTransfer(&counter, batchSize, "samples");
+            countTransfer(counter, batchSize, "samples");
             index += batchSize;
         }
         return true;
