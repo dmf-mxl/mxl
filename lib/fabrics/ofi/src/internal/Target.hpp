@@ -27,6 +27,11 @@ namespace mxl::lib::fabrics::ofi
          * (CompletionQueue::Attributes::DEFAULT_SIZE) is used.
          */
         std::optional<std::size_t> cqDepth;
+
+        /** \brief libfabric tclass of the target's endpoints (fi_tx_attr::tclass), from mxlFabricsTargetConfig::trafficClass.
+         * Empty keeps the provider default.
+         */
+        std::optional<std::uint32_t> trafficClass;
     };
 
     /** \brief Abstract base class for Target implementations.
@@ -74,6 +79,12 @@ namespace mxl::lib::fabrics::ofi
          * target can now longer be used.
          */
         virtual void shutdown() = 0;
+
+        /** \brief The traffic class (fi_tx_attr::tclass) of the info this target's endpoints are opened from, FI_TC_UNSPEC without one.
+         * Lets tests check that a configured class reaches the endpoints.
+         */
+        [[nodiscard]]
+        virtual std::uint32_t endpointTrafficClass() const noexcept = 0;
 
         /** \brief Represent an immediate data
          */
@@ -135,6 +146,12 @@ namespace mxl::lib::fabrics::ofi
          */
         [[nodiscard]]
         std::unique_ptr<TargetInfo> setup(mxlFabricsTargetConfig const& config, TargetSetupOptions const& options = {});
+
+        /** \copydoc Target::endpointTrafficClass()
+         * Throws an invalid-state exception before setup.
+         */
+        [[nodiscard]]
+        std::uint32_t endpointTrafficClass() const;
 
     private:
         /** \brief Set up the correct concrete target type internally and returns the target info

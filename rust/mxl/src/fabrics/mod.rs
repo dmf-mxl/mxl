@@ -26,6 +26,7 @@ mod interface;
 mod provider;
 pub mod target;
 mod target_info;
+mod traffic_class;
 
 pub use capabilities::Capabilities;
 pub use endpoint_address::EndpointAddress;
@@ -33,5 +34,6 @@ pub use instance::FabricsInstance;
 pub use interface::config::InterfaceConfig;
 pub use provider::{Provider, ProviderType};
 pub use target_info::TargetInfo;
+pub use traffic_class::TrafficClass;
 
 pub(crate) use instance::create_instance;

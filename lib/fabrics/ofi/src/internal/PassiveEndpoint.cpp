@@ -9,6 +9,7 @@
 #include "EventQueue.hpp"
 #include "Exception.hpp"
 #include "Fabric.hpp"
+#include "FabricInfoHelpers.hpp"
 
 namespace mxl::lib::fabrics::ofi
 {
@@ -16,7 +17,7 @@ namespace mxl::lib::fabrics::ofi
     {
         ::fid_pep* pep;
 
-        fiCall(::fi_passive_ep, "Failed to create passive endpoint", fabric->raw(), fabric->info().raw(), &pep, nullptr);
+        fiOpenCall(fabric->info().raw(), ::fi_passive_ep, "Failed to create passive endpoint", fabric->raw(), fabric->info().raw(), &pep, nullptr);
 
         return {pep, fabric, id, std::nullopt};
     }

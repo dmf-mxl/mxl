@@ -22,6 +22,11 @@ namespace mxl::lib::fabrics::ofi
          * (CompletionQueue::Attributes::DEFAULT_SIZE) is used.
          */
         std::optional<std::size_t> cqDepth;
+
+        /** \brief libfabric tclass of the initiator's endpoints (fi_tx_attr::tclass), from mxlFabricsInitiatorConfig::trafficClass.
+         * Empty keeps the provider default.
+         */
+        std::optional<std::uint32_t> trafficClass;
     };
 
     /** \brief Abstract base class for Initiator implementations.
@@ -109,6 +114,12 @@ namespace mxl::lib::fabrics::ofi
          * initiator can no longer be used.
          */
         virtual void shutdown() = 0;
+
+        /** \brief The traffic class (fi_tx_attr::tclass) of the info this initiator's endpoints are opened from, FI_TC_UNSPEC without one.
+         * Lets tests check that a configured class reaches the endpoints.
+         */
+        [[nodiscard]]
+        virtual std::uint32_t endpointTrafficClass() const noexcept = 0;
     };
 
     /** \brief A wrapper around Initiator implementations.
@@ -176,6 +187,12 @@ namespace mxl::lib::fabrics::ofi
         /** \copydoc Initiator::makeProgressBlocking()
          */
         Initiator::MakeProgressResult makeProgressBlocking(std::chrono::steady_clock::duration);
+
+        /** \copydoc Initiator::endpointTrafficClass()
+         * Throws an invalid-state exception before setup.
+         */
+        [[nodiscard]]
+        std::uint32_t endpointTrafficClass() const;
 
     private:
         /** \brief Shut down and destroy the underlying initiator. Errors are logged, because this runs in the destructor.

@@ -329,6 +329,7 @@ public:
                 .attr = nullptr,
             },
             .reader = _reader,
+            .trafficClass = MXL_FABRICS_TC_UNSPEC,
         };
         // clang-format on
 
@@ -715,6 +716,7 @@ public:
                 .attr = nullptr,
             },
             .writer = _writer,
+            .trafficClass = MXL_FABRICS_TC_UNSPEC,
         };
         // clang-format on
         status = mxlFabricsTargetSetup(_target, &targetConfig, nullptr, &_targetInfo);

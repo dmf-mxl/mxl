@@ -12,7 +12,7 @@ use mxl::{
     Error, FlowReader, FlowWriter, GrainReader, GrainWriter, OwnedGrainData, OwnedSamplesData,
     SamplesReader, SamplesWriter,
     fabrics::{
-        EndpointAddress, InterfaceConfig, Provider,
+        EndpointAddress, InterfaceConfig, Provider, TrafficClass,
         initiator::{self, Initiator, InitiatorFlavor},
         target::{self, Target, TargetFlavor},
     },
@@ -370,8 +370,47 @@ fn target_info_roundtrip() {
 }
 
 #[test]
+fn target_setup_refuses_an_out_of_range_dscp() {
+    let (mxl_instance, _domain_guard) = setup_test("target_setup_bad_dscp");
+
+    {
+        let fabrics_api = load_fabrics_test_api();
+        let fabrics_instance = mxl_instance.create_fabrics_instance(&fabrics_api).unwrap();
+        let (flow_writer, _flow_reader, flow_config) = create_video_flow(&mxl_instance);
+
+        let provider = fabrics_instance.provider_from_str("tcp").unwrap();
+        let target = fabrics_instance.create_target().unwrap();
+        let config = target::Config::new(tcp_interface(&provider).unwrap(), &flow_writer)
+            .with_traffic_class(TrafficClass::Dscp(64));
+        assert!(target.setup(&config, &flow_config).is_err());
+    }
+
+    mxl_instance.destroy().unwrap();
+}
+
+#[test]
 fn tcp_grain_transfer_delivers_payload_to_target_flow() {
-    let (mxl_instance, _domain_guard) = setup_test("tcp_grain_transfer");
+    tcp_grain_transfer(
+        "tcp_grain_transfer",
+        TrafficClass::Unspec,
+        TrafficClass::Unspec,
+    );
+}
+
+/// A class on both ends (DSCP 34 on the initiator, bulk data on the target): setup, connect and
+/// delivery work as without one. On tcp the target's bulk class only turns TCP_NODELAY off on
+/// its sockets.
+#[test]
+fn tcp_grain_transfer_with_traffic_class_delivers_payload() {
+    tcp_grain_transfer(
+        "tcp_grain_transfer_tclass",
+        TrafficClass::BulkData,
+        TrafficClass::Dscp(34),
+    );
+}
+
+fn tcp_grain_transfer(name: &str, target_class: TrafficClass, initiator_class: TrafficClass) {
+    let (mxl_instance, _domain_guard) = setup_test(name);
 
     {
         let fabrics_api = load_fabrics_test_api();
@@ -392,7 +431,8 @@ fn tcp_grain_transfer_delivers_payload_to_target_flow() {
             let target_config = target::Config::new(
                 tcp_interface(&target_provider).unwrap(),
                 &target_flow_writer,
-            );
+            )
+            .with_traffic_class(target_class);
             target.setup(&target_config, &target_flow_config).unwrap()
         };
         let target_grain_writer: GrainWriter = target_flow_writer.to_grain_writer().unwrap();
@@ -410,7 +450,8 @@ fn tcp_grain_transfer_delivers_payload_to_target_flow() {
             let initiator_config = initiator::Config::new(
                 tcp_interface(&initiator_provider).unwrap(),
                 &initiator_flow_reader,
-            );
+            )
+            .with_traffic_class(initiator_class);
             initiator.setup(&initiator_config).unwrap()
         };
         let initiator = match initiator {

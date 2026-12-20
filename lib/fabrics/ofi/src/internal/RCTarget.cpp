@@ -74,6 +74,12 @@ namespace mxl::lib::fabrics::ofi
         return readNext<QueueReadMode::Blocking>(timeout);
     }
 
+    std::uint32_t RCTarget::endpointTrafficClass() const noexcept
+    {
+        // The passive endpoint is opened from the fabric info; accepted endpoints take the class from it too.
+        return _domain->fabric()->info()->tx_attr->tclass;
+    }
+
     void RCTarget::shutdown()
     {
         if (auto state = std::get_if<Connected>(&_state); state != nullptr)
@@ -126,7 +132,10 @@ namespace mxl::lib::fabrics::ofi
                             auto cqAttr = CompletionQueue::Attributes::defaults();
                             cqAttr.size = _setupOptions.cqDepth.value_or(CompletionQueue::Attributes::DEFAULT_SIZE);
                             auto cq = CompletionQueue::open(_domain, cqAttr);
-                            auto endpoint = Endpoint::create(_domain, _pep.id(), event->connReq().info());
+                            // A provider may build the connection-request info without our class (verbs does): the accepted
+                            // endpoint then gets the target's class on a copy. No copy without a class, or when the info has it (tcp).
+                            auto const classedInfo = withTrafficClass(event->connReq().info(), _setupOptions.trafficClass);
+                            auto endpoint = Endpoint::create(_domain, _pep.id(), classedInfo ? classedInfo->view() : event->connReq().info());
                             endpoint.bind(cq, FI_RECV);
 
                             auto eq = EventQueue::open(_domain->fabric(), EventQueue::Attributes::defaults());

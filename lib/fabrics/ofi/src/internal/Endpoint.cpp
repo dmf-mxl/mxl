@@ -24,6 +24,7 @@
 #include "EventQueue.hpp"
 #include "Exception.hpp"
 #include "FabricInfo.hpp"
+#include "FabricInfoHelpers.hpp"
 #include "LocalRegion.hpp"
 #include "RemoteRegion.hpp"
 
@@ -62,7 +63,7 @@ namespace mxl::lib::fabrics::ofi
     {
         ::fid_ep* raw;
 
-        fiCall(::fi_endpoint, "Failed to create endpoint", domain->raw(), info.raw(), &raw, idToContextValue(epid));
+        fiOpenCall(info.raw(), ::fi_endpoint, "Failed to create endpoint", domain->raw(), info.raw(), &raw, idToContextValue(epid));
 
         // expose the private constructor to std::make_shared inside this function
         struct MakeSharedEnabler : public Endpoint

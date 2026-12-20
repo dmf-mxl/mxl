@@ -39,6 +39,11 @@ namespace mxl::lib::fabrics::ofi
          */
         virtual void shutdown() final;
 
+        /** \copydoc Target::endpointTrafficClass()
+         */
+        [[nodiscard]]
+        std::uint32_t endpointTrafficClass() const noexcept final;
+
     private:
         /** \brief Construct an RDMTarget with the given endpoint and immediate data location.
          *

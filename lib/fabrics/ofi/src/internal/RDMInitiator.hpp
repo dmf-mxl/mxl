@@ -160,6 +160,11 @@ namespace mxl::lib::fabrics::ofi
          */
         virtual void shutdown() final;
 
+        /** \copydoc Initiator::endpointTrafficClass()
+         */
+        [[nodiscard]]
+        std::uint32_t endpointTrafficClass() const noexcept final;
+
         /** \copydoc Initiator::transferGrain()
          */
         virtual void transferGrain(std::uint64_t grainIndex, std::uint16_t startSlice, std::uint16_t endSlice) final;

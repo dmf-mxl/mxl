@@ -30,6 +30,7 @@ target_sources(mxl-fabrics-ofi-tests
             test_Region.cpp
             test_DataLayout.cpp
             test_SliceRange.cpp
+            test_TrafficClass.cpp
     )
 
 target_link_libraries(mxl-fabrics-ofi-tests
