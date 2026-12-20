@@ -16,8 +16,15 @@
 #include <mxl/mxl.h>
 #include <mxl/platform.h>
 
-#define MXL_FABRICS_API_VERSION 0 /**< Version of the API defined by this header. */
-#define MXL_FABRICS_FLAG(n)     (1 << n)
+/** Version of the API defined by this header. It is library-wide: every struct's \c version field is set to it, but the structs
+ *  differ between versions only where listed here.
+ *  1: mxlFabricsTargetConfig and mxlFabricsInitiatorConfig end with \c trafficClass. Every other struct is the same as at version 0.
+ *     The library reads \c trafficClass only from a config whose \c version is 1 or above, so a caller built against version 0 (a
+ *     shorter struct) keeps the provider's default class. */
+#define MXL_FABRICS_API_VERSION 1
+/** Present when the target and initiator configs carry \c trafficClass (API version 1). A consumer tests for it with #ifdef. */
+#define MXL_FABRICS_TRAFFIC_CLASS 1
+#define MXL_FABRICS_FLAG(n)       (1 << n)
 
 #ifdef __cplusplus
 extern "C"
@@ -122,6 +129,37 @@ extern "C"
         mxlFabricsInterfaceConfig interface; /**< A single interface available on this host. */
     };
 
+    /** Traffic class of a target's or an initiator's endpoints (mxlFabricsTargetConfig::trafficClass,
+     *  mxlFabricsInitiatorConfig::trafficClass). The value is either one of these labels or MXL_FABRICS_TC_DSCP(dscp).
+     *  It is handed to the provider as libfabric's fi_tx_attr::tclass (FI_TC_* labels, or fi_tc_dscp_set(dscp)) on the endpoints
+     *  the target or initiator opens. What a provider makes of it is the provider's:
+     *  - verbs: libfabric 2.5.1's verbs provider does not read it; RoCE connections then take the host's rdma_cm default ToS
+     *    (default_roce_tos). A verbs provider that honours a DSCP class sets it as the rdma_cm ToS of the connection. On a reliable
+     *    (RC) connection only the connecting side's class counts, see mxlFabricsTargetConfig::trafficClass.
+     *  - tcp: libfabric 2.5.1's tcp provider marks no packets (no IP_TOS). It reads one label: MXL_FABRICS_TC_BULK_DATA leaves
+     *    TCP_NODELAY off on the endpoint's sockets (Nagle's algorithm on), unless FI_TCP_NODELAY is set. Every other value keeps
+     *    TCP_NODELAY on, as without a class. Bulk data on a tcp initiator can therefore delay small writes.
+     *  A provider that refuses the class when the endpoint is opened makes the setup (or, for an RC initiator, adding a target) fail
+     *  with MXL_ERR_INVALID_ARG (the provider calls the value invalid) or MXL_ERR_UNSUPPORTED_OPERATION (it has no such class).
+     */
+    typedef enum mxlFabricsTrafficClass_t
+    {
+        MXL_FABRICS_TC_UNSPEC = 0,           /**< No class: the provider's (and the host's) default. Same as a version 0 config.
+                                                  Not the same as MXL_FABRICS_TC_DSCP(0), which asks for DSCP 0 (best effort). */
+        MXL_FABRICS_TC_BEST_EFFORT = 1,      /**< FI_TC_BEST_EFFORT */
+        MXL_FABRICS_TC_LOW_LATENCY = 2,      /**< FI_TC_LOW_LATENCY */
+        MXL_FABRICS_TC_DEDICATED_ACCESS = 3, /**< FI_TC_DEDICATED_ACCESS */
+        MXL_FABRICS_TC_BULK_DATA = 4,        /**< FI_TC_BULK_DATA */
+        MXL_FABRICS_TC_SCAVENGER = 5,        /**< FI_TC_SCAVENGER */
+        MXL_FABRICS_TC_NETWORK_CTRL = 6,     /**< FI_TC_NETWORK_CTRL */
+    } mxlFabricsTrafficClass;
+
+/** Flag of a raw DSCP traffic class. The low 6 bits are the DSCP (0..63). */
+#define MXL_FABRICS_TC_DSCP_FLAG 0x100u
+/** A raw DSCP traffic class, e.g. MXL_FABRICS_TC_DSCP(34) for AF41. Handed to libfabric as fi_tc_dscp_set(dscp).
+ *  MXL_FABRICS_TC_DSCP(0) is a class (DSCP 0), not MXL_FABRICS_TC_UNSPEC. */
+#define MXL_FABRICS_TC_DSCP(dscp) (MXL_FABRICS_TC_DSCP_FLAG | ((uint32_t)(dscp) & 0x3fu))
+
     /** Configuration object required to set up a new target.
      */
     typedef struct mxlFabricsTargetConfig_t
@@ -129,6 +167,13 @@ extern "C"
         int version;                         /**< Struct version, must be set to MXL_FABRICS_API_VERSION by the caller */
         mxlFabricsInterfaceConfig interface; /**< Bind address for the local endpoint. */
         mxlFlowWriter writer;                /**< A flow writer for the flow that should be written to by remote initiators */
+        uint32_t trafficClass;               /**< Version >= 1: an mxlFabricsTrafficClass or MXL_FABRICS_TC_DSCP(dscp). 0 (MXL_FABRICS_TC_UNSPEC)
+                                                  keeps the provider default. Any other value is MXL_ERR_INVALID_ARG. Ignored for version 0.
+                                                  On a reliable (RC) verbs connection only the connecting side's class counts: the
+                                                  initiator's. The target accepts the connection with the class carried in the
+                                                  initiator's connection request (CM REQ), whatever is set here. The target's own
+                                                  class matters on connectionless (RDM) endpoints, and on tcp for TCP_NODELAY
+                                                  (see mxlFabricsTrafficClass). */
     } mxlFabricsTargetConfig;
 
     /** Configuration object required to set up an initiator.
@@ -138,6 +183,8 @@ extern "C"
         int version;                         /**< Struct version, must be set to MXL_FABRICS_API_VERSION by the caller */
         mxlFabricsInterfaceConfig interface; /**< Bind address for the local endpoint. */
         mxlFlowReader reader;                /**< A flow reader that will be used as the source of write operations to remote targets. */
+        uint32_t trafficClass;               /**< Version >= 1: an mxlFabricsTrafficClass or MXL_FABRICS_TC_DSCP(dscp). 0 (MXL_FABRICS_TC_UNSPEC)
+                                                  keeps the provider default. Any other value is MXL_ERR_INVALID_ARG. Ignored for version 0. */
     } mxlFabricsInitiatorConfig;
 
     /**

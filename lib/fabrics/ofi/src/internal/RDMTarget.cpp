@@ -98,6 +98,11 @@ namespace mxl::lib::fabrics::ofi
         return readNext<QueueReadMode::Blocking>(timeout);
     }
 
+    std::uint32_t RDMTarget::endpointTrafficClass() const noexcept
+    {
+        return _ep.info()->tx_attr->tclass;
+    }
+
     void RDMTarget::shutdown()
     {
         // no connection, no shutdown...

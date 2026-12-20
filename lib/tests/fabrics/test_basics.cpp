@@ -23,6 +23,8 @@
 
 #ifdef MXL_FABRICS_OFI
 // clang-format off
+    #include "Initiator.hpp"
+    #include "Target.hpp"
     #include "TargetInfo.hpp"
 // clang-format on
 #else
@@ -319,6 +321,182 @@ TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics connection o
     REQUIRE(mxlReleaseFlowWriter(instance, writer) == MXL_STATUS_OK);
     REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
 }
+
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics traffic class on the target and initiator config",
+    "[fabrics][connected][trafficClass]")
+{
+    auto instance = mxlCreateInstance(domain.c_str(), "");
+
+    auto flowDef = mxl::tests::readFile("../data/v210_flow.json");
+    auto const flowId = "5fbec3b1-1b0f-417d-9059-8b94a47197ed";
+
+    mxlFlowWriter writer;
+    REQUIRE(mxlCreateFlowWriter(instance, flowDef.c_str(), nullptr, &writer, nullptr, nullptr) == MXL_STATUS_OK);
+
+    mxlFlowReader reader;
+    REQUIRE(mxlCreateFlowReader(instance, flowId, "", &reader) == MXL_STATUS_OK);
+
+    mxlFabricsInstance fabrics;
+    REQUIRE(mxlFabricsCreateInstance(instance, nullptr, &fabrics) == MXL_STATUS_OK);
+
+    mxlFabricsTarget target;
+    REQUIRE(mxlFabricsCreateTarget(fabrics, &target) == MXL_STATUS_OK);
+
+    mxlFabricsInitiator initiator;
+    REQUIRE(mxlFabricsCreateInitiator(fabrics, &initiator) == MXL_STATUS_OK);
+
+    auto const interface = mxlFabricsInterfaceConfig{
+        .version = MXL_FABRICS_API_VERSION,
+        .provider = MXL_FABRICS_PROVIDER_TCP,
+        .caps = {.version = MXL_FABRICS_API_VERSION,
+                 .flags = MXL_FABRICS_IFACE_CAP_BLOCKING_OPERATIONS | MXL_FABRICS_IFACE_CAP_REMOTE_WRITE,
+                 .maxMessageSize = 0},
+        .address = {.node = "127.0.0.1", .service = nullptr},
+        .attr = nullptr,
+    };
+
+    SECTION("a version 0 config ignores the field (a caller of the shorter struct)")
+    {
+        auto targetConfig = mxlFabricsTargetConfig{.version = 0, .interface = interface, .writer = writer, .trafficClass = 0xdeadbeefu};
+        mxlFabricsTargetInfo targetInfo;
+        REQUIRE(mxlFabricsTargetSetup(target, &targetConfig, nullptr, &targetInfo) == MXL_STATUS_OK);
+        REQUIRE(mxlFabricsFreeTargetInfo(targetInfo) == MXL_STATUS_OK);
+
+        auto initiatorConfig = mxlFabricsInitiatorConfig{.version = 0, .interface = interface, .reader = reader, .trafficClass = 0xdeadbeefu};
+        REQUIRE(mxlFabricsInitiatorSetup(initiator, &initiatorConfig, nullptr) == MXL_STATUS_OK);
+    }
+
+    SECTION("an unknown class is refused")
+    {
+        auto targetConfig = mxlFabricsTargetConfig{.version = MXL_FABRICS_API_VERSION, .interface = interface, .writer = writer, .trafficClass = 7};
+        mxlFabricsTargetInfo targetInfo = nullptr;
+        REQUIRE(mxlFabricsTargetSetup(target, &targetConfig, nullptr, &targetInfo) == MXL_ERR_INVALID_ARG);
+
+        auto initiatorConfig = mxlFabricsInitiatorConfig{
+            .version = MXL_FABRICS_API_VERSION, .interface = interface, .reader = reader, .trafficClass = MXL_FABRICS_TC_DSCP_FLAG | 64};
+        REQUIRE(mxlFabricsInitiatorSetup(initiator, &initiatorConfig, nullptr) == MXL_ERR_INVALID_ARG);
+    }
+
+    SECTION("bulk-data target, DSCP 34 initiator: connects as without a class")
+    {
+        auto targetConfig = mxlFabricsTargetConfig{
+            .version = MXL_FABRICS_API_VERSION, .interface = interface, .writer = writer, .trafficClass = MXL_FABRICS_TC_BULK_DATA};
+        mxlFabricsTargetInfo targetInfo;
+        REQUIRE(mxlFabricsTargetSetup(target, &targetConfig, nullptr, &targetInfo) == MXL_STATUS_OK);
+
+        auto initiatorConfig = mxlFabricsInitiatorConfig{
+            .version = MXL_FABRICS_API_VERSION, .interface = interface, .reader = reader, .trafficClass = MXL_FABRICS_TC_DSCP(34)};
+        REQUIRE(mxlFabricsInitiatorSetup(initiator, &initiatorConfig, nullptr) == MXL_STATUS_OK);
+
+        REQUIRE(mxlFabricsInitiatorAddTarget(initiator, targetInfo) == MXL_STATUS_OK);
+        std::uint64_t dummyIndex;
+        waitForConnection([&]() { mxlFabricsTargetReadGrainNonBlocking(target, &dummyIndex); },
+            [&]() { return mxlFabricsInitiatorMakeProgressNonBlocking(initiator); });
+        REQUIRE(mxlFabricsInitiatorRemoveTarget(initiator, targetInfo) == MXL_STATUS_OK);
+        REQUIRE(mxlFabricsFreeTargetInfo(targetInfo) == MXL_STATUS_OK);
+    }
+
+    REQUIRE(mxlFabricsDestroyInitiator(fabrics, initiator) == MXL_STATUS_OK);
+    REQUIRE(mxlFabricsDestroyTarget(fabrics, target) == MXL_STATUS_OK);
+    REQUIRE(mxlFabricsDestroyInstance(fabrics) == MXL_STATUS_OK);
+    REQUIRE(mxlReleaseFlowReader(instance, reader) == MXL_STATUS_OK);
+    REQUIRE(mxlReleaseFlowWriter(instance, writer) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
+}
+
+#ifdef MXL_FABRICS_OFI
+// The class must reach the info the endpoints are opened from, on both endpoint types: RC (tcp) and RDM (shm). Read through the
+// internal objects behind the API handles.
+TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics traffic class reaches the target's and the initiator's endpoints",
+    "[fabrics][trafficClass]")
+{
+    namespace ofi = mxl::lib::fabrics::ofi;
+
+    auto instance = mxlCreateInstance(domain.c_str(), "");
+
+    auto flowDef = mxl::tests::readFile("../data/v210_flow.json");
+    auto const flowId = "5fbec3b1-1b0f-417d-9059-8b94a47197ed";
+
+    mxlFlowWriter writer;
+    REQUIRE(mxlCreateFlowWriter(instance, flowDef.c_str(), nullptr, &writer, nullptr, nullptr) == MXL_STATUS_OK);
+
+    mxlFlowReader reader;
+    REQUIRE(mxlCreateFlowReader(instance, flowId, "", &reader) == MXL_STATUS_OK);
+
+    mxlFabricsInstance fabrics;
+    REQUIRE(mxlFabricsCreateInstance(instance, nullptr, &fabrics) == MXL_STATUS_OK);
+
+    mxlFabricsTarget target;
+    REQUIRE(mxlFabricsCreateTarget(fabrics, &target) == MXL_STATUS_OK);
+
+    mxlFabricsInitiator initiator;
+    REQUIRE(mxlFabricsCreateInitiator(fabrics, &initiator) == MXL_STATUS_OK);
+
+    auto const makeInterface = [](mxlFabricsProvider provider, char const* node, char const* service)
+    {
+        return mxlFabricsInterfaceConfig{
+            .version = MXL_FABRICS_API_VERSION,
+            .provider = provider,
+            .caps = {.version = MXL_FABRICS_API_VERSION,
+                     .flags = MXL_FABRICS_IFACE_CAP_BLOCKING_OPERATIONS | MXL_FABRICS_IFACE_CAP_REMOTE_WRITE,
+                     .maxMessageSize = 0},
+            .address = {.node = node, .service = service},
+            .attr = nullptr,
+        };
+    };
+
+    struct Case
+    {
+        char const* name;
+        mxlFabricsInterfaceConfig targetInterface;
+        mxlFabricsInterfaceConfig initiatorInterface;
+    };
+
+    auto const cases = std::vector<Case>{
+        {"RC (tcp)",  makeInterface(MXL_FABRICS_PROVIDER_TCP, "127.0.0.1", nullptr),  makeInterface(MXL_FABRICS_PROVIDER_TCP, "127.0.0.1", nullptr) },
+        {"RDM (shm)", makeInterface(MXL_FABRICS_PROVIDER_SHM, "target",    "tclass"), makeInterface(MXL_FABRICS_PROVIDER_SHM, "initiator", "tclass")},
+    };
+
+    for (auto const& c : cases)
+    {
+        DYNAMIC_SECTION(c.name << ": version 1, DSCP 34")
+        {
+            auto targetConfig = mxlFabricsTargetConfig{
+                .version = 1, .interface = c.targetInterface, .writer = writer, .trafficClass = MXL_FABRICS_TC_DSCP(34)};
+            mxlFabricsTargetInfo targetInfo;
+            REQUIRE(mxlFabricsTargetSetup(target, &targetConfig, nullptr, &targetInfo) == MXL_STATUS_OK);
+            CHECK(ofi::TargetWrapper::fromAPI(target)->endpointTrafficClass() == ::fi_tc_dscp_set(34));
+            REQUIRE(mxlFabricsFreeTargetInfo(targetInfo) == MXL_STATUS_OK);
+
+            auto initiatorConfig = mxlFabricsInitiatorConfig{
+                .version = 1, .interface = c.initiatorInterface, .reader = reader, .trafficClass = MXL_FABRICS_TC_DSCP(34)};
+            REQUIRE(mxlFabricsInitiatorSetup(initiator, &initiatorConfig, nullptr) == MXL_STATUS_OK);
+            CHECK(ofi::InitiatorWrapper::fromAPI(initiator)->endpointTrafficClass() == ::fi_tc_dscp_set(34));
+        }
+
+        DYNAMIC_SECTION(c.name << ": version 0, garbage in the field")
+        {
+            auto targetConfig = mxlFabricsTargetConfig{.version = 0, .interface = c.targetInterface, .writer = writer, .trafficClass = 0xdeadbeefu};
+            mxlFabricsTargetInfo targetInfo;
+            REQUIRE(mxlFabricsTargetSetup(target, &targetConfig, nullptr, &targetInfo) == MXL_STATUS_OK);
+            CHECK(ofi::TargetWrapper::fromAPI(target)->endpointTrafficClass() == FI_TC_UNSPEC);
+            REQUIRE(mxlFabricsFreeTargetInfo(targetInfo) == MXL_STATUS_OK);
+
+            auto initiatorConfig = mxlFabricsInitiatorConfig{
+                .version = 0, .interface = c.initiatorInterface, .reader = reader, .trafficClass = 0xdeadbeefu};
+            REQUIRE(mxlFabricsInitiatorSetup(initiator, &initiatorConfig, nullptr) == MXL_STATUS_OK);
+            CHECK(ofi::InitiatorWrapper::fromAPI(initiator)->endpointTrafficClass() == FI_TC_UNSPEC);
+        }
+    }
+
+    REQUIRE(mxlFabricsDestroyInitiator(fabrics, initiator) == MXL_STATUS_OK);
+    REQUIRE(mxlFabricsDestroyTarget(fabrics, target) == MXL_STATUS_OK);
+    REQUIRE(mxlFabricsDestroyInstance(fabrics) == MXL_STATUS_OK);
+    REQUIRE(mxlReleaseFlowReader(instance, reader) == MXL_STATUS_OK);
+    REQUIRE(mxlReleaseFlowWriter(instance, writer) == MXL_STATUS_OK);
+    REQUIRE(mxlDestroyInstance(instance) == MXL_STATUS_OK);
+}
+#endif
 
 TEST_CASE_PERSISTENT_FIXTURE(mxl::tests::mxlDomainFixture, "Fabrics connection oriented remove target with transfers in flight",
     "[fabrics][connected][shutdown]")

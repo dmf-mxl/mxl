@@ -42,6 +42,11 @@ namespace mxl::lib::fabrics::ofi
          */
         virtual void shutdown() final;
 
+        /** \copydoc Target::endpointTrafficClass()
+         */
+        [[nodiscard]]
+        std::uint32_t endpointTrafficClass() const noexcept final;
+
     private:
         /** \brief The wait for connection request state.
          *

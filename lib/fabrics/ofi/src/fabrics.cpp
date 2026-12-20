@@ -18,6 +18,7 @@
 #include <rdma/fabric.h>
 #include <mxl/mxl.h>
 #include "internal/Exception.hpp"
+#include "internal/FabricInfoHelpers.hpp"
 #include "internal/FabricInstance.hpp"
 #include "internal/FabricInterfaceProbe.hpp"
 #include "internal/Initiator.hpp"
@@ -223,7 +224,8 @@ mxlStatus mxlFabricsTargetSetup(mxlFabricsTarget in_target, mxlFabricsTargetConf
     return ofi::try_run(
         [&]()
         {
-            auto const setupOptions = ofi::TargetSetupOptions{.cqDepth = ofi::parseCqDepthOption(options)};
+            auto const setupOptions = ofi::TargetSetupOptions{
+                .cqDepth = ofi::parseCqDepthOption(options), .trafficClass = ofi::libfabricTrafficClass(*in_config)};
 
             // Set up the target, release the returned unique_ptr, convert to external API type, assign the the pointer location
             // passed by the user.
@@ -420,7 +422,8 @@ mxlStatus mxlFabricsInitiatorSetup(mxlFabricsInitiator in_initiator, mxlFabricsI
     return ofi::try_run(
         [&]()
         {
-            auto const setupOptions = ofi::InitiatorSetupOptions{.cqDepth = ofi::parseCqDepthOption(options)};
+            auto const setupOptions = ofi::InitiatorSetupOptions{
+                .cqDepth = ofi::parseCqDepthOption(options), .trafficClass = ofi::libfabricTrafficClass(*in_config)};
             ofi::InitiatorWrapper::fromAPI(in_initiator)->setup(*in_config, setupOptions);
 
             return MXL_STATUS_OK;

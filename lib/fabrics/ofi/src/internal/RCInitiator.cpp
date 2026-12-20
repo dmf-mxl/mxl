@@ -617,6 +617,12 @@ namespace mxl::lib::fabrics::ofi
         }
     }
 
+    std::uint32_t RCInitiator::endpointTrafficClass() const noexcept
+    {
+        // addTarget() opens each connection's endpoint from the fabric info.
+        return _domain->fabric()->info()->tx_attr->tclass;
+    }
+
     void RCInitiator::shutdown()
     {
         for (auto& [_, target] : _targets)

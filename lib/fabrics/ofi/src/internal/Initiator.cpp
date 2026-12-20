@@ -8,6 +8,7 @@
 #include <mxl-internal/Logging.hpp>
 #include "mxl/fabrics.h"
 #include "Exception.hpp"
+#include "FabricInfoHelpers.hpp"
 #include "FabricInterfaceProbe.hpp"
 #include "ProtocolEgressRMA.hpp"
 #include "RCInitiator.hpp"
@@ -103,7 +104,9 @@ namespace mxl::lib::fabrics::ofi
     {
         destroyInner();
 
-        auto const [info, providerConfig] = selectInitiatorSourceInterface(config);
+        auto [info, providerConfig] = selectInitiatorSourceInterface(config);
+        // The class goes on the selected info: the fabric keeps it, and every endpoint opened from it carries it.
+        applyTrafficClass(info.raw(), options.trafficClass);
         switch (info.view().endpointType())
         {
             case FI_EP_MSG: _inner = RCInitiator::setup(config, info.view(), options); break;
@@ -171,6 +174,16 @@ namespace mxl::lib::fabrics::ofi
         }
 
         return _inner->makeProgress();
+    }
+
+    std::uint32_t InitiatorWrapper::endpointTrafficClass() const
+    {
+        if (!_inner)
+        {
+            throw Exception::invalidState("Initiator is not set up");
+        }
+
+        return _inner->endpointTrafficClass();
     }
 
     Initiator::MakeProgressResult InitiatorWrapper::makeProgressBlocking(std::chrono::steady_clock::duration timeout)

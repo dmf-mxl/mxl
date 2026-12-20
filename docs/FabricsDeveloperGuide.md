@@ -192,6 +192,31 @@ The `in_options` parameter accepts a JSON string. Currently the following option
 
 Select an interface from `mxlFabricsGetInterfaces()` that is compatible with the target's interface (same provider, matching capabilities).
 
+### Traffic class
+
+From API version 1 (`MXL_FABRICS_TRAFFIC_CLASS` is defined), `mxlFabricsTargetConfig` and `mxlFabricsInitiatorConfig` end with a
+`trafficClass` field: `MXL_FABRICS_TC_UNSPEC` (0, the provider's default), one of the `MXL_FABRICS_TC_*` labels, or a raw DSCP with
+`MXL_FABRICS_TC_DSCP(dscp)`. `MXL_FABRICS_TC_DSCP(0)` asks for DSCP 0 and is not the same as `MXL_FABRICS_TC_UNSPEC`. The class is
+handed to libfabric as `fi_tx_attr::tclass` on every endpoint the target or initiator opens. A config with `version` 0 has no such
+field and keeps the provider's default; an unknown value is `MXL_ERR_INVALID_ARG`. A provider that refuses the class when an
+endpoint is opened makes the call fail with `MXL_ERR_INVALID_ARG` or `MXL_ERR_UNSUPPORTED_OPERATION`.
+
+What the provider does with it is up to the provider:
+
+- **verbs**: libfabric 2.5.1's verbs provider does not read `tclass`, so RoCE connections take the host's rdma_cm default
+  (`default_roce_tos`, see [Getting started §7](./FabricsGettingStarted.md)). A verbs provider that sets a DSCP class as the rdma_cm
+  ToS makes the class per connection. On a reliable (RC) connection only the connecting side's class counts: the initiator's ToS
+  travels in the connection request, and the target's side of the connection takes it from there, whatever the target sets. The
+  target's own class matters on verbs for connectionless (RDM) endpoints only.
+- **tcp**: libfabric 2.5.1's tcp provider marks no packets. It reads one label: `MXL_FABRICS_TC_BULK_DATA` leaves `TCP_NODELAY`
+  off on the endpoint's sockets (Nagle's algorithm on), unless the `FI_TCP_NODELAY` variable is set. On a target that is the
+  listening socket and the accepted connections; on an initiator, its connections, where small writes can then wait. Every other
+  label and every DSCP keeps `TCP_NODELAY` on, as without a class.
+
+```c
+initiatorConfig.trafficClass = MXL_FABRICS_TC_DSCP(34); // AF41
+```
+
 After setup, connect to one or more targets by adding them:
 
 ```c

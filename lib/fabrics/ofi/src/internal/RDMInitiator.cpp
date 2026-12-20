@@ -249,6 +249,11 @@ namespace mxl::lib::fabrics::ofi
         }
     }
 
+    std::uint32_t RDMInitiator::endpointTrafficClass() const noexcept
+    {
+        return _endpoint.info()->tx_attr->tclass;
+    }
+
     void RDMInitiator::shutdown()
     {
         for (auto& [_, target] : _targets)

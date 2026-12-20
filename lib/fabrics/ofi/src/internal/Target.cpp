@@ -12,6 +12,7 @@
 #include <rdma/fi_errno.h>
 #include "mxl/fabrics.h"
 #include "Exception.hpp"
+#include "FabricInfoHelpers.hpp"
 #include "FabricInterfaceProbe.hpp"
 #include "LocalRegion.hpp"
 #include "RCTarget.hpp"
@@ -72,6 +73,16 @@ namespace mxl::lib::fabrics::ofi
         return _inner->read();
     }
 
+    std::uint32_t TargetWrapper::endpointTrafficClass() const
+    {
+        if (!_inner)
+        {
+            throw Exception::invalidState("Target is not set up.");
+        }
+
+        return _inner->endpointTrafficClass();
+    }
+
     std::optional<Target::ReadResult> TargetWrapper::readBlocking(std::chrono::steady_clock::duration timeout)
     {
         if (!_inner)
@@ -95,6 +106,8 @@ namespace mxl::lib::fabrics::ofi
         destroyInner();
 
         auto [info, providerConfig] = selectSourceInterface(config.interface, /* target */ true);
+        // The class goes on the selected info: the fabric keeps it, and the listening and connectionless endpoints carry it.
+        applyTrafficClass(info.raw(), options.trafficClass);
         switch (info->ep_attr->type)
         {
             case FI_EP_MSG: return setup<RCTarget>(config, info.view(), options);
