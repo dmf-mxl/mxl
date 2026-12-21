@@ -80,8 +80,8 @@ pub(crate) fn create_discrete(
         actual => (actual, false),
     };
     if grain_data.is_invalid() {
-        // The writer gave up on this grain (flow.h: the consumer decides what to do). Skip it and
-        // mark the next buffer DISCONT, so downstream sees the gap instead of the stream ending.
+        // The writer gave up on this grain. Skip it and mark the next buffer DISCONT, so downstream
+        // sees the gap instead of the stream ending.
         trace!("Skipping invalid grain {read_index}");
         discrete_state.next_discont = true;
         discrete_state.index = read_index + 1;

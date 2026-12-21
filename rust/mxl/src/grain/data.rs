@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Contributors to the Media eXchange Layer project.
 // SPDX-License-Identifier: Apache-2.0
 
-/// `MXL_GRAIN_FLAG_INVALID` (flow.h): the writer marked the grain invalid, for example because it moved
-/// past it before the grain was complete. Treat such a grain as absent.
+/// The writer marked the grain invalid, for example because it moved past it before the grain was
+/// complete. Treat such a grain as absent.
 pub const GRAIN_FLAG_INVALID: u32 = mxl_sys::MXL_GRAIN_FLAG_INVALID;
 
 pub struct GrainData<'a> {

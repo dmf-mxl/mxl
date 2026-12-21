@@ -303,7 +303,7 @@ impl<'a> InitiatorEndpoint<'a> {
         while running.load(atomic::Ordering::SeqCst) {
             match reader.get_complete_grain(index, Duration::from_millis(200)) {
                 Ok(grain) => {
-                    // An invalid grain carries no media: send only its header (as the C demo does).
+                    // An invalid grain carries no media: send only its header.
                     let slices = if grain.is_invalid() {
                         0
                     } else {
