@@ -66,6 +66,10 @@ fn read_grains(
 
     for index in current_index.. {
         let grain_data = reader.get_complete_grain(index, READ_TIMEOUT)?;
+        if grain_data.is_invalid() {
+            info!("Index: {index} invalid grain (the writer gave up on it), skipped");
+            continue;
+        }
         info!(
             "Index: {index} Grain data len: {:?}",
             grain_data.payload.len()

@@ -16,7 +16,6 @@ use gstreamer_video::{self as gst_video, VideoFrameExt};
 use tracing::trace;
 
 const GET_GRAIN_TIMEOUT: Duration = Duration::from_secs(5);
-pub(super) const MXL_GRAIN_FLAG_INVALID: u32 = 0x00000001;
 
 pub(crate) fn create_discrete(
     src: &MxlSrc,
@@ -66,10 +65,6 @@ pub(crate) fn create_discrete(
             return Ok(CreateState::NoDataCreated);
         }
     };
-    if grain_data.flags & MXL_GRAIN_FLAG_INVALID != 0 {
-        return Err(gst::FlowError::Error);
-    }
-
     // The ring slot may not hold the requested absolute grain: an older grain
     // means it has not been produced yet (wait rather than emit stale data), a
     // newer one means the writer lapped us mid-read (catch up with DISCONT).
@@ -84,6 +79,14 @@ pub(crate) fn create_discrete(
         }
         actual => (actual, false),
     };
+    if grain_data.is_invalid() {
+        // The writer gave up on this grain. Skip it and mark the next buffer DISCONT, so downstream
+        // sees the gap instead of the stream ending.
+        trace!("Skipping invalid grain {read_index}");
+        discrete_state.next_discont = true;
+        discrete_state.index = read_index + 1;
+        return Ok(CreateState::NoDataCreated);
+    }
 
     let Some(pts) = pts_for_index(instance, read_index, &rate, subtrahend)? else {
         // Grain committed before the pipeline base time maps to a negative

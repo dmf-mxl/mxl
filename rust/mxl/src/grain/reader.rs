@@ -58,6 +58,12 @@ impl GrainReader {
         get_runtime_info(&self.reader.context, unsafe { self.reader.as_ptr() })
     }
 
+    /// Returns the grain at `index` once it is complete, waiting up to `timeout`.
+    ///
+    /// A grain the writer flagged invalid is returned as it is: check `GrainData::is_invalid`.
+    ///
+    /// Errors: `Error::OutOfRangeTooEarly` if the grain is not complete when the timeout ends,
+    /// `Error::OutOfRangeTooLate` if the grain is no longer in the ring.
     pub fn get_complete_grain<'a>(
         &'a self,
         index: u64,
@@ -65,27 +71,19 @@ impl GrainReader {
     ) -> Result<GrainData<'a>> {
         let mut grain_info: mxl_sys::GrainInfo = unsafe { std::mem::zeroed() };
         let mut payload_ptr: *mut u8 = std::ptr::null_mut();
-        let timeout_ns = timeout.as_nanos() as u64;
-        loop {
-            unsafe {
-                Error::from_status(self.reader.context.api.flow_reader_get_grain(
-                    self.reader.as_ptr(),
-                    index,
-                    timeout_ns,
-                    &mut grain_info,
-                    &mut payload_ptr,
-                ))?;
-            }
-            if grain_info.validSlices != grain_info.totalSlices {
-                // We don't need partial grains. Wait for the grain to be complete.
-                continue;
-            }
-            if payload_ptr.is_null() {
-                return Err(Error::Other(format!(
-                    "Failed to get grain payload for index {index}.",
-                )));
-            }
-            break;
+        unsafe {
+            Error::from_status(self.reader.context.api.flow_reader_get_grain(
+                self.reader.as_ptr(),
+                index,
+                timeout.as_nanos() as u64,
+                &mut grain_info,
+                &mut payload_ptr,
+            ))?;
+        }
+        if payload_ptr.is_null() {
+            return Err(Error::Other(format!(
+                "Failed to get grain payload for index {index}.",
+            )));
         }
 
         // SAFETY
