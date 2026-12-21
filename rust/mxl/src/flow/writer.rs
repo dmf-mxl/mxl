@@ -3,7 +3,10 @@
 
 use std::{cell::Cell, ffi::CString, marker::PhantomData, ptr::NonNull, sync::Arc};
 
-use crate::{Error, FlowConfigInfo, GrainWriter, Result, SamplesWriter, instance::InstanceContext};
+use crate::{
+    DataFormat, Error, EventWriter, FlowConfigInfo, GrainWriter, Result, SamplesWriter,
+    instance::InstanceContext,
+};
 
 /// A wrapper around the MXL FlowWriter instance to manage its lifetime and ensure proper cleanup.
 pub(crate) struct FlowWriterResource {
@@ -116,7 +119,7 @@ impl FlowWriter {
     pub fn to_grain_writer(self) -> Result<GrainWriter> {
         if !self.info.is_discrete_flow() {
             return Err(Error::Other(format!(
-                "Cannot convert FlowWriter to GrainWriter for continuous flow of type \"{:?}\".",
+                "Cannot convert FlowWriter to GrainWriter for flow of type \"{:?}\".",
                 self.info.common().data_format()
             )));
         }
@@ -125,13 +128,17 @@ impl FlowWriter {
     }
 
     pub fn to_samples_writer(self) -> Result<SamplesWriter> {
-        if self.info.is_discrete_flow() {
+        if self.info.common().data_format() != DataFormat::Audio {
             return Err(Error::Other(format!(
-                "Cannot convert FlowWriter to SamplesWriter for discrete flow of type \"{:?}\".",
+                "Cannot convert FlowWriter to SamplesWriter for flow of type \"{:?}\".",
                 self.info.common().data_format()
             )));
         }
         let result = SamplesWriter::new(self.writer);
         Ok(result)
+    }
+
+    pub fn to_event_writer(self) -> Result<EventWriter> {
+        EventWriter::new(self.writer, self.info.event()?.eventPayloadSize)
     }
 }

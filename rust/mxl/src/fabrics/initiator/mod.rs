@@ -6,6 +6,7 @@ mod grain;
 mod samples;
 
 use crate::{
+    DataFormat,
     error::{Error, Result},
     fabrics::{TargetInfo, instance::FabricsInstanceContext},
     reader::FlowReaderResourceKeepAlive,
@@ -106,6 +107,10 @@ impl Initiator<New> {
 impl Initiator<Initializing> {
     ///  Configure the initiator.
     pub fn setup(self, config: &Config) -> Result<InitiatorFlavor> {
+        let flow_info = config.flow_reader.get_info()?;
+        if flow_info.config.common().data_format() == DataFormat::Event {
+            return Err(Error::UnsupportedOperation);
+        }
         let initiator_config = FabricsInitiatorConfig::try_from(config)?;
         Error::from_status(unsafe {
             self.instance.ctx.api().fabrics_initiator_setup(
@@ -123,7 +128,6 @@ impl Initiator<Initializing> {
             .set(config.flow_reader.keep_alive())
             .ok();
 
-        let flow_info = config.flow_reader.get_info()?;
         if flow_info.config.is_discrete_flow() {
             Ok(InitiatorFlavor::Grain(Initiator {
                 instance: self.instance,

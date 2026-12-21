@@ -12,6 +12,8 @@ pub struct FlowDef {
     pub tags: HashMap<String, Vec<String>>,
     pub label: String,
     pub parents: Vec<String>,
+    /// Media type when present. An empty value is omitted from the flow definition.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub media_type: String,
     #[serde(flatten)]
     pub details: FlowDefDetails,
@@ -27,6 +29,11 @@ pub enum FlowDefDetails {
     Audio(FlowDefAudio),
     #[serde(rename = "urn:x-nmos:format:data")]
     Data(FlowDefData),
+    #[serde(
+        rename = "urn:x-nmos:format:event",
+        alias = "urn:x-nmos:format:data.event"
+    )]
+    Event(FlowDefData),
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
