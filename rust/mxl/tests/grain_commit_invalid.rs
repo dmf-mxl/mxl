@@ -6,9 +6,13 @@
 //! it flagged. This also works on the first grain of a fresh writer, where no whole grain was
 //! committed before.
 
+#[allow(dead_code)] // each test binary uses part of the shared helper
+mod common;
+
 use std::time::{Duration, Instant};
 
-use mxl::{GRAIN_FLAG_INVALID, GrainWriter, MxlInstance, config::get_mxl_so_path};
+use common::setup_test;
+use mxl::{GRAIN_FLAG_INVALID, GrainWriter};
 
 const TIMEOUT: Duration = Duration::from_secs(2);
 const WRITER_DELAY: Duration = Duration::from_millis(100);
@@ -23,23 +27,6 @@ fn flow_def(id: &str) -> String {
     )
 }
 
-struct Dir(String);
-impl Drop for Dir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
-fn domain(name: &str) -> (Dir, MxlInstance) {
-    let dir = Dir(format!(
-        "/dev/shm/mxl_rust_unit_tests_domain_{name}_{}",
-        std::process::id()
-    ));
-    std::fs::create_dir_all(&dir.0).unwrap();
-    let inst = MxlInstance::new(mxl::load_api(get_mxl_so_path()).unwrap(), &dir.0, "").unwrap();
-    (dir, inst)
-}
-
 fn commit_whole(gw: &GrainWriter, index: u64) {
     let g = gw.open_grain(index).unwrap();
     let s = g.total_slices();
@@ -49,7 +36,7 @@ fn commit_whole(gw: &GrainWriter, index: u64) {
 #[test]
 fn a_partial_grain_closed_invalid_wakes_a_waiting_reader() {
     const FLOW_ID: &str = "5b0f3c2e-6d1a-4e8b-9f2c-3a4d5e6f7a81";
-    let (_dir, inst) = domain("grain_commit_invalid_partial");
+    let (inst, _domain) = setup_test("grain_commit_invalid_partial");
     let (w, _, _) = inst.create_flow_writer(&flow_def(FLOW_ID), None).unwrap();
     let gw = w.to_grain_writer().unwrap();
     let rate = mxl::Rational {
@@ -106,7 +93,7 @@ fn a_partial_grain_closed_invalid_wakes_a_waiting_reader() {
 #[test]
 fn the_first_grain_of_a_fresh_writer_can_be_closed_invalid() {
     const FLOW_ID: &str = "8c1e4d3f-7a2b-4c9d-8e1f-2b3c4d5e6f72";
-    let (_dir, inst) = domain("grain_commit_invalid_first");
+    let (inst, _domain) = setup_test("grain_commit_invalid_first");
     let (w, _, _) = inst.create_flow_writer(&flow_def(FLOW_ID), None).unwrap();
     let gw = w.to_grain_writer().unwrap();
     let rate = mxl::Rational {
@@ -166,7 +153,7 @@ fn the_first_grain_of_a_fresh_writer_can_be_closed_invalid() {
 #[test]
 fn commit_with_flags_clears_the_flag_of_a_reopened_grain() {
     const FLOW_ID: &str = "9d2f5e40-8b3c-4dae-9f20-3c4d5e6f7a83";
-    let (_dir, inst) = domain("grain_commit_with_flags");
+    let (inst, _domain) = setup_test("grain_commit_with_flags");
     let (w, _, _) = inst.create_flow_writer(&flow_def(FLOW_ID), None).unwrap();
     let gw = w.to_grain_writer().unwrap();
     let rate = mxl::Rational {
