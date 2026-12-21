@@ -1,5 +1,4 @@
 // SPDX-FileCopyrightText: 2026 Contributors to the Media eXchange Layer project.
-//
 // SPDX-License-Identifier: Apache-2.0
 
 #include "FILogging.hpp"
@@ -29,77 +28,62 @@ namespace mxl::lib::fabrics::ofi
             std::uint64_t* showtime);
         void fiLog(const struct fi_provider* prov, enum fi_log_level level, enum fi_log_subsys subsys, char const*, int line, char const* msgIn);
 
+        std::atomic<::fi_log_level> fiLevel{FI_LOG_WARN};
+
+        ::fi_log_level fiLogLevelFromEnv()
+        {
+            auto const* fiLogLevelCStr = ::getenv("FI_LOG_LEVEL");
+            if (fiLogLevelCStr == nullptr)
+            {
+                return FI_LOG_WARN;
+            }
+
+            auto fiLogLevelStr = std::string{fiLogLevelCStr};
+            std::ranges::transform(fiLogLevelStr, fiLogLevelStr.begin(), [](unsigned char const c) { return std::tolower(c); });
+            auto it = std::ranges::find_if(fiLogLevelStrings,
+                [&fiLogLevelStr](std::pair<std::string_view, ::fi_log_level> const& item) { return fiLogLevelStr == item.first; });
+            return (it != fiLogLevelStrings.end()) ? it->second : FI_LOG_WARN;
+        }
+
+        /** \brief Imports the mxl logging callbacks into libfabric for the lifetime of the object.
+         * libfabric keeps calling the imported callbacks until the fid passed to fi_import_log
+         * is closed, so the fid closed in the destructor
+         */
         class FILogging
         {
         public:
-            void init()
+            FILogging()
+                : _ops{
+                      .size = sizeof(::fi_ops_log),
+                      .enabled = &fiLogEnabled,
+                      .ready = &fiLogReady,
+                      .log = &fiLog,
+                  }
+                , _logging{
+                      .fid = ::fid{},
+                      .ops = &_ops,
+                  }
             {
-                // It is safe to call a logging functions on the libfabric side
-                // while we initialize logging here. We just need to make sure
-                // to initialize logging only once.
-                if (_isInit.exchange(true, std::memory_order_relaxed))
-                {
-                    return;
-                }
-
-                auto fiLogLevelCStr = ::getenv("FI_LOG_LEVEL");
-                if (fiLogLevelCStr != nullptr)
-                {
-                    auto fiLogLevelStr = std::string{fiLogLevelCStr};
-                    std::ranges::transform(fiLogLevelStr, fiLogLevelStr.begin(), [](unsigned char const c) { return std::tolower(c); });
-                    auto it = std::ranges::find_if(fiLogLevelStrings,
-                        [fiLogLevelStr](std::pair<std::string_view, ::fi_log_level> const& item) { return fiLogLevelStr == item.first; });
-                    if (it != fiLogLevelStrings.end())
-                    {
-                        _level = it->second;
-                    }
-                    else
-                    {
-                        _level = FI_LOG_WARN;
-                    }
-                }
-
-                auto ops = ::fi_ops_log{
-                    .size = sizeof(::fi_ops_log),
-                    .enabled = &fiLogEnabled,
-                    .ready = &fiLogReady,
-                    .log = &fiLog,
-                };
-
-                auto logging = ::fid_logging{
-                    .fid = ::fid{},
-                    .ops = &ops,
-                };
-
-                fiCall(::fi_import_log, "Failed to initialize logging", fiVersion(), 0, &logging);
+                fiLevel.store(fiLogLevelFromEnv(), std::memory_order_relaxed);
+                fiCall(::fi_import_log, "Failed to initialize logging", fiVersion(), 0, &_logging);
             }
+
+            // Restores libfabric's default logger. Without this, libfabric calls fiLog from
+            // its destructor fi_fini, after spdlog's registry is destroyed.
+            ~FILogging()
+            {
+                ::fi_close(&_logging.fid);
+            }
+
+            FILogging(FILogging const&) = delete;
+            FILogging(FILogging&&) = delete;
+            FILogging& operator=(FILogging const&) = delete;
+            FILogging& operator=(FILogging&&) = delete;
 
         private:
-            friend int fiLogEnabled(const struct fi_provider*, enum fi_log_level, enum fi_log_subsys, std::uint64_t);
-
-            [[nodiscard]]
-            fi_log_level level() const noexcept
-            {
-                return _level;
-            }
-
-            [[nodiscard]]
-            bool isProviderLoggingEnabled(const struct fi_provider*) const noexcept
-            {
-                return true;
-            }
-
-            [[nodiscard]]
-            bool isSubsystemLoggingEnabled(enum fi_log_subsys) const noexcept
-            {
-                return true;
-            }
-
-            std::atomic_bool _isInit;
-            ::fi_log_level _level;
+            ::fi_ops_log _ops;
+            ::fid_logging _logging;
         };
-
-        FILogging logging;
 
         char const* fiLogSubsystemName(enum fi_log_subsys subsys)
         {
@@ -131,10 +115,10 @@ namespace mxl::lib::fabrics::ofi
             }
         }
 
-        int fiLogEnabled(const struct fi_provider* prov, enum fi_log_level level, enum fi_log_subsys subsys, std::uint64_t)
+        int fiLogEnabled(const struct fi_provider*, enum fi_log_level level, enum fi_log_subsys, std::uint64_t)
         {
-            return (level <= logging.level() || logging.level() == FI_LOG_TRACE) && logging.isProviderLoggingEnabled(prov) &&
-                   logging.isSubsystemLoggingEnabled(subsys);
+            auto const configured = fiLevel.load(std::memory_order_relaxed);
+            return (level <= configured) || (configured == FI_LOG_TRACE);
         }
 
         int fiLogReady(const struct fi_provider*, enum fi_log_level, enum fi_log_subsys, std::uint64_t, std::uint64_t*)
@@ -156,9 +140,11 @@ namespace mxl::lib::fabrics::ofi
 
     }
 
-    // Initialize logging
     void fiInitLogging()
     {
-        logging.init();
+        // Create spdlog's registry before FILogging so FILogging's destructor closes the imported
+        // logger while spdlog still exists (reverse order destruction).
+        static_cast<void>(spdlog::default_logger_raw());
+        static auto const logging = FILogging{};
     }
 }
