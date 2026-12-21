@@ -61,7 +61,7 @@ fn a_partial_grain_closed_invalid_wakes_a_waiting_reader() {
         let g = gw.open_grain(n + 1).unwrap();
         assert_eq!(g.valid_slices(), 2);
         assert_eq!(g.flags() & GRAIN_FLAG_INVALID, 0);
-        g.commit_invalid(2).unwrap();
+        g.commit_invalid().unwrap();
         let info = gw.get_grain_info(n + 1).unwrap();
         assert_eq!(info.validSlices, 2);
         assert_ne!(
@@ -117,7 +117,7 @@ fn the_first_grain_of_a_fresh_writer_can_be_closed_invalid() {
         std::thread::sleep(WRITER_DELAY);
         let g = gw.open_grain(n).unwrap();
         assert_eq!(g.valid_slices(), 1);
-        g.commit_invalid(1).unwrap();
+        g.commit_invalid().unwrap();
         gw
     });
     let t0 = Instant::now();
@@ -132,7 +132,7 @@ fn the_first_grain_of_a_fresh_writer_can_be_closed_invalid() {
     // a grain closed invalid with no slice at all, straight after open, also wakes the reader
     let writer = std::thread::spawn(move || {
         std::thread::sleep(WRITER_DELAY);
-        gw.open_grain(n + 1).unwrap().commit_invalid(0).unwrap();
+        gw.open_grain(n + 1).unwrap().commit_invalid().unwrap();
         gw
     });
     let g = r
@@ -148,6 +148,36 @@ fn the_first_grain_of_a_fresh_writer_can_be_closed_invalid() {
     g.commit(s).unwrap();
     let g = r.get_complete_grain(n + 2, TIMEOUT).unwrap();
     assert_eq!(g.flags & GRAIN_FLAG_INVALID, 0);
+
+    // the ring slot of grain n + 1, reused by a later index, opens clean too
+    let ring = r.get_config_info().unwrap().discrete().unwrap().grainCount as u64;
+    for i in n + 3..=n + 1 + ring {
+        let g = gw.open_grain(i).unwrap();
+        if i == n + 1 + ring {
+            assert_eq!(g.flags() & GRAIN_FLAG_INVALID, 0, "slot of n + 1 at {i}");
+        }
+        let s = g.total_slices();
+        g.commit(s).unwrap();
+    }
+}
+
+#[test]
+fn a_commit_over_the_total_slices_fails_and_cancels() {
+    const FLOW_ID: &str = "1f3e5d70-9c4b-4a8e-b1d2-4e5f6a7b8c94";
+    let (inst, _domain) = setup_test("grain_commit_over_total");
+    let (w, _, _) = inst.create_flow_writer(&flow_def(FLOW_ID), None).unwrap();
+    let gw = w.to_grain_writer().unwrap();
+    let rate = mxl::Rational {
+        numerator: 50,
+        denominator: 1,
+    };
+    let n = inst.get_current_index(&rate);
+    let g = gw.open_grain(n).unwrap();
+    let s = g.total_slices();
+    assert!(g.commit(s + 1).is_err());
+    // the failed grain was cancelled on drop, so the writer can open it again
+    let g = gw.open_grain(n).unwrap();
+    g.commit(s).unwrap();
 }
 
 #[test]
@@ -161,7 +191,7 @@ fn commit_with_flags_clears_the_flag_of_a_reopened_grain() {
         denominator: 1,
     };
     let n = inst.get_current_index(&rate);
-    gw.open_grain(n).unwrap().commit_invalid(0).unwrap();
+    gw.open_grain(n).unwrap().commit_invalid().unwrap();
     // opened again, the flag stays: a plain commit keeps it
     let g = gw.open_grain(n).unwrap();
     assert_ne!(g.flags() & GRAIN_FLAG_INVALID, 0);

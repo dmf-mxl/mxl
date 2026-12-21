@@ -59,22 +59,27 @@ impl<'a> GrainWriteAccess<'a> {
         self.commit(valid_slices)
     }
 
-    /// Commits `valid_slices` with `GRAIN_FLAG_INVALID` set. Readers get the grain with the
-    /// flag set and can treat its payload as unusable.
-    pub fn commit_invalid(self, valid_slices: u16) -> Result<()> {
+    /// Closes a grain the writer cannot finish: commits it with `GRAIN_FLAG_INVALID` set and its
+    /// valid slices as they are. Waiting readers wake at once and get the grain flagged. This also
+    /// works on the first grain of a fresh writer, which libmxl does not flag by itself when the
+    /// writer moves on.
+    pub fn commit_invalid(self) -> Result<()> {
         let flags = self.grain_info.flags | GRAIN_FLAG_INVALID;
+        let valid_slices = self.grain_info.validSlices;
         self.commit_with_flags(valid_slices, flags)
     }
 
+    /// Commits `valid_slices` with the flags the grain was opened with. A grain reopened after it
+    /// was flagged invalid stays flagged: use `commit_with_flags` to clear the flag.
     pub fn commit(mut self, valid_slices: u16) -> Result<()> {
-        self.committed_or_canceled = true;
-
         if valid_slices > self.grain_info.totalSlices {
+            // Not committed: dropping `self` cancels the grain.
             return Err(Error::Other(format!(
                 "Valid slices {} cannot exceed total slices {}.",
                 valid_slices, self.grain_info.totalSlices
             )));
         }
+        self.committed_or_canceled = true;
         self.grain_info.validSlices = valid_slices;
 
         unsafe {
