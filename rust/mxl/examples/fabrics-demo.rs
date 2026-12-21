@@ -304,7 +304,11 @@ impl<'a> InitiatorEndpoint<'a> {
             match reader.get_complete_grain(index, Duration::from_millis(200)) {
                 Ok(grain) => {
                     // An invalid grain carries no media: send only its header (as the C demo does).
-                    let slices = if grain.is_invalid() { 0 } else { grain.total_slices };
+                    let slices = if grain.is_invalid() {
+                        0
+                    } else {
+                        grain.total_slices
+                    };
                     match initiator.transfer(index, 0, slices) {
                         Err(Error::NotReady) => {
                             // Retry the same grain
