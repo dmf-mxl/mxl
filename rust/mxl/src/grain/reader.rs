@@ -12,10 +12,6 @@ use crate::{
     reader::{FlowReaderResource, FlowReaderResourceKeepAlive},
 };
 
-/// `MXL_GRAIN_FLAG_INVALID` (flow.h): the writer marked the grain invalid, for example because it moved
-/// past it before the grain was complete. Treat such a grain as absent.
-pub const GRAIN_FLAG_INVALID: u32 = mxl_sys::MXL_GRAIN_FLAG_INVALID;
-
 pub struct GrainReader {
     reader: Arc<FlowReaderResource>,
     _not_sync: PhantomData<Cell<()>>, // Prevent Sync implementation, as the underlying MXL reader
@@ -65,7 +61,8 @@ impl GrainReader {
     /// Waits up to `timeout` for the grain at `index` to be complete.
     ///
     /// Returns the grain once all its slices are valid, or at once if the writer flagged it
-    /// `GRAIN_FLAG_INVALID` (whatever its valid slices): check `flags` before using the payload.
+    /// `GRAIN_FLAG_INVALID` (whatever its valid slices): check `GrainData::is_invalid` before using
+    /// the payload.
     /// Also compare `index` with the requested index (see `GrainData::index`). A grain that is
     /// still partial when the timeout ends gives `Error::OutOfRangeTooEarly`, one that has left
     /// the ring `Error::OutOfRangeTooLate`.

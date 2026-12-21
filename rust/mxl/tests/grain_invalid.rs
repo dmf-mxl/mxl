@@ -49,22 +49,23 @@ fn a_skipped_grain_comes_back_invalid_within_the_timeout() {
         .unwrap()
         .to_grain_reader()
         .unwrap();
+    // A long timeout: the call must come back well before it, without waiting for it.
     let t0 = Instant::now();
     let g = r
-        .get_complete_grain(n + 1, Duration::from_millis(100))
+        .get_complete_grain(n + 1, Duration::from_secs(5))
         .expect("the skipped grain, flagged");
     assert!(
-        t0.elapsed() < Duration::from_millis(100),
+        t0.elapsed() < Duration::from_secs(1),
         "returned after {:?}",
         t0.elapsed()
     );
-    assert_ne!(g.flags & GRAIN_FLAG_INVALID, 0, "flags {:#x}", g.flags);
+    assert!(g.is_invalid(), "flags {:#x}", g.flags);
     assert_eq!(g.index, n + 1);
     // a complete grain still comes back complete and valid
     let g = r
         .get_complete_grain(n + 3, Duration::from_millis(100))
         .unwrap();
-    assert_eq!(g.flags & GRAIN_FLAG_INVALID, 0);
+    assert!(!g.is_invalid());
 }
 
 #[test]
@@ -98,7 +99,7 @@ fn a_partial_grain_is_returned_once_the_writer_completes_it() {
             "missed the wake-up"
         );
         assert_eq!(index, n);
-        assert_eq!(flags & GRAIN_FLAG_INVALID, 0);
+        assert_eq!(flags & GRAIN_FLAG_INVALID, 0, "flags {flags:#x}");
     });
 }
 
