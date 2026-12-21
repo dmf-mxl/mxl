@@ -209,3 +209,41 @@ fn commit_with_flags_clears_the_flag_of_a_reopened_grain() {
     let g = r.get_complete_grain(n, TIMEOUT).unwrap();
     assert_eq!(g.flags & GRAIN_FLAG_INVALID, 0);
 }
+
+#[test]
+fn commit_with_flags_sets_the_invalid_flag_and_wakes_a_waiting_reader() {
+    const FLOW_ID: &str = "2a4c6e81-0d5b-4f9a-8c3e-5f6a7b8c9d05";
+    let (inst, _domain) = setup_test("grain_commit_with_flags_invalid");
+    let (w, _, _) = inst.create_flow_writer(&flow_def(FLOW_ID), None).unwrap();
+    let gw = w.to_grain_writer().unwrap();
+    let rate = mxl::Rational {
+        numerator: 50,
+        denominator: 1,
+    };
+    let n = inst.get_current_index(&rate);
+    commit_whole(&gw, n);
+    let g = gw.open_grain(n + 1).unwrap();
+    g.commit(1).unwrap();
+    let r = inst
+        .create_flow_reader(FLOW_ID)
+        .unwrap()
+        .to_grain_reader()
+        .unwrap();
+    let writer = std::thread::spawn(move || {
+        std::thread::sleep(WRITER_DELAY);
+        let g = gw.open_grain(n + 1).unwrap();
+        let flags = g.flags() | GRAIN_FLAG_INVALID;
+        g.commit_with_flags(1, flags).unwrap();
+        gw
+    });
+    let t0 = Instant::now();
+    let g = r.get_complete_grain(n + 1, TIMEOUT).unwrap();
+    let waited = t0.elapsed();
+    let gw = writer.join().unwrap();
+    assert!(waited < TIMEOUT, "waited {waited:?}");
+    assert_eq!(g.index, n + 1);
+    assert_ne!(g.flags & GRAIN_FLAG_INVALID, 0, "flags {:#x}", g.flags);
+    let info = gw.get_grain_info(n + 1).unwrap();
+    assert_eq!(info.validSlices, 1);
+    assert_ne!(info.flags & GRAIN_FLAG_INVALID, 0);
+}
