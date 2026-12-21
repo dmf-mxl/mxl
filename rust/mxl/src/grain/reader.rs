@@ -58,6 +58,14 @@ impl GrainReader {
         get_runtime_info(&self.reader.context, unsafe { self.reader.as_ptr() })
     }
 
+    /// Waits up to `timeout` for the grain at `index` to be complete.
+    ///
+    /// Returns the grain once all its slices are valid, or at once if the writer flagged it
+    /// `GRAIN_FLAG_INVALID` (whatever its valid slices): check `GrainData::is_invalid` before using
+    /// the payload.
+    /// Also compare `index` with the requested index (see `GrainData::index`). A grain that is
+    /// still partial when the timeout ends gives `Error::OutOfRangeTooEarly`, one that has left
+    /// the ring `Error::OutOfRangeTooLate`.
     pub fn get_complete_grain<'a>(
         &'a self,
         index: u64,
@@ -65,27 +73,23 @@ impl GrainReader {
     ) -> Result<GrainData<'a>> {
         let mut grain_info: mxl_sys::GrainInfo = unsafe { std::mem::zeroed() };
         let mut payload_ptr: *mut u8 = std::ptr::null_mut();
-        let timeout_ns = timeout.as_nanos() as u64;
-        loop {
-            unsafe {
-                Error::from_status(self.reader.context.api.flow_reader_get_grain(
-                    self.reader.as_ptr(),
-                    index,
-                    timeout_ns,
-                    &mut grain_info,
-                    &mut payload_ptr,
-                ))?;
-            }
-            if grain_info.validSlices != grain_info.totalSlices {
-                // We don't need partial grains. Wait for the grain to be complete.
-                continue;
-            }
-            if payload_ptr.is_null() {
-                return Err(Error::Other(format!(
-                    "Failed to get grain payload for index {index}.",
-                )));
-            }
-            break;
+        // mxlFlowReaderGetGrain asks for all slices (MXL_GRAIN_VALID_SLICES_ALL) and waits until
+        // the grain is complete, is flagged invalid, or the timeout ends (then it returns
+        // MXL_ERR_OUT_OF_RANGE_TOO_EARLY). So there is nothing to retry here: an invalid grain is
+        // returned with its flags set, whatever its valid slices.
+        unsafe {
+            Error::from_status(self.reader.context.api.flow_reader_get_grain(
+                self.reader.as_ptr(),
+                index,
+                timeout.as_nanos() as u64,
+                &mut grain_info,
+                &mut payload_ptr,
+            ))?;
+        }
+        if payload_ptr.is_null() {
+            return Err(Error::Other(format!(
+                "Failed to get grain payload for index {index}.",
+            )));
         }
 
         // SAFETY

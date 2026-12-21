@@ -3,7 +3,7 @@
 
 use tracing::error;
 
-use crate::{Error, Result, writer::FlowWriterResource};
+use crate::{Error, GRAIN_FLAG_INVALID, Result, writer::FlowWriterResource};
 
 /// RAII grain writing session
 ///
@@ -47,15 +47,39 @@ impl<'a> GrainWriteAccess<'a> {
         self.grain_info.validSlices
     }
 
-    pub fn commit(mut self, valid_slices: u16) -> Result<()> {
-        self.committed_or_canceled = true;
+    /// The grain's flags, as read when the grain was opened.
+    pub fn flags(&self) -> u32 {
+        self.grain_info.flags
+    }
 
+    /// Commits the grain with `flags` as its flags. `commit` keeps the flags the grain was
+    /// opened with.
+    pub fn commit_with_flags(mut self, valid_slices: u16, flags: u32) -> Result<()> {
+        self.grain_info.flags = flags;
+        self.commit(valid_slices)
+    }
+
+    /// Closes a grain the writer cannot finish: commits it with `GRAIN_FLAG_INVALID` set and its
+    /// valid slices as they are. Waiting readers wake at once and get the grain flagged. This also
+    /// works on the first grain of a fresh writer, which libmxl does not flag by itself when the
+    /// writer moves on.
+    pub fn commit_invalid(self) -> Result<()> {
+        let flags = self.grain_info.flags | GRAIN_FLAG_INVALID;
+        let valid_slices = self.grain_info.validSlices;
+        self.commit_with_flags(valid_slices, flags)
+    }
+
+    /// Commits `valid_slices` with the flags the grain was opened with. A grain reopened after it
+    /// was flagged invalid stays flagged: use `commit_with_flags` to clear the flag.
+    pub fn commit(mut self, valid_slices: u16) -> Result<()> {
         if valid_slices > self.grain_info.totalSlices {
+            // Not committed: dropping `self` cancels the grain.
             return Err(Error::Other(format!(
                 "Valid slices {} cannot exceed total slices {}.",
                 valid_slices, self.grain_info.totalSlices
             )));
         }
+        self.committed_or_canceled = true;
         self.grain_info.validSlices = valid_slices;
 
         unsafe {
