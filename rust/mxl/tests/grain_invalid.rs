@@ -122,7 +122,10 @@ fn a_grain_that_stays_partial_times_out() {
         "{:?}",
         res.map(|g| g.flags)
     );
-    assert!(waited >= Duration::from_millis(90), "gave up after {waited:?}");
+    assert!(
+        waited >= Duration::from_millis(90),
+        "gave up after {waited:?}"
+    );
     assert!(waited < Duration::from_secs(1), "waited {waited:?}");
 }
 
@@ -149,7 +152,10 @@ fn a_waiting_reader_gets_the_grain_flagged_when_the_writer_moves_past_it() {
         // the writer gives up on n + 1 and goes on with n + 2
         commit(&gw, n + 2, None);
         let (called, returned, index, flags) = waiter.join().unwrap();
-        assert!(returned >= before_move, "returned before the writer moved on");
+        assert!(
+            returned >= before_move,
+            "returned before the writer moved on"
+        );
         assert!(
             returned - called < Duration::from_secs(2),
             "missed the wake-up"
