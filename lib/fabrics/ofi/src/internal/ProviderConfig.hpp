@@ -81,6 +81,10 @@ namespace mxl::lib::fabrics::ofi
         [[nodiscard]]
         bool isSupportedFabricInfo(FabricInfoView view) const noexcept;
 
+        /** Returns true if the fabric name of this info is in supportedFabricNames. */
+        [[nodiscard]]
+        bool isSupportedFabricName(FabricInfoView view) const noexcept;
+
         /** \brief Get the provider name (as expected by libfabric in prov_name) as a string. */
         [[nodiscard]]
         std::string getProviderName() const;

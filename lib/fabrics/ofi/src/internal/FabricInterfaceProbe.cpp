@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Contributors to the Media eXchange Layer project.
 // SPDX-License-Identifier: Apache-2.0
 #include "FabricInterfaceProbe.hpp"
+#include <algorithm>
 #include <functional>
 #include <optional>
 #include <unistd.h>
@@ -190,11 +191,12 @@ namespace mxl::lib::fabrics::ofi
             *provider, optStringFromCStr(interfaceConfig.address.node), optStringFromCStr(interfaceConfig.address.service));
 
         auto sourceInterfaces = FabricInfoList::getSourceInterfaces(providerConfig, fabricAddress, txIovLimit);
-        if (std::ranges::distance(sourceInterfaces) == 0)
+        auto const selected = std::ranges::find_if(sourceInterfaces, [&](FabricInfoView info) { return providerConfig.isSupportedFabricName(info); });
+        if (selected == sourceInterfaces.end())
         {
             throw Exception::noFabric("no supported interfaces found");
         }
 
-        return {*sourceInterfaces.begin(), std::move(providerConfig)};
+        return {*selected, std::move(providerConfig)};
     }
 }
