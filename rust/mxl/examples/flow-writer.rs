@@ -50,21 +50,20 @@ fn main() -> Result<(), mxl::Error> {
         warn!("Reusing existing flow.");
     }
 
-    if flow_config_info.common().data_format() == DataFormat::Event {
-        if opts.sample_batch_size.is_some() {
-            return Err(mxl::Error::InvalidArg);
-        }
+    let data_format = flow_config_info.common().data_format();
+    if opts.sample_batch_size.is_some() && data_format != DataFormat::Audio {
+        return Err(mxl::Error::Other(
+            "Sample batch size is only relevant for \"continuous\" flows.".to_owned(),
+        ));
+    }
+
+    if data_format == DataFormat::Event {
         write_events(
             mxl_instance,
             writer.to_event_writer()?,
             opts.grain_or_sample_count,
         )
     } else if flow_config_info.common().is_discrete_flow() {
-        if opts.sample_batch_size.is_some() {
-            return Err(mxl::Error::Other(
-                "Sample batch size is only relevant for \"continuous\" flows.".to_owned(),
-            ));
-        }
         write_grains(
             mxl_instance,
             flow_config_info,

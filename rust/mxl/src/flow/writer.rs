@@ -119,7 +119,7 @@ impl FlowWriter {
     pub fn to_grain_writer(self) -> Result<GrainWriter> {
         if !self.info.is_discrete_flow() {
             return Err(Error::Other(format!(
-                "Cannot convert FlowWriter to GrainWriter for continuous flow of type \"{:?}\".",
+                "Cannot convert FlowWriter to GrainWriter for flow of type \"{:?}\".",
                 self.info.common().data_format()
             )));
         }

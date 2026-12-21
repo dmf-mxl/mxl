@@ -12,6 +12,8 @@ pub struct FlowDef {
     pub tags: HashMap<String, Vec<String>>,
     pub label: String,
     pub parents: Vec<String>,
+    /// Media type when present. An empty value is omitted from the flow definition.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub media_type: String,
     #[serde(flatten)]
     pub details: FlowDefDetails,

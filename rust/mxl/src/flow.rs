@@ -69,7 +69,10 @@ impl FlowConfigInfo {
 
     pub fn event(&self) -> Result<&mxl_sys::EventFlowConfigInfo> {
         if self.common().data_format() != DataFormat::Event {
-            return Err(Error::UnsupportedOperation);
+            return Err(Error::Other(format!(
+                "Flow format is {}, event required.",
+                self.value.common.format
+            )));
         }
         Ok(unsafe { &self.value.__bindgen_anon_1.event })
     }
@@ -102,11 +105,15 @@ impl CommonFlowConfigInfo<'_> {
         self.0.grainRate
     }
 
+    /// Returns the grain rate. For Event flows it determines queue capacity.
     pub fn grain_rate(&self) -> Result<mxl_sys::Rational> {
         let data_format = self.data_format();
-        if data_format != DataFormat::Video && data_format != DataFormat::Data {
+        if !matches!(
+            data_format,
+            DataFormat::Video | DataFormat::Data | DataFormat::Event
+        ) {
             return Err(Error::Other(format!(
-                "Flow format is {:?}, grain rate is only relevant for discrete flows.",
+                "Flow format is {:?}, grain rate requires a video, data, or event flow.",
                 data_format
             )));
         }

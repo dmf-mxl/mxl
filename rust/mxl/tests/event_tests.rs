@@ -26,10 +26,8 @@ fn event_definition(rate: u32) -> Value {
 /// Both Event format names parse as the same variant and serialize with the canonical name.
 #[test]
 fn typed_event_definition_accepts_both_formats() {
-    let mut json = event_definition(1000);
-    json["description"] = "Test events".into();
-    json["parents"] = json!([]);
-    json["media_type"] = "".into();
+    let mut json: Value =
+        serde_json::from_str(&read_flow_def("lib/tests/data/event_flow.json")).unwrap();
     for format in ["urn:x-nmos:format:event", "urn:x-nmos:format:data.event"] {
         json["format"] = format.into();
         let definition: FlowDef = serde_json::from_value(json.clone()).unwrap();
@@ -39,6 +37,7 @@ fn typed_event_definition_accepts_both_formats() {
         assert_eq!(details.grain_rate.numerator, 1000);
         let encoded = serde_json::to_value(definition).unwrap();
         assert_eq!(encoded["format"], "urn:x-nmos:format:event");
+        assert!(encoded.get("media_type").is_none());
     }
 }
 
@@ -51,6 +50,8 @@ fn event_entries_round_trip_with_fragments_and_source_index() {
     assert!(created);
     let flow_id = config.common().id().to_string();
     assert_eq!(config.common().data_format(), DataFormat::Event);
+    let rate = config.common().grain_rate().unwrap();
+    assert_eq!((rate.numerator, rate.denominator), (1000, 1));
     // Event queue geometry and audio geometry share a union. Event flows must reject audio access.
     assert!(config.continuous().is_err());
     let capacity = config.event().unwrap().eventPayloadSize as usize;

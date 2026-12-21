@@ -37,17 +37,16 @@ fn main() -> Result<(), mxl::Error> {
     let mxl_instance = mxl::MxlInstance::new(mxl_api, &opts.mxl_domain, "")?;
     let reader = mxl_instance.create_flow_reader(&opts.flow_id)?;
     let flow_info = reader.get_info()?;
-    if flow_info.config.common().data_format() == DataFormat::Event {
-        if opts.sample_batch_size.is_some() {
-            return Err(mxl::Error::InvalidArg);
-        }
+    let data_format = flow_info.config.common().data_format();
+    if opts.sample_batch_size.is_some() && data_format != DataFormat::Audio {
+        return Err(mxl::Error::Other(
+            "Sample batch size is only relevant for \"continuous\" flows.".to_owned(),
+        ));
+    }
+
+    if data_format == DataFormat::Event {
         read_events(reader.to_event_reader()?)
     } else if flow_info.config.is_discrete_flow() {
-        if opts.sample_batch_size.is_some() {
-            return Err(mxl::Error::Other(
-                "Sample batch size is only relevant for \"continuous\" flows.".to_owned(),
-            ));
-        }
         read_grains(mxl_instance, reader.to_grain_reader()?, flow_info)
     } else {
         read_samples(
