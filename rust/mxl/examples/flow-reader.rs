@@ -6,7 +6,7 @@ mod common;
 use std::time::Duration;
 
 use clap::Parser;
-use mxl::config::get_mxl_so_path;
+use mxl::{DataFormat, EventReader, config::get_mxl_so_path};
 use tracing::{info, warn};
 
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
@@ -37,7 +37,12 @@ fn main() -> Result<(), mxl::Error> {
     let mxl_instance = mxl::MxlInstance::new(mxl_api, &opts.mxl_domain, "")?;
     let reader = mxl_instance.create_flow_reader(&opts.flow_id)?;
     let flow_info = reader.get_info()?;
-    if flow_info.config.is_discrete_flow() {
+    if flow_info.config.common().data_format() == DataFormat::Event {
+        if opts.sample_batch_size.is_some() {
+            return Err(mxl::Error::InvalidArg);
+        }
+        read_events(reader.to_event_reader()?)
+    } else if flow_info.config.is_discrete_flow() {
         if opts.sample_batch_size.is_some() {
             return Err(mxl::Error::Other(
                 "Sample batch size is only relevant for \"continuous\" flows.".to_owned(),
@@ -51,6 +56,17 @@ fn main() -> Result<(), mxl::Error> {
             flow_info,
             opts.sample_batch_size,
         )
+    }
+}
+
+fn read_events(mut reader: EventReader) -> Result<(), mxl::Error> {
+    loop {
+        match reader.read_event(READ_TIMEOUT) {
+            Ok(event) => info!(?event.metadata, bytes = event.payload.len(), "Read event"),
+            Err(mxl::Error::OutOfRangeTooEarly) => continue,
+            Err(mxl::Error::OutOfRangeTooLate) => warn!("Event reader overran the queue"),
+            Err(error) => return Err(error),
+        }
     }
 }
 

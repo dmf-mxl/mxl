@@ -11,7 +11,7 @@ use std::{
 };
 
 use crate::{
-    FlowConfigInfo,
+    DataFormat, FlowConfigInfo,
     error::{Error, Result},
     fabrics::{instance::FabricsInstanceContext, target_info::TargetInfo},
     writer::FlowWriterResourceKeepAlive,
@@ -103,6 +103,9 @@ impl Target<Initializing> {
         config: &Config,
         flow_config_info: &FlowConfigInfo,
     ) -> Result<(TargetFlavor, TargetInfo)> {
+        if flow_config_info.common().data_format() == DataFormat::Event {
+            return Err(Error::UnsupportedOperation);
+        }
         let mut info = FabricsTargetInfo::default();
         let target_config = FabricsTargetConfig::try_from(config)?;
         Error::from_status(unsafe {

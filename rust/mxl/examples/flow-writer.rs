@@ -3,10 +3,12 @@
 
 mod common;
 
+use std::time::Duration;
+
 use clap::Parser;
 use tracing::{info, warn};
 
-use mxl::config::get_mxl_so_path;
+use mxl::{DataFormat, EventMetadata, EventRegistry, EventWriter, config::get_mxl_so_path};
 
 #[derive(Debug, Parser)]
 #[command(version = clap::crate_version!(), author = clap::crate_authors!())]
@@ -48,7 +50,16 @@ fn main() -> Result<(), mxl::Error> {
         warn!("Reusing existing flow.");
     }
 
-    if flow_config_info.common().is_discrete_flow() {
+    if flow_config_info.common().data_format() == DataFormat::Event {
+        if opts.sample_batch_size.is_some() {
+            return Err(mxl::Error::InvalidArg);
+        }
+        write_events(
+            mxl_instance,
+            writer.to_event_writer()?,
+            opts.grain_or_sample_count,
+        )
+    } else if flow_config_info.common().is_discrete_flow() {
         if opts.sample_batch_size.is_some() {
             return Err(mxl::Error::Other(
                 "Sample batch size is only relevant for \"continuous\" flows.".to_owned(),
@@ -69,6 +80,21 @@ fn main() -> Result<(), mxl::Error> {
             opts.sample_batch_size,
         )
     }
+}
+
+fn write_events(
+    instance: mxl::MxlInstance,
+    mut writer: EventWriter,
+    count: Option<u64>,
+) -> Result<(), mxl::Error> {
+    let mut metadata = EventMetadata::new(0, EventRegistry::Mxl, b"x-mxl:example");
+    for index in 0..count.unwrap_or(u64::MAX) {
+        metadata.timestamp_ns = instance.get_time();
+        writer.write_event(&metadata, &index.to_be_bytes())?;
+        info!(index, "Wrote event");
+        instance.sleep_for(Duration::from_millis(100));
+    }
+    Ok(())
 }
 
 pub fn write_grains(

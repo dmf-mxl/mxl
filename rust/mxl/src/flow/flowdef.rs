@@ -27,6 +27,11 @@ pub enum FlowDefDetails {
     Audio(FlowDefAudio),
     #[serde(rename = "urn:x-nmos:format:data")]
     Data(FlowDefData),
+    #[serde(
+        rename = "urn:x-nmos:format:event",
+        alias = "urn:x-nmos:format:data.event"
+    )]
+    Event(FlowDefData),
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

@@ -11,7 +11,7 @@ use gst_base::prelude::*;
 use gstreamer as gst;
 use gstreamer_base as gst_base;
 use gstreamer_video as gst_video;
-use mxl::{FlowReader, MxlInstance, config::get_mxl_so_path, flowdef::*};
+use mxl::{DataFormat, FlowReader, MxlInstance, config::get_mxl_so_path, flowdef::*};
 
 use crate::colorimetry::gst_colorimetry_from_flow;
 use crate::format::video;
@@ -194,6 +194,7 @@ pub(crate) fn set_json_caps(
             gst::info!(CAT, imp = src, "Negotiated caps: {}", caps);
             Ok(())
         }
+        FlowDefDetails::Event(_) => Err(gst::loggable_error!(CAT, "Event flows are unsupported")),
     }
 }
 
@@ -220,6 +221,9 @@ pub(crate) fn get_flow_def(
             let flow: FlowDefData = serde_json::from_value(serde_json)
                 .map_err(|e| gst::loggable_error!(CAT, "Invalid data flow JSON: {}", e))?;
             FlowDefDetails::Data(flow)
+        }
+        "urn:x-nmos:format:event" | "urn:x-nmos:format:data.event" => {
+            return Err(gst::loggable_error!(CAT, "Event flows are unsupported"));
         }
         _ => {
             gst::warning!(CAT, imp = src, "Unknown format '{}'", format);
@@ -382,6 +386,12 @@ pub(crate) fn init(mxlsrc: &MxlSrc) -> Result<Init, gst::ErrorMessage> {
     };
     let binding = reader.get_info();
     let reader_info = binding.as_ref();
+    if reader_info.is_ok_and(|info| info.config.common().data_format() == DataFormat::Event) {
+        return Err(gst::error_msg!(
+            gst::CoreError::Failed,
+            ["Event flows are unsupported"]
+        ));
+    }
     let video_format = match flow_kind {
         FlowKind::Video => Some(discrete_video_format(&instance, flow_id.as_str())?),
         FlowKind::Audio | FlowKind::Data => None,

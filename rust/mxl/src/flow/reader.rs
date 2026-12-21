@@ -4,8 +4,8 @@
 use std::{cell::Cell, marker::PhantomData, ptr::NonNull, sync::Arc};
 
 use crate::{
-    Error, FlowConfigInfo, FlowRuntimeInfo, GrainReader, Result, SamplesReader, flow::FlowInfo,
-    instance::InstanceContext,
+    DataFormat, Error, EventReader, FlowConfigInfo, FlowRuntimeInfo, GrainReader, Result,
+    SamplesReader, event::inspect_reader, flow::FlowInfo, instance::InstanceContext,
 };
 
 /// A wrapper around the MXL FlowReader instance to manage its lifetime and ensure proper cleanup.
@@ -142,15 +142,17 @@ impl FlowReader {
         self.reader.inner.as_ptr()
     }
 
+    /// Returns [`Error::Conflict`] if an [`EventReader`] already owns this native reader.
     pub fn get_info(&self) -> Result<FlowInfo> {
-        get_flow_info(&self.reader.context, unsafe { self.reader.as_ptr() })
+        let handle = self.reader.inner.as_ptr();
+        inspect_reader(handle, || get_flow_info(&self.reader.context, handle))
     }
 
     pub fn to_grain_reader(self) -> Result<GrainReader> {
         let config_info = self.get_info()?.config;
         if !config_info.is_discrete_flow() {
             return Err(Error::Other(format!(
-                "Cannot convert FlowReader to GrainReader for continuous flow of type \"{:?}\".",
+                "Cannot convert FlowReader to GrainReader for flow of type \"{:?}\".",
                 config_info.common().data_format()
             )));
         }
@@ -160,13 +162,17 @@ impl FlowReader {
 
     pub fn to_samples_reader(self) -> Result<SamplesReader> {
         let config_info = self.get_info()?.config;
-        if config_info.is_discrete_flow() {
+        if config_info.common().data_format() != DataFormat::Audio {
             return Err(Error::Other(format!(
-                "Cannot convert FlowReader to SamplesReader for discrete flow of type \"{:?}\".",
+                "Cannot convert FlowReader to SamplesReader for flow of type \"{:?}\".",
                 config_info.common().data_format()
             )));
         }
         let result = SamplesReader::new(self.reader);
         Ok(result)
+    }
+
+    pub fn to_event_reader(self) -> Result<EventReader> {
+        EventReader::new(self.reader)
     }
 }

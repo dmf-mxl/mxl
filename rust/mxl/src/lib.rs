@@ -3,6 +3,7 @@
 
 mod api;
 mod error;
+mod event;
 mod flow;
 mod grain;
 mod instance;
@@ -12,6 +13,7 @@ pub mod config;
 
 pub use api::{MxlApi, Version, get_version, is_tmp_fs, load_api};
 pub use error::{Error, Result};
+pub use event::{EventData, EventMetadata, EventReader, EventRegistry, EventWriter};
 pub use flow::{reader::FlowReader, writer::FlowWriter, *};
 pub use grain::{
     data::*, reader::GrainReader, write_access::GrainWriteAccess, writer::GrainWriter,
