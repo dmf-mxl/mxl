@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2025-2026 Contributors to the Media eXchange Layer project.
 // SPDX-License-Identifier: Apache-2.0
 
+/// `MXL_GRAIN_FLAG_INVALID` (flow.h): the writer marked the grain invalid, for example because it moved
+/// past it before the grain was complete. Treat such a grain as absent.
+pub const GRAIN_FLAG_INVALID: u32 = mxl_sys::MXL_GRAIN_FLAG_INVALID;
+
 pub struct GrainData<'a> {
-    /// The grain payload. This may be a partial payload if the grain is not complete.
-    /// The length of this slice is given by `commitedSize` in `mxlGrainInfo`.
+    /// The grain payload, `grainSize` bytes long. When the grain is flagged invalid
+    /// (see `is_invalid`), its contents are not meaningful.
     pub payload: &'a [u8],
 
     /// The total size of the grain payload, which may be larger than `payload.len()` if the grain is partial.
@@ -23,6 +27,11 @@ pub struct GrainData<'a> {
 }
 
 impl<'a> GrainData<'a> {
+    /// The writer flagged this grain `GRAIN_FLAG_INVALID`: treat it as absent.
+    pub fn is_invalid(&self) -> bool {
+        self.flags & GRAIN_FLAG_INVALID != 0
+    }
+
     pub fn to_owned(&self) -> OwnedGrainData {
         self.into()
     }

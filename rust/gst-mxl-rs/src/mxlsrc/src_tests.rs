@@ -239,4 +239,122 @@ mod tests {
             .map_err(|_| glib::Error::new(CoreError::Failed, "Null state change failed"))?;
         Ok(())
     }
+
+    /// A writer that gives up on some grains (they are flagged invalid when it moves past them):
+    /// mxlsrc skips them, marks the next buffer DISCONT and keeps streaming.
+    #[test]
+    fn invalid_grains_are_skipped_with_discont() -> Result<(), glib::Error> {
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+
+        const FLOW_ID: &str = "6a1e0f3c-2d4b-4e5f-8a7b-9c0d1e2f3a4b";
+        const FLOW: &str = r#"{"id":"6a1e0f3c-2d4b-4e5f-8a7b-9c0d1e2f3a4b","description":"mxlsrc-invalid","label":"mxlsrc-invalid",
+ "format":"urn:x-nmos:format:video","media_type":"video/v210","grain_rate":{"numerator":50,"denominator":1},
+ "frame_width":48,"frame_height":4,"interlace_mode":"progressive","colorspace":"BT709","parents":[],
+ "tags":{"urn:x-nmos:tag:grouphint/v1.0":["mxlsrc-invalid:Video"]},
+ "components":[{"name":"Y","width":48,"height":4,"bit_depth":10},{"name":"Cb","width":24,"height":4,"bit_depth":10},{"name":"Cr","width":24,"height":4,"bit_depth":10}]}"#;
+        let rate = mxl::Rational {
+            numerator: 50,
+            denominator: 1,
+        };
+
+        gst::init()?;
+        gst::Element::register(None, "mxlsrc", gst::Rank::NONE, MxlSrc::type_())
+            .map_err(|e| glib::Error::new(CoreError::Failed, &e.message))?;
+        let domain = TestDomainGuard::new("invalid_grains");
+        let api = mxl::load_api(mxl::config::get_mxl_so_path())
+            .map_err(|e| glib::Error::new(CoreError::Failed, &e.to_string()))?;
+        let inst = mxl::MxlInstance::new(api, &domain.domain(), "")
+            .map_err(|e| glib::Error::new(CoreError::Failed, &e.to_string()))?;
+        let (w, _, _) = inst
+            .create_flow_writer(FLOW, None)
+            .map_err(|e| glib::Error::new(CoreError::Failed, &e.to_string()))?;
+        let gw = w
+            .to_grain_writer()
+            .map_err(|e| glib::Error::new(CoreError::Failed, &e.to_string()))?;
+
+        let running = Arc::new(AtomicBool::new(true));
+        let skipped = Arc::new(AtomicU32::new(0));
+        let writer = {
+            let (running, skipped, inst) = (running.clone(), skipped.clone(), inst.clone());
+            thread::spawn(move || {
+                let mut last = 0u64;
+                while running.load(Ordering::SeqCst) {
+                    let i = inst.get_current_index(&rate);
+                    if i != last {
+                        last = i;
+                        if i % 5 == 3 {
+                            // give up on this grain: the next open flags it invalid
+                            skipped.fetch_add(1, Ordering::SeqCst);
+                        } else if let Ok(g) = gw.open_grain(i) {
+                            let s = g.total_slices();
+                            let _ = g.commit(s);
+                        }
+                    }
+                    thread::sleep(Duration::from_millis(2));
+                }
+            })
+        };
+
+        let src = gst::ElementFactory::make("mxlsrc")
+            .property("video-flow-id", FLOW_ID)
+            .property("domain", domain.domain())
+            .build()
+            .map_err(|e| glib::Error::new(CoreError::Failed, &e.message))?;
+        let sink = gst::ElementFactory::make("fakesink")
+            .property("sync", false)
+            .build()
+            .map_err(|e| glib::Error::new(CoreError::Failed, &e.message))?;
+        let buffers = Arc::new(AtomicU32::new(0));
+        let disconts = Arc::new(AtomicU32::new(0));
+        {
+            let (buffers, disconts) = (buffers.clone(), disconts.clone());
+            src.static_pad("src")
+                .ok_or_else(|| glib::Error::new(CoreError::Failed, "mxlsrc has no src pad"))?
+                .add_probe(gst::PadProbeType::BUFFER, move |_, info| {
+                    if let Some(b) = info.buffer() {
+                        // the first buffer of a stream is DISCONT anyway
+                        if buffers.fetch_add(1, Ordering::SeqCst) > 0
+                            && b.flags().contains(gst::BufferFlags::DISCONT)
+                        {
+                            disconts.fetch_add(1, Ordering::SeqCst);
+                        }
+                    }
+                    gst::PadProbeReturn::Ok
+                });
+        }
+        let pipeline = gst::Pipeline::new();
+        pipeline
+            .add_many([&src, &sink])
+            .map_err(|e| glib::Error::new(CoreError::Failed, &e.message))?;
+        gst::Element::link_many([&src, &sink])
+            .map_err(|e| glib::Error::new(CoreError::Failed, &e.message))?;
+        let bus = pipeline
+            .bus()
+            .ok_or_else(|| glib::Error::new(CoreError::Failed, "pipeline has no bus"))?;
+        pipeline
+            .set_state(gst::State::Playing)
+            .map_err(|_| glib::Error::new(CoreError::Failed, "Playing state change failed"))?;
+
+        assert_no_bus_error(
+            &bus,
+            gst::ClockTime::from_mseconds(1500),
+            "an invalid grain posted ERROR",
+        );
+        pipeline
+            .set_state(gst::State::Null)
+            .map_err(|_| glib::Error::new(CoreError::Failed, "Null state change failed"))?;
+        running.store(false, Ordering::SeqCst);
+        let _ = writer.join();
+
+        let (n, d, k) = (
+            buffers.load(Ordering::SeqCst),
+            disconts.load(Ordering::SeqCst),
+            skipped.load(Ordering::SeqCst),
+        );
+        assert!(k >= 5, "the writer skipped only {k} grains");
+        assert!(n >= 20, "only {n} buffers in 1.5 s");
+        assert!(d >= 1, "no DISCONT after {k} skipped grains ({n} buffers)");
+        Ok(())
+    }
 }

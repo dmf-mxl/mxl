@@ -15,7 +15,7 @@ pub use error::{Error, Result};
 pub use flow::{reader::FlowReader, writer::FlowWriter, *};
 pub use grain::{
     data::*,
-    reader::{GRAIN_FLAG_INVALID, GrainReader},
+    reader::GrainReader,
     write_access::GrainWriteAccess,
     writer::GrainWriter,
 };
