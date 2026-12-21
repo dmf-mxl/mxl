@@ -3,6 +3,7 @@
 #include "ProviderConfig.hpp"
 #include <algorithm>
 #include <string>
+#include <string_view>
 #include "Exception.hpp"
 
 namespace mxl::lib::fabrics::ofi
@@ -151,13 +152,23 @@ namespace mxl::lib::fabrics::ofi
         auto const unsupportedEndpointType = (view->ep_attr->type != _values.endpointType);
 
         // Filters out all fabrics whose name is not in supportedFabricNames, if any are given.
-        auto const unsupportedFabricName =
-            !_values.supportedFabricNames.empty() &&
-            ((view->fabric_attr->name == nullptr) ||
-                std::ranges::find(_values.supportedFabricNames, std::string{view->fabric_attr->name}) == _values.supportedFabricNames.end());
+        auto const unsupportedFabricName = !isSupportedFabricName(view);
 
         return !(protocolNotSupported || addressFormatNotSupported || containsFilteredCaps || missingRequiredCaps || unsupportedEndpointType ||
                  unsupportedFabricName);
+    }
+
+    bool ProviderConfig::isSupportedFabricName(FabricInfoView view) const noexcept
+    {
+        if (_values.supportedFabricNames.empty())
+        {
+            return true;
+        }
+        if (view->fabric_attr->name == nullptr)
+        {
+            return false;
+        }
+        return std::ranges::find(_values.supportedFabricNames, std::string_view{view->fabric_attr->name}) != _values.supportedFabricNames.end();
     }
 
     std::string ProviderConfig::getProviderName() const
